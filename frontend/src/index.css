@@ -25,6 +25,26 @@
   --color-danger: #b91c1c;
   --color-danger-bg: #fee2e2;
   --color-danger-fg: #991b1b;
+  --color-skeleton: #efeae1;
+  --color-skeleton-soft: #f4f0e9;
+
+  /* Tonos de género: los 5 de la propuesta C y 3 más con el mismo contraste (texto ≥ 4.5:1) */
+  --color-genre-teal-bg: #d5f0ec;
+  --color-genre-teal-fg: #0f5e57;
+  --color-genre-amber-bg: #fdebc8;
+  --color-genre-amber-fg: #7a4b00;
+  --color-genre-pink-bg: #fbdde6;
+  --color-genre-pink-fg: #8a1f45;
+  --color-genre-purple-bg: #e8defb;
+  --color-genre-purple-fg: #4b2a8c;
+  --color-genre-sky-bg: #d8ecfb;
+  --color-genre-sky-fg: #134e7a;
+  --color-genre-sage-bg: #e1efd8;
+  --color-genre-sage-fg: #3b5a1f;
+  --color-genre-coral-bg: #fde0d6;
+  --color-genre-coral-fg: #8f2d12;
+  --color-genre-slate-bg: #e2e8f0;
+  --color-genre-slate-fg: #334155;
 }
 
 @layer base {

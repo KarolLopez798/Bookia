@@ -7,7 +7,9 @@ vi.mock('../../src/services/apiClient.js', () => ({ apiRequest }));
 const authService = await import('../../src/services/authService.js');
 
 describe('authService', () => {
-  beforeEach(() => apiRequest.mockReset());
+  beforeEach(() => {
+    apiRequest.mockReset();
+  });
 
   it('login envía el correo y la contraseña', async () => {
     apiRequest.mockResolvedValue({ id: '1', role: 'admin' });

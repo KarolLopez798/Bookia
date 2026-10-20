@@ -1,0 +1,111 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RouterProvider, createMemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CatalogPage } from '../../src/pages/CatalogPage.jsx';
+import { ApiError } from '../../src/services/apiClient.js';
+import { ENSAYO, NOVELA, bookSummary, page } from '../fixtures.js';
+
+const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
+const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
+vi.mock('../../src/services/booksService.js', () => books);
+vi.mock('../../src/services/configService.js', () => config);
+
+function renderCatalog(url = '/') {
+  const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
+    initialEntries: [url],
+  });
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+describe('CatalogPage', () => {
+  beforeEach(() => {
+    books.listBooks.mockReset();
+    config.getConfig.mockReset().mockResolvedValue({ currency: 'MXN' });
+    config.listGenres.mockReset().mockResolvedValue([ENSAYO, NOVELA]);
+  });
+
+  it('muestra los libros con autores, género y precio', async () => {
+    books.listBooks.mockResolvedValue(
+      page([
+        bookSummary(),
+        bookSummary({
+          id: 'b2',
+          title: 'Buenos presagios',
+          authors: [
+            { id: 'a2', name: 'Terry Pratchett' },
+            { id: 'a3', name: 'Neil Gaiman' },
+          ],
+          price_cents: 34900,
+        }),
+      ]),
+    );
+    renderCatalog();
+
+    const list = await screen.findByRole('region', { name: 'Libros' });
+    expect(within(list).getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByText('Terry Pratchett, Neil Gaiman')).toBeInTheDocument();
+    expect(screen.getByText('$399.00')).toBeInTheDocument();
+    expect(screen.getByText('2 libros')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Cien años de soledad/ })).toHaveAttribute(
+      'href',
+      '/books/b1',
+    );
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+  });
+
+  it('el filtro de género se refleja en la URL y marca el botón pulsado', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()]));
+    const router = renderCatalog('/?q=soledad');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Novela' }));
+
+    expect(router.state.location.search).toBe('?q=soledad&genre=novela');
+    expect(screen.getByRole('button', { name: 'Novela' })).toHaveAttribute('aria-pressed', 'true');
+    expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'soledad', genre: 'novela', page: 1 });
+  });
+
+  it('la búsqueda se aplica tras dejar de escribir', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()]));
+    const router = renderCatalog();
+
+    await userEvent.type(await screen.findByLabelText('Buscar por título o autor'), 'garcia');
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?q=garcia'));
+  });
+
+  it('sin resultados ofrece limpiar los filtros', async () => {
+    books.listBooks.mockResolvedValue(page([]));
+    const router = renderCatalog('/?q=zzz&genre=ensayo');
+
+    expect(await screen.findByText('No hay libros que coincidan')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByLabelText('Buscar por título o autor')).toHaveValue('');
+  });
+
+  it('muestra la paginación cuando hay más de una página', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()], { total: 25, total_pages: 2 }));
+    const router = renderCatalog();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Siguiente →' }));
+
+    expect(router.state.location.search).toBe('?page=2');
+  });
+
+  it('muestra el error de la API y permite reintentar', async () => {
+    books.listBooks
+      .mockRejectedValueOnce(
+        new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'No se pudo conectar' }),
+      )
+      .mockResolvedValue(page([bookSummary()]));
+    renderCatalog();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar');
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('Cien años de soledad')).toBeInTheDocument();
+  });
+});
