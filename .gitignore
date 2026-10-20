@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+coverage/
+*.db
+*.log
+# Variables de entorno con credenciales: nunca se suben al repositorio
+.env*
+# La plantilla sin valores reales sí se versiona
+!.env.example
+.DS_Store
+Thumbs.db

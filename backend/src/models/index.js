@@ -1,0 +1,9 @@
+// Punto único de importación de los modelos (lo usan el seed y las pruebas para syncIndexes)
+export { Author } from './Author.js';
+export { AuditLog } from './AuditLog.js';
+export { Book } from './Book.js';
+export { Genre } from './Genre.js';
+export { Publisher } from './Publisher.js';
+export { Store } from './Store.js';
+export { StoreBook } from './StoreBook.js';
+export { User } from './User.js';

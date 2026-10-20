@@ -1,0 +1,73 @@
+// Fábricas de datos de prueba y utilidades de sesión
+import bcrypt from 'bcrypt';
+import request from 'supertest';
+import { Author, Book, Genre, Publisher, Store, StoreBook, User } from '../../src/models/index.js';
+import { buildAuthorSearch } from '../../src/services/bookRefsService.js';
+
+let sequence = 0;
+const next = () => ++sequence;
+
+export const PASSWORD = 'Password123';
+
+/** Genera un ISBN-13 válido a partir de un número. */
+export function makeIsbn13(seed) {
+  const base = `978${String(seed).padStart(9, '0')}`;
+  const sum = [...base].reduce((acc, char, index) => acc + Number(char) * (index % 2 ? 3 : 1), 0);
+  return `${base}${(10 - (sum % 10)) % 10}`;
+}
+
+export async function createUser(overrides = {}) {
+  const n = next();
+  return User.create({
+    name: `Usuario ${n}`,
+    email: `usuario${n}@prueba.dev`,
+    password_hash: await bcrypt.hash(PASSWORD, 10),
+    ...overrides,
+  });
+}
+
+export const createAdmin = (overrides = {}) => createUser({ role: 'admin', ...overrides });
+
+/** Inicia sesión y devuelve la cabecera Cookie (supertest no reenvía cookies Secure por HTTP). */
+export async function loginAs(app, user, password = PASSWORD) {
+  const res = await request(app).post('/api/auth/login').send({ email: user.email, password });
+  if (res.status !== 200) throw new Error(`Inicio de sesión fallido: ${res.status}`);
+  return res.headers['set-cookie'].map((cookie) => cookie.split(';')[0]).join('; ');
+}
+
+export function createGenre(overrides = {}) {
+  const n = next();
+  return Genre.create({ name: `Género ${n}`, slug: `genero-${n}`, ...overrides });
+}
+
+export const createAuthor = (name = `Autor ${next()}`) => Author.create({ name });
+
+export const createPublisher = (name = `Editorial ${next()}`) => Publisher.create({ name });
+
+export async function createBook({ authors, genre, ...overrides } = {}) {
+  const bookAuthors = authors ?? [await createAuthor()];
+  const author_ids = bookAuthors.map((author) => author._id);
+  const n = next();
+  return Book.create({
+    title: `Libro ${n}`,
+    author_ids,
+    author_search: buildAuthorSearch(author_ids, bookAuthors),
+    genre_id: (genre ?? (await createGenre()))._id,
+    isbn: makeIsbn13(n),
+    price_cents: 10000,
+    ...overrides,
+  });
+}
+
+export function createStore(overrides = {}) {
+  return Store.create({
+    name: `Tienda ${next()}`,
+    address: 'Dirección de prueba, Centro, 73160 Huauchinango, Pue.',
+    opening_hours: 'L–V 9:00–18:00',
+    ...overrides,
+  });
+}
+
+export function createStoreBook({ store, book, ...overrides }) {
+  return StoreBook.create({ store_id: store._id, book_id: book._id, stock: 3, ...overrides });
+}

@@ -1,0 +1,65 @@
+// Bajas en cascada de libros y establecimientos, auditadas en la misma transacción (research R10)
+import { Book } from '../models/Book.js';
+import { Store } from '../models/Store.js';
+import { StoreBook } from '../models/StoreBook.js';
+import { notFound } from '../utils/httpError.js';
+import { record } from './auditService.js';
+
+async function deleteStoreBooks(filter, actorId, labelOf, session) {
+  const storeBooks = await StoreBook.find(filter).session(session);
+  for (const storeBook of storeBooks) {
+    await record(
+      {
+        userId: actorId,
+        action: 'delete',
+        entityType: 'store_book',
+        entityId: storeBook._id,
+        entityLabel: labelOf(storeBook),
+        before: storeBook,
+      },
+      session,
+    );
+  }
+  await StoreBook.deleteMany(filter, { session });
+  return storeBooks.length;
+}
+
+export async function deleteBookCascade(bookId, actorId, session) {
+  const book = await Book.findById(bookId).session(session);
+  if (!book) throw notFound('Libro no encontrado');
+
+  // Punto de extensión (US5 y US6): cancelar reservas activas y borrar favoritos del libro
+  await deleteStoreBooks({ book_id: book._id }, actorId, () => book.title, session);
+  await book.deleteOne({ session });
+  await record(
+    {
+      userId: actorId,
+      action: 'delete',
+      entityType: 'book',
+      entityId: book._id,
+      entityLabel: book.title,
+      before: book,
+    },
+    session,
+  );
+}
+
+export async function deleteStoreCascade(storeId, actorId, session) {
+  const store = await Store.findById(storeId).session(session);
+  if (!store) throw notFound('Establecimiento no encontrado');
+
+  // Punto de extensión (US5): cancelar las reservas activas del establecimiento
+  await deleteStoreBooks({ store_id: store._id }, actorId, () => store.name, session);
+  await store.deleteOne({ session });
+  await record(
+    {
+      userId: actorId,
+      action: 'delete',
+      entityType: 'store',
+      entityId: store._id,
+      entityLabel: store.name,
+      before: store,
+    },
+    session,
+  );
+}

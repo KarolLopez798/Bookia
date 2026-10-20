@@ -1,0 +1,185 @@
+// Datos de DEMOSTRACIÓN para desarrollo. Los establecimientos son ficticios (no representan
+// negocios reales de Huauchinango) y los datos editoriales de los libros son ilustrativos.
+// Precios en centavos de peso mexicano (MXN).
+
+export const DEMO_AUTHORS = [
+  'Gabriel García Márquez',
+  'Juan Rulfo',
+  'Octavio Paz',
+  'Laura Esquivel',
+  'Isabel Allende',
+  'Jorge Luis Borges',
+  'Carlos Fuentes',
+  'Antoine de Saint-Exupéry',
+  'Miguel de Cervantes',
+  'Julio Cortázar',
+  'Terry Pratchett',
+  'Neil Gaiman',
+];
+
+export const DEMO_PUBLISHERS = [
+  'Vintage Español',
+  'Cátedra',
+  'Fondo de Cultura Económica',
+  'Anchor Books',
+  'Debolsillo',
+  'Era',
+  'Salamandra',
+  'Alfaguara',
+  'Timun Mas',
+];
+
+export const DEMO_BOOKS = [
+  {
+    title: 'Cien años de soledad',
+    authors: ['Gabriel García Márquez'],
+    genre: 'novela',
+    publisher: 'Vintage Español',
+    isbn: '9780307474728',
+    price_cents: 39900,
+    publication_year: 1967,
+    description: 'La historia de la familia Buendía a lo largo de siete generaciones en Macondo.',
+  },
+  {
+    title: 'Crónica de una muerte anunciada',
+    authors: ['Gabriel García Márquez'],
+    genre: 'novela',
+    publisher: 'Vintage Español',
+    isbn: '9780307475961',
+    price_cents: 24900,
+    publication_year: 1981,
+  },
+  {
+    title: 'Pedro Páramo',
+    authors: ['Juan Rulfo'],
+    genre: 'novela',
+    publisher: 'Cátedra',
+    isbn: '9788437604183',
+    price_cents: 21900,
+    publication_year: 1955,
+  },
+  {
+    title: 'El laberinto de la soledad',
+    authors: ['Octavio Paz'],
+    genre: 'ensayo',
+    publisher: 'Fondo de Cultura Económica',
+    isbn: '9789681603014',
+    price_cents: 18900,
+    publication_year: 1950,
+  },
+  {
+    title: 'Como agua para chocolate',
+    authors: ['Laura Esquivel'],
+    genre: 'romantica',
+    publisher: 'Anchor Books',
+    isbn: '9780385721233',
+    price_cents: 27900,
+    publication_year: 1989,
+  },
+  {
+    title: 'La casa de los espíritus',
+    authors: ['Isabel Allende'],
+    genre: 'novela',
+    publisher: 'Debolsillo',
+    isbn: '9780525433477',
+    price_cents: 29900,
+    publication_year: 1982,
+  },
+  {
+    title: 'Ficciones',
+    authors: ['Jorge Luis Borges'],
+    genre: 'fantasia',
+    publisher: 'Debolsillo',
+    isbn: '9788466356848',
+    price_cents: 25900,
+    publication_year: 1944,
+  },
+  {
+    title: 'Aura',
+    authors: ['Carlos Fuentes'],
+    genre: 'novela',
+    publisher: 'Era',
+    isbn: '9789684113466',
+    price_cents: 14900,
+    publication_year: 1962,
+  },
+  {
+    title: 'El principito',
+    authors: ['Antoine de Saint-Exupéry'],
+    genre: 'infantil',
+    publisher: 'Salamandra',
+    isbn: '9788498381498',
+    price_cents: 19900,
+    publication_year: 1943,
+  },
+  {
+    title: 'Don Quijote de la Mancha',
+    authors: ['Miguel de Cervantes'],
+    genre: 'novela',
+    publisher: 'Alfaguara',
+    isbn: '9788420412146',
+    price_cents: 49900,
+    publication_year: 1605,
+  },
+  {
+    title: 'Rayuela',
+    authors: ['Julio Cortázar'],
+    genre: 'novela',
+    publisher: 'Cátedra',
+    isbn: '9788437604572',
+    price_cents: 32900,
+    publication_year: 1963,
+  },
+  {
+    // Ejemplo de libro con varios autores
+    title: 'Buenos presagios',
+    authors: ['Terry Pratchett', 'Neil Gaiman'],
+    genre: 'fantasia',
+    publisher: 'Timun Mas',
+    isbn: '9788445076736',
+    price_cents: 34900,
+    publication_year: 1990,
+  },
+];
+
+const CITY = 'Centro, 73160 Huauchinango, Pue.';
+
+export const DEMO_STORES = [
+  {
+    name: 'Librería Demo Centro',
+    address: `Dirección de ejemplo 1, ${CITY}`,
+    opening_hours: 'L–V 9:00–19:00; S 10:00–14:00',
+  },
+  {
+    name: 'Librería Demo Mercado',
+    address: `Dirección de ejemplo 2, ${CITY}`,
+    opening_hours: 'L–S 8:00–18:00',
+  },
+  {
+    name: 'Papelería y Libros Demo',
+    address: `Dirección de ejemplo 3, ${CITY}`,
+    opening_hours: 'L–V 10:00–20:00',
+  },
+  {
+    name: 'Kiosco Cultural Demo',
+    address: `Dirección de ejemplo 4, ${CITY}`,
+    opening_hours: 'S–D 10:00–16:00',
+  },
+];
+
+// Inventario: [tienda, ISBN, stock, precio propio en centavos o null]. "Ficciones" y
+// "Buenos presagios" quedan sin tienda a propósito, y hay un libro agotado (stock 0).
+export const DEMO_INVENTORY = [
+  ['Librería Demo Centro', '9780307474728', 5, null],
+  ['Librería Demo Centro', '9788437604183', 3, 19900],
+  ['Librería Demo Centro', '9789681603014', 2, null],
+  ['Librería Demo Centro', '9788420412146', 1, null],
+  ['Librería Demo Mercado', '9780307474728', 2, 37900],
+  ['Librería Demo Mercado', '9780385721233', 4, null],
+  ['Librería Demo Mercado', '9788498381498', 6, 17900],
+  ['Papelería y Libros Demo', '9780307475961', 3, null],
+  ['Papelería y Libros Demo', '9780525433477', 0, null],
+  ['Papelería y Libros Demo', '9789684113466', 2, null],
+  ['Kiosco Cultural Demo', '9788437604572', 1, 29900],
+  ['Kiosco Cultural Demo', '9788498381498', 2, null],
+];
