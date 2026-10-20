@@ -26,6 +26,12 @@ const authorIdsSchema = z
   .max(MAX_AUTHORS, `Como máximo ${MAX_AUTHORS} autores`)
   .refine((ids) => new Set(ids).size === ids.length, 'Un autor no puede repetirse');
 
+const publicationYearSchema = z
+  .number()
+  .int()
+  .min(MIN_PUBLICATION_YEAR)
+  .refine((year) => year <= new Date().getFullYear() + 1, 'Año de publicación no válido');
+
 const bookFields = {
   title: requiredText(300),
   author_ids: authorIdsSchema,
@@ -34,14 +40,14 @@ const bookFields = {
   price_cents: nonNegativeInt,
   description: z.string().trim().max(5000).optional(),
   publisher_id: objectIdSchema.nullable().optional(),
-  publication_year: z
-    .number()
-    .int()
-    .min(MIN_PUBLICATION_YEAR)
-    .refine((year) => year <= new Date().getFullYear() + 1, 'Año de publicación no válido')
-    .optional(),
+  publication_year: publicationYearSchema.optional(),
 };
 
 export const createBookSchema = z.strictObject(bookFields);
 
-export const updateBookSchema = atLeastOneField(z.strictObject(bookFields).partial());
+// En PATCH, publication_year: null quita el año, igual que publisher_id: null quita la editorial
+export const updateBookSchema = atLeastOneField(
+  z
+    .strictObject({ ...bookFields, publication_year: publicationYearSchema.nullable().optional() })
+    .partial(),
+);

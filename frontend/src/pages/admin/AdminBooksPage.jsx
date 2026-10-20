@@ -1,0 +1,197 @@
+// Gestión de libros (historia 2): listado con búsqueda, alta, edición y baja con confirmación
+import { useState } from 'react';
+import { PlusIcon } from '@phosphor-icons/react';
+import { Link } from 'react-router';
+import { authorNames } from '../../components/BookCard.jsx';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
+import { EmptyState } from '../../components/EmptyState.jsx';
+import { ErrorMessage } from '../../components/ErrorMessage.jsx';
+import { Pagination } from '../../components/Pagination.jsx';
+import { SearchBar } from '../../components/SearchBar.jsx';
+import { Toast } from '../../components/Toast.jsx';
+import { useAdminList } from '../../hooks/useAdminList.js';
+import { useCurrency } from '../../hooks/useCurrency.js';
+import { useToast } from '../../hooks/useToast.js';
+import { deleteBook, getBookDeletionImpact, listBooks } from '../../services/booksService.js';
+import { formatPrice } from '../../utils/formatPrice.js';
+import { genreTone } from '../../utils/genreColors.js';
+
+const fetchBooks = ({ q, page }) => listBooks({ q, page });
+const CELL = 'px-4.5 py-3';
+
+function impactText(stores) {
+  if (stores === 0) return 'No está en ningún establecimiento.';
+  return `Se quitará de ${stores} ${stores === 1 ? 'establecimiento' : 'establecimientos'}.`;
+}
+
+export function AdminBooksPage() {
+  const { q, page, data, loading, error, setQuery, setPage, reload } = useAdminList(fetchBooks);
+  const currency = useCurrency();
+  const toast = useToast();
+  const [deletion, setDeletion] = useState(null);
+
+  async function askDelete(book) {
+    setDeletion({ book, impact: null, error: null, busy: false });
+    try {
+      const impact = await getBookDeletionImpact(book.id);
+      setDeletion((current) => current && { ...current, impact });
+    } catch (impactError) {
+      setDeletion((current) => current && { ...current, error: impactError });
+    }
+  }
+
+  async function confirmDelete() {
+    setDeletion((current) => ({ ...current, busy: true, error: null }));
+    try {
+      await deleteBook(deletion.book.id);
+      setDeletion(null);
+      toast.show('Libro eliminado');
+      if (data.items.length === 1 && page > 1) setPage(page - 1);
+      else reload();
+    } catch (deleteError) {
+      setDeletion((current) => ({ ...current, busy: false, error: deleteError }));
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[40px] leading-tight font-semibold">Libros</h1>
+        <Link
+          to="/admin/books/new"
+          className="inline-flex min-h-11.5 items-center gap-2 rounded-full bg-accent px-5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white"
+        >
+          <PlusIcon weight="duotone" size={18} aria-hidden="true" />
+          Nuevo libro
+        </Link>
+      </div>
+
+      <div className="flex max-w-130">
+        <SearchBar value={q} onSearch={setQuery} />
+      </div>
+
+      {error ? (
+        <ErrorMessage
+          action={
+            <button type="button" onClick={reload} className="font-bold underline">
+              Reintentar
+            </button>
+          }
+        >
+          {error.message}
+        </ErrorMessage>
+      ) : loading ? (
+        <p role="status" className="text-muted">
+          Cargando libros…
+        </p>
+      ) : data.items.length === 0 ? (
+        <EmptyState
+          title="No hay libros que coincidan"
+          action={
+            q && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="min-h-11.5 rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy"
+              >
+                Limpiar búsqueda
+              </button>
+            )
+          }
+        />
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+            <table className="w-full min-w-190 border-collapse text-[15px]">
+              <thead>
+                <tr className="bg-table-head text-left">
+                  <th scope="col" className={`${CELL} font-bold`}>
+                    Título
+                  </th>
+                  <th scope="col" className={`${CELL} font-bold`}>
+                    Autores
+                  </th>
+                  <th scope="col" className={`${CELL} font-bold`}>
+                    Género
+                  </th>
+                  <th scope="col" className={`${CELL} font-bold`}>
+                    ISBN
+                  </th>
+                  <th scope="col" className={`${CELL} text-right font-bold`}>
+                    Precio
+                  </th>
+                  <th scope="col" className={`${CELL} text-right font-bold`}>
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((book) => {
+                  const tone = genreTone(book.genre?.slug);
+                  return (
+                    <tr key={book.id} className="border-t border-line">
+                      <td className={`${CELL} font-display text-[17px] font-semibold`}>
+                        {book.title}
+                      </td>
+                      <td className={`${CELL} text-muted`}>{authorNames(book.authors)}</td>
+                      <td className={CELL}>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap ${tone.tint} ${tone.text}`}
+                        >
+                          {book.genre?.name}
+                        </span>
+                      </td>
+                      <td className={`${CELL} text-muted tabular-nums`}>{book.isbn}</td>
+                      <td className={`${CELL} text-right font-bold tabular-nums`}>
+                        {formatPrice(book.price_cents, currency)}
+                      </td>
+                      <td className="px-4.5 py-2 text-right whitespace-nowrap">
+                        <Link
+                          to={`/admin/books/${book.id}/edit`}
+                          aria-label={`Editar ${book.title}`}
+                          className="inline-flex min-h-10 items-center rounded-full px-3.5 font-bold"
+                        >
+                          Editar
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => askDelete(book)}
+                          aria-label={`Eliminar ${book.title}`}
+                          className="min-h-10 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
+                        >
+                          Eliminar
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={page} totalPages={data.total_pages} onChange={setPage} />
+        </>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deletion)}
+        title={deletion ? `¿Eliminar «${deletion.book.title}»?` : ''}
+        confirmLabel="Eliminar libro"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeletion(null)}
+        busy={deletion?.busy}
+        confirmDisabled={!deletion?.impact}
+        error={deletion?.error}
+      >
+        {deletion?.impact ? (
+          <p>
+            <strong>{impactText(deletion.impact.stores)}</strong> Esta acción no se puede deshacer,
+            aunque quedará registrada en la auditoría.
+          </p>
+        ) : (
+          !deletion?.error && <p className="text-muted">Comprobando dónde está el libro…</p>
+        )}
+      </ConfirmDialog>
+      <Toast message={toast.message} onDismiss={toast.dismiss} />
+    </div>
+  );
+}

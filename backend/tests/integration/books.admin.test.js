@@ -115,6 +115,23 @@ describe('PATCH, deletionImpact y DELETE /api/books/:id', () => {
     expect(audit.after.title).toBe('Good Omens');
   });
 
+  it('publication_year: null quita el año y un año inválido sigue rechazándose', async () => {
+    const { body: created } = await post(validBook());
+    expect(created.publication_year).toBe(1990);
+    const cleared = await request(app)
+      .patch(`/api/books/${created.id}`)
+      .set('Cookie', cookie)
+      .send({ publication_year: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.publication_year).toBeNull();
+    const invalid = await request(app)
+      .patch(`/api/books/${created.id}`)
+      .set('Cookie', cookie)
+      .send({ publication_year: 1200 });
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error.details[0].field).toBe('publication_year');
+  });
+
   it('exige al menos un campo y responde 404 si el libro no existe', async () => {
     const { body: created } = await post(validBook());
     const empty = await request(app)

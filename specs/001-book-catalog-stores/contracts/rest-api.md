@@ -58,7 +58,7 @@
 | `DELETE /books/:id` | admin | — | `204`. Cascada: reservas canceladas (`book_deleted`), asociaciones y favoritos. Auditado. |
 
 - `BookSummary` = `{"id", "title", "authors": [{"id","name"}], "isbn", "genre": {"id","name","slug"}, "price_cents", "is_favorite"?}`. `authors` respeta el orden de `author_ids`. `is_favorite` solo aparece si hay sesión.
-- `BookInput` = `{"title", "author_ids": [id, …], "genre_id", "isbn", "price_cents", "description"?, "publisher_id"?, "publication_year"?}`. `author_ids` lleva de 1 a 10 ids sin repetir; si alguno, el género o la editorial no existen, `400 VALIDATION_ERROR` en ese campo. En `PATCH`, `publisher_id: null` quita la editorial.
+- `BookInput` = `{"title", "author_ids": [id, …], "genre_id", "isbn", "price_cents", "description"?, "publisher_id"?, "publication_year"?}`. `author_ids` lleva de 1 a 10 ids sin repetir; si alguno, el género o la editorial no existen, `400 VALIDATION_ERROR` en ese campo. En `PATCH`, `publisher_id: null` quita la editorial y `publication_year: null` quita el año.
 - `BookDetail` = `BookSummary` + `{"description", "publisher": {"id","name"} | null, "publication_year", "stores": [StoreAvailability]}`.
 - `StoreAvailability` = `{"store_id", "name", "address", "opening_hours", "phone", "price_cents", "available", "is_sold_out"}`:
   - `price_cents` es el precio efectivo (el de la tienda o el de referencia).

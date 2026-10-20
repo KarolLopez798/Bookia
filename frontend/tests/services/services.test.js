@@ -5,6 +5,47 @@ const apiRequest = vi.hoisted(() => vi.fn());
 vi.mock('../../src/services/apiClient.js', () => ({ apiRequest }));
 
 const authService = await import('../../src/services/authService.js');
+const booksService = await import('../../src/services/booksService.js');
+const authorsService = await import('../../src/services/authorsService.js');
+const publishersService = await import('../../src/services/publishersService.js');
+
+describe('servicios de libros, autores y editoriales', () => {
+  beforeEach(() => {
+    apiRequest.mockReset();
+  });
+
+  it('booksService usa las rutas y métodos del contrato', async () => {
+    await booksService.listBooks({ q: 'paz', genre: 'ensayo', page: 2 });
+    await booksService.getBook('b 1');
+    await booksService.createBook({ title: 'X' });
+    await booksService.updateBook('b1', { price_cents: 100 });
+    await booksService.getBookDeletionImpact('b1');
+    await booksService.deleteBook('b1');
+
+    expect(apiRequest.mock.calls).toEqual([
+      ['/books', { query: { q: 'paz', genre: 'ensayo', page: 2 } }],
+      ['/books/b%201'],
+      ['/books', { method: 'POST', body: { title: 'X' } }],
+      ['/books/b1', { method: 'PATCH', body: { price_cents: 100 } }],
+      ['/books/b1/deletionImpact'],
+      ['/books/b1', { method: 'DELETE' }],
+    ]);
+  });
+
+  it('authorsService y publishersService buscan y crean por nombre', async () => {
+    await authorsService.listAuthors({ q: 'rulfo' });
+    await authorsService.createAuthor('Juan Rulfo');
+    await publishersService.listPublishers({ q: 'era' });
+    await publishersService.createPublisher('Era');
+
+    expect(apiRequest.mock.calls).toEqual([
+      ['/authors', { query: { q: 'rulfo', page: undefined } }],
+      ['/authors', { method: 'POST', body: { name: 'Juan Rulfo' } }],
+      ['/publishers', { query: { q: 'era', page: undefined } }],
+      ['/publishers', { method: 'POST', body: { name: 'Era' } }],
+    ]);
+  });
+});
 
 describe('authService', () => {
   beforeEach(() => {

@@ -6,6 +6,8 @@ import { CatalogPage } from './pages/CatalogPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { PendingPage } from './pages/PendingPage.jsx';
+import { AdminBooksPage } from './pages/admin/AdminBooksPage.jsx';
+import { BookFormPage } from './pages/admin/BookFormPage.jsx';
 
 export const routes = [
   {
@@ -20,7 +22,9 @@ export const routes = [
         element: <RequireAdmin />,
         children: [
           { index: true, element: <NotFoundPage /> },
-          { path: 'books', element: <PendingPage title="Libros" increment={3} /> },
+          { path: 'books', element: <AdminBooksPage /> },
+          { path: 'books/new', element: <BookFormPage /> },
+          { path: 'books/:id/edit', element: <BookFormPage /> },
           { path: 'stores', element: <PendingPage title="Establecimientos" increment={4} /> },
         ],
       },

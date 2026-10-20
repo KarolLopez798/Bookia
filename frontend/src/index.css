@@ -27,6 +27,8 @@
   --color-danger-fg: #991b1b;
   --color-skeleton: #efeae1;
   --color-skeleton-soft: #f4f0e9;
+  --color-chip: #e3eaf3;
+  --color-table-head: #f4efe6;
 
   /* Tonos de género: los 5 de la propuesta C y 3 más con el mismo contraste (texto ≥ 4.5:1) */
   --color-genre-teal-bg: #d5f0ec;
