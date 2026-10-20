@@ -1,5 +1,6 @@
 // Selector de autores (varios, en orden) o editorial (uno) con búsqueda y alta en línea:
-// "Crear autor «…»" lo crea al momento con POST y lo deja seleccionado (decisión del incremento 3)
+// "Crear autor «…»" lo crea al momento con POST y lo deja seleccionado (decisión del incremento 3).
+// Sin create solo busca y elige (selector de libros del inventario, incremento 4).
 import { useEffect, useId, useState } from 'react';
 import { PlusIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import { SEARCH_DEBOUNCE_MS } from './SearchBar.jsx';
@@ -142,7 +143,7 @@ export function EntityPicker({
               {item.name}
             </button>
           ))}
-          {!searching && !exactMatch && (
+          {create && !searching && !exactMatch && (
             <button
               type="button"
               onClick={handleCreate}

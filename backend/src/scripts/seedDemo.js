@@ -8,6 +8,7 @@ import { buildAuthorSearch } from '../services/bookRefsService.js';
 import { describeDbError } from '../utils/dbErrors.js';
 import { isMainModule } from '../utils/isMainModule.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
+import { CATALOG_AUTHORS, CATALOG_BOOKS, CATALOG_INVENTORY } from './demoCatalog.js';
 import {
   DEMO_AUTHORS,
   DEMO_BOOKS,
@@ -15,6 +16,11 @@ import {
   DEMO_PUBLISHERS,
   DEMO_STORES,
 } from './demoData.js';
+
+// Datos de demostración originales más el catálogo ampliado (demoCatalog.js)
+export const ALL_DEMO_BOOKS = [...DEMO_BOOKS, ...CATALOG_BOOKS];
+export const ALL_DEMO_AUTHORS = [...new Set([...DEMO_AUTHORS, ...CATALOG_AUTHORS])];
+export const ALL_DEMO_INVENTORY = [...DEMO_INVENTORY, ...CATALOG_INVENTORY];
 
 /** Devuelve el documento existente o lo crea (con validación de Mongoose). */
 async function findOrCreate(Model, filter, data, counter) {
@@ -41,7 +47,7 @@ async function seedNamed(Model, names, counter) {
 async function seedBooks(authors, publishers, counter) {
   const genres = new Map((await Genre.find().lean()).map((genre) => [genre.slug, genre]));
   const byIsbn = new Map();
-  for (const { authors: authorNames, genre, publisher, ...fields } of DEMO_BOOKS) {
+  for (const { authors: authorNames, genre, publisher, ...fields } of ALL_DEMO_BOOKS) {
     const genreDoc = genres.get(genre);
     if (!genreDoc) throw new Error(`Falta el género "${genre}": ejecuta antes npm run seed`);
     const authorDocs = authorNames.map((name) => authors.get(name));
@@ -65,7 +71,7 @@ async function seedBooks(authors, publishers, counter) {
 
 export async function seedDemo() {
   const counter = { created: 0 };
-  const authors = await seedNamed(Author, DEMO_AUTHORS, counter);
+  const authors = await seedNamed(Author, ALL_DEMO_AUTHORS, counter);
   const publishers = await seedNamed(Publisher, DEMO_PUBLISHERS, counter);
   const books = await seedBooks(authors, publishers, counter);
 
@@ -73,7 +79,7 @@ export async function seedDemo() {
   for (const store of DEMO_STORES) {
     stores.set(store.name, await findOrCreate(Store, { name: store.name }, store, counter));
   }
-  for (const [storeName, isbn, stock, storePrice] of DEMO_INVENTORY) {
+  for (const [storeName, isbn, stock, storePrice] of ALL_DEMO_INVENTORY) {
     const store_id = stores.get(storeName)._id;
     const book_id = books.get(isbn)._id;
     await findOrCreate(

@@ -8,6 +8,39 @@ const authService = await import('../../src/services/authService.js');
 const booksService = await import('../../src/services/booksService.js');
 const authorsService = await import('../../src/services/authorsService.js');
 const publishersService = await import('../../src/services/publishersService.js');
+const storesService = await import('../../src/services/storesService.js');
+
+describe('storesService', () => {
+  beforeEach(() => {
+    apiRequest.mockReset();
+  });
+
+  it('usa las rutas de establecimientos e inventario del contrato', async () => {
+    await storesService.listStores({ page: 2 });
+    await storesService.getStore('s1');
+    await storesService.createStore({ name: 'T' });
+    await storesService.updateStore('s1', { phone: null });
+    await storesService.getStoreDeletionImpact('s1');
+    await storesService.deleteStore('s1');
+    await storesService.listStoreBooks('s1', { page: 1 });
+    await storesService.addStoreBook('s1', { book_id: 'b1', stock: 2 });
+    await storesService.updateStoreBook('s1', 'b1', { stock: 3 });
+    await storesService.removeStoreBook('s1', 'b1');
+
+    expect(apiRequest.mock.calls).toEqual([
+      ['/stores', { query: { page: 2 } }],
+      ['/stores/s1'],
+      ['/stores', { method: 'POST', body: { name: 'T' } }],
+      ['/stores/s1', { method: 'PATCH', body: { phone: null } }],
+      ['/stores/s1/deletionImpact'],
+      ['/stores/s1', { method: 'DELETE' }],
+      ['/stores/s1/books', { query: { page: 1 } }],
+      ['/stores/s1/books', { method: 'POST', body: { book_id: 'b1', stock: 2 } }],
+      ['/stores/s1/books/b1', { method: 'PATCH', body: { stock: 3 } }],
+      ['/stores/s1/books/b1', { method: 'DELETE' }],
+    ]);
+  });
+});
 
 describe('servicios de libros, autores y editoriales', () => {
   beforeEach(() => {

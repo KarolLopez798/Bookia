@@ -11,6 +11,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  busyLabel = 'Eliminando…',
   onConfirm,
   onCancel,
   busy = false,
@@ -83,7 +84,7 @@ export function ConfirmDialog({
             disabled={busy || confirmDisabled}
             className="min-h-11.5 rounded-full bg-danger px-5 font-bold text-white hover:bg-red-800 disabled:opacity-60"
           >
-            {busy ? 'Eliminando…' : confirmLabel}
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

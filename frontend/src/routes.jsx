@@ -5,9 +5,11 @@ import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
-import { PendingPage } from './pages/PendingPage.jsx';
 import { AdminBooksPage } from './pages/admin/AdminBooksPage.jsx';
+import { AdminStoresPage } from './pages/admin/AdminStoresPage.jsx';
 import { BookFormPage } from './pages/admin/BookFormPage.jsx';
+import { StoreFormPage } from './pages/admin/StoreFormPage.jsx';
+import { StoreInventoryPage } from './pages/admin/StoreInventoryPage.jsx';
 
 export const routes = [
   {
@@ -25,7 +27,10 @@ export const routes = [
           { path: 'books', element: <AdminBooksPage /> },
           { path: 'books/new', element: <BookFormPage /> },
           { path: 'books/:id/edit', element: <BookFormPage /> },
-          { path: 'stores', element: <PendingPage title="Establecimientos" increment={4} /> },
+          { path: 'stores', element: <AdminStoresPage /> },
+          { path: 'stores/new', element: <StoreFormPage /> },
+          { path: 'stores/:id/edit', element: <StoreFormPage /> },
+          { path: 'stores/:id/books', element: <StoreInventoryPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

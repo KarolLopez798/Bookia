@@ -2,8 +2,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as models from '../../src/models/index.js';
 import { GENRES, seedAdmin, seedGenres } from '../../src/scripts/seed.js';
-import { DEMO_BOOKS, DEMO_INVENTORY, DEMO_STORES } from '../../src/scripts/demoData.js';
-import { seedDemo } from '../../src/scripts/seedDemo.js';
+import { DEMO_STORES } from '../../src/scripts/demoData.js';
+import { ALL_DEMO_BOOKS, ALL_DEMO_INVENTORY, seedDemo } from '../../src/scripts/seedDemo.js';
+import { isValidIsbn } from '../../src/utils/isbn.js';
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
 
 beforeAll(async () => {
@@ -31,10 +32,24 @@ describe('seeds', () => {
 
     expect(first).toMatchObject({
       Genre: GENRES.length,
-      Book: DEMO_BOOKS.length,
+      Book: ALL_DEMO_BOOKS.length,
       Store: DEMO_STORES.length,
-      StoreBook: DEMO_INVENTORY.length,
+      StoreBook: ALL_DEMO_INVENTORY.length,
     });
+  });
+
+  it('el catálogo de demostración tiene al menos 15 libros en cada género', async () => {
+    const perGenre = await models.Book.aggregate([
+      { $group: { _id: '$genre_id', n: { $sum: 1 } } },
+    ]);
+    expect(perGenre).toHaveLength(GENRES.length);
+    expect(Math.min(...perGenre.map((genre) => genre.n))).toBeGreaterThanOrEqual(15);
+  });
+
+  it('los ISBN de demostración son válidos y no se repiten', () => {
+    const isbns = ALL_DEMO_BOOKS.map((book) => book.isbn);
+    expect(isbns.every(isValidIsbn)).toBe(true);
+    expect(new Set(isbns).size).toBe(isbns.length);
   });
 
   it('seedAdmin crea el administrador una sola vez y valida la contraseña', async () => {

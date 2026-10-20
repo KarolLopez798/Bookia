@@ -85,7 +85,7 @@ Las dos colecciones tienen las mismas rutas; `:resource` es `authors` o `publish
 | `GET /stores` | `page?`, `limit?` | `200` página de `Store` ordenada por `name` |
 | `GET /stores/:id` | — | `200 Store` |
 | `POST /stores` | `{"name", "address", "opening_hours", "phone"?}` | `201 Store`. Auditado. |
-| `PATCH /stores/:id` | lo mismo, parcial | `200 Store`. Auditado. |
+| `PATCH /stores/:id` | lo mismo, parcial (`phone: null` quita el teléfono) | `200 Store`. Auditado. |
 | `GET /stores/:id/deletionImpact` | — | `200 {"books": n, "active_reservations": n}` |
 | `DELETE /stores/:id` | — | `204`. Cascada: reservas canceladas (`store_deleted`) y asociaciones. Auditado. |
 | `GET /stores/:id/books` | `page?`, `limit?` | `200` página de `StoreBookItem` |

@@ -52,6 +52,17 @@ describe('CRUD de /api/stores', () => {
     expect(actions.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
   });
 
+  it('phone: null quita el teléfono y uno inválido sigue rechazándose', async () => {
+    const created = await api('post', '').send(huauchinango);
+    const cleared = await api('patch', `/${created.body.id}`).send({ phone: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.phone).toBeNull();
+    expect((await api('get', `/${created.body.id}`)).body.phone).toBeNull();
+    const invalid = await api('patch', `/${created.body.id}`).send({ phone: 'llámame' });
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error.details[0].field).toBe('phone');
+  });
+
   it('valida obligatorios y teléfono', async () => {
     const res = await api('post', '').send({ name: 'Sin datos', phone: 'llámame' });
     expect(res.status).toBe(400);
