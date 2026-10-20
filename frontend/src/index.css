@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/* Identidad visual aprobada (propuesta D): tipografía de A, colores de C y disponibilidad de B */
+@theme {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Source Sans 3', system-ui, sans-serif;
+
+  --color-paper: #fdfbf7;
+  --color-ink: #1f2a44;
+  --color-muted: #4b5568;
+  --color-line: #ece6dc;
+  --color-line-strong: #e6e0d6;
+  --color-field: #c9d2de;
+  --color-navy: #1e3a5f;
+  --color-navy-soft: #c9d6e8;
+  --color-peach: #fdba74;
+  --color-accent: #c2410c;
+  --color-accent-dark: #9a3412;
+  --color-accent-soft: #fff4ec;
+  --color-ok-bg: #dcfce7;
+  --color-ok-fg: #166534;
+  --color-out-bg: #f1f5f9;
+  --color-out-fg: #334155;
+  --color-out-line: #cbd5e1;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #991b1b;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  a {
+    @apply text-accent hover:text-accent-dark;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-accent;
+  }
+}
