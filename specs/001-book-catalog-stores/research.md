@@ -45,7 +45,7 @@ Cada decisión resuelve una incógnita del Technical Context o concreta cómo cu
 
 ## R7. Importes
 
-- **Decision**: los precios se guardan como enteros en céntimos (`price_cents`, `store_price_cents`). La API recibe y devuelve céntimos y el frontend formatea con `Intl.NumberFormat('es', {style: 'currency', currency: CURRENCY})`. La moneda viene de la variable de entorno `CURRENCY` (por defecto `MXN`, ver la sesión 2026-10-15 de la spec) y la expone `GET /api/config`.
+- **Decision**: los precios se guardan como enteros en céntimos (`price_cents`, `store_price_cents`). La API recibe y devuelve céntimos y el frontend formatea con `Intl.NumberFormat('es-MX', {style: 'currency', currency: CURRENCY})`. La moneda viene de la variable de entorno `CURRENCY` (por defecto `MXN`, ver la sesión 2026-10-15 de la spec) y la expone `GET /api/config`.
 - **Rationale**: evita errores de coma flotante y hace trivial la regla de "máximo dos decimales" de FR-015.
 - **Alternatives considered**: `Decimal128` (más incómodo de serializar y validar).
 

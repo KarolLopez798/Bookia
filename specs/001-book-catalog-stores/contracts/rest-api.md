@@ -32,7 +32,7 @@
 
 | Método y ruta | Acceso | Respuesta 200 |
 |---------------|--------|---------------|
-| `GET /config` | público | `{"currency": "EUR", "max_active_reservations": 5, "pending_ttl_days": 7, "pickup_ttl_days": 3}` |
+| `GET /config` | público | `{"currency": "MXN", "max_active_reservations": 5, "pending_ttl_days": 7, "pickup_ttl_days": 3}` |
 | `GET /genres` | público | `[{"id", "name", "slug"}]`, ordenados por `name` |
 
 ## Autenticación (historia 4)

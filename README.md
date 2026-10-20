@@ -1,6 +1,11 @@
 # Bookia
 
-Aplicación web para consultar libros y saber en qué puntos de venta de Huauchinango, Puebla, están disponibles. Este repositorio es un monorepo con workspaces de npm. Por ahora solo contiene el backend: una API REST con Node.js, Express 5, Mongoose 8 y MongoDB Atlas.
+Aplicación web para consultar libros y saber en qué puntos de venta de Huauchinango, Puebla, están disponibles. Este repositorio es un monorepo con workspaces de npm:
+
+- `backend/`: API REST con Node.js, Express 5, Mongoose 8 y MongoDB Atlas.
+- `frontend/`: SPA con React 19, Vite 8, React Router 7 (modo *data*) y Tailwind CSS 4, con iconos Phosphor.
+
+El MVP incluye el catálogo público con búsqueda, filtro por género y detalle con disponibilidad por tienda; el inicio de sesión del administrador; y la gestión de libros, establecimientos e inventario.
 
 - Especificación, modelo de datos y contrato de la API: [`specs/001-book-catalog-stores/`](specs/001-book-catalog-stores/).
 - Reglas del proyecto: [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
@@ -52,12 +57,20 @@ Desde la carpeta `bookia/`:
 npm install          # instala las dependencias de todos los workspaces
 npm run db:check     # comprueba la conexión con Atlas, el replica set y las colecciones
 npm run seed         # crea los índices, los 20 géneros y el administrador inicial
-npm run seed:demo    # opcional: autores, editoriales, 12 libros y 4 tiendas de demostración
-npm run dev          # API en http://localhost:3000/api (se reinicia al guardar)
+npm run seed:demo    # opcional: 300 libros (15 por género) y 4 tiendas de demostración
+npm run dev          # API en http://localhost:3000/api y SPA en http://localhost:5173
 ```
 
-- Los dos seeds son **idempotentes**: buscan cada registro por su clave natural (slug, ISBN, nombre…) y solo crean lo que falta, así que puedes repetirlos sin duplicar nada.
-- Las tiendas de `seed:demo` son **ficticias**: tienen nombres y direcciones de ejemplo. Bórralas desde la API antes de cargar los establecimientos reales. `seed:demo` se niega a ejecutarse con `NODE_ENV=production`.
+`npm run dev` arranca a la vez la API y la SPA con `concurrently`; las dos se recargan al guardar. Si prefieres dos terminales, usa `npm run dev:api` y `npm run dev:web`. La SPA envía `/api` a la API a través del proxy de Vite, así que la cookie de sesión funciona sin configurar CORS.
+
+Abre <http://localhost:5173>. El catálogo es público; para gestionar libros y establecimientos, pulsa **Iniciar sesión** y entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+
+- Los dos seeds son **idempotentes**: buscan cada registro por su clave natural (slug, ISBN, nombre…) y solo crean lo que falta, así que puedes repetirlos sin duplicar nada. Por eso `seed:demo` vuelve a crear los datos de demostración que hayas borrado.
+- `seed:demo` carga **datos de demostración**. `seed:demo` se niega a ejecutarse con `NODE_ENV=production`.
+  - Las 4 tiendas son **ficticias**: tienen nombres y direcciones de ejemplo. Bórralas antes de cargar los establecimientos reales.
+  - Los títulos, autores y años de los libros son reales, pero el ISBN de los 288 libros del catálogo ampliado (`backend/src/scripts/demoCatalog*.js`) **es de ejemplo**: usa el prefijo 979-0, reservado a partituras, para que no coincida con ninguna edición real. Los precios y el inventario también son de ejemplo.
+
+Para generar la SPA de producción: `npm run build` (deja el resultado en `frontend/dist/`).
 
 ### Mensajes de `db:check`
 
@@ -71,10 +84,13 @@ npm run dev          # API en http://localhost:3000/api (se reinicia al guardar)
 
 ```powershell
 npm run lint         # ESLint + Prettier
-npm test             # Vitest con cobertura (umbral del 70 %)
+npm test             # Vitest con cobertura (umbral del 70 %) en backend y frontend
 ```
 
-Las pruebas no usan Atlas. Levantan un *replica set* en memoria con `mongodb-memory-server`, que descarga un binario de MongoDB la primera vez.
+Las pruebas no usan Atlas:
+
+- **Backend**: levantan un *replica set* en memoria con `mongodb-memory-server`, que descarga un binario de MongoDB la primera vez.
+- **Frontend**: React Testing Library sobre jsdom, con los servicios de la API simulados.
 
 ## 5. Probar la API
 
@@ -146,15 +162,34 @@ backend/src/
 ├── services/      # transacciones, auditoría, cascadas y referencias de libros
 ├── validators/    # esquemas zod de entrada
 ├── utils/         # ISBN, búsqueda, paginación, serialización, cookie de sesión
-└── scripts/       # seed, seed:demo y db:check
+└── scripts/       # seed, seed:demo (con el catálogo ampliado demoCatalog*.js) y db:check
+```
+
+## Estructura del frontend
+
+```text
+frontend/
+├── index.html        # lang="es" y fuentes de Google Fonts (Fraunces y Source Sans 3)
+├── vite.config.js    # plugins de React y Tailwind, proxy /api y configuración de Vitest
+├── src/
+│   ├── main.jsx      # AuthProvider + RouterProvider
+│   ├── routes.jsx    # tabla de rutas (contracts/ui-routes.md, alcance del MVP)
+│   ├── index.css     # Tailwind y el tema visual (colores, fuentes y tonos de género)
+│   ├── components/   # cabecera, tarjetas, filtros, diálogos, campos, selectores…
+│   ├── context/      # AuthContext (sesión)
+│   ├── hooks/        # useAuth, useBooks, useBook, useAdminList, useStore, useToast…
+│   ├── pages/        # catálogo, detalle, login, 404 y sin permiso; admin/ para la gestión
+│   ├── services/     # apiClient y un servicio por recurso de la API
+│   └── utils/        # formato de precios, colores de género y formularios
+└── tests/            # pruebas de servicios, utilidades, hooks, componentes y páginas
 ```
 
 ## Pendiente
 
-Según `specs/001-book-catalog-stores/tasks.md`, queda pendiente:
+El MVP cubre las historias 1, 2 y 3 y el inicio de sesión. Según `specs/001-book-catalog-stores/tasks.md`, queda pendiente:
 
-- Frontend (React + Vite + Tailwind).
 - Registro y bloqueo de cuentas (historia 4).
 - Reservas (historia 5).
 - Favoritos (historia 6).
 - Gestión de usuarios y consulta de la auditoría (historia 7).
+- Script de licencias (`npm run licenses`), integración continua y pruebas de autorización y rendimiento (tareas T006, T007, T128 y T129).

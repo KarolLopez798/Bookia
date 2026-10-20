@@ -63,7 +63,9 @@ describe('CatalogPage', () => {
 
     expect(router.state.location.search).toBe('?q=soledad&genre=novela');
     expect(screen.getByRole('button', { name: 'Novela' })).toHaveAttribute('aria-pressed', 'true');
-    expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'soledad', genre: 'novela', page: 1 });
+    await vi.waitFor(() =>
+      expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'soledad', genre: 'novela', page: 1 }),
+    );
   });
 
   it('la búsqueda se aplica tras dejar de escribir', async () => {

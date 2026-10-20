@@ -10,7 +10,8 @@
   --color-muted: #4b5568;
   --color-line: #ece6dc;
   --color-line-strong: #e6e0d6;
-  --color-field: #c9d2de;
+  /* Borde de los campos: 3.6:1 sobre blanco (WCAG 1.4.11, revisión del incremento 5) */
+  --color-field: #7b8794;
   --color-navy: #1e3a5f;
   --color-navy-soft: #c9d6e8;
   --color-peach: #fdba74;
@@ -57,6 +58,11 @@
 
   a {
     @apply text-accent hover:text-accent-dark;
+  }
+
+  /* Texto de ejemplo legible (7.5:1); algunos transmiten información, como "Usa el de referencia" */
+  ::placeholder {
+    @apply text-muted opacity-100;
   }
 
   :focus-visible {

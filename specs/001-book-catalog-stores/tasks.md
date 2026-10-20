@@ -35,25 +35,25 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 **Purpose**: inicializar el monorepo y las herramientas.
 
-- [ ] T001 Crea `package.json` en la raíz con:
+- [ ] T001 Crea `package.json` en la raíz con: _(Hecho salvo el script `licenses` (depende de T006) y `eslint-plugin-react`, que no se instaló en el MVP.)_
   - `"private": true` y `"workspaces": ["backend", "frontend"]`.
   - Los scripts `dev` (`concurrently` lanza `npm run dev -w backend` y `npm run dev -w frontend`), `lint` (`eslint . && prettier --check .`), `format` (`prettier --write .`), `test` (`npm run test --workspaces`), `seed` (`npm run seed -w backend`), `seed:demo` (`npm run seed:demo -w backend`) y `licenses` (`node scripts/checkLicenses.js`).
   - Como devDependencies: `concurrently`, `eslint`, `@eslint/js`, `globals`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `prettier` y `eslint-config-prettier`.
 
   Amplía `.gitignore` con `node_modules/`, `.env`, `coverage/` y `dist/`.
-- [ ] T002 Crea `backend/package.json` con `"type": "module"`:
+- [x] T002 Crea `backend/package.json` con `"type": "module"`: _(La carpeta `jobs/` llegará con US5.)_
   - Dependencias: `express@5`, `mongoose@8`, `jsonwebtoken`, `bcrypt`, `cookie-parser`, `helmet`, `express-rate-limit`, `zod`, `dotenv` y `cors`.
   - devDependencies: `vitest`, `@vitest/coverage-v8`, `supertest` y `mongodb-memory-server`.
   - Scripts: `dev` (`node --watch src/server.js`), `start` (`node src/server.js`), `seed` (`node src/scripts/seed.js`), `seed:demo` (`node src/scripts/seedDemo.js`), `test` (`vitest run --coverage`) y `test:watch` (`vitest`).
 
   Crea vacías las carpetas `src/{config,models,controllers,routes,middlewares,services,validators,jobs,utils,scripts}` y `tests/{unit,integration,helpers}`.
-- [ ] T003 [P] Crea el frontend con Vite y React 19 en `frontend/`:
+- [x] T003 [P] Crea el frontend con Vite y React 19 en `frontend/`:
   - `package.json` con las dependencias `react`, `react-dom` y `react-router` (v7), y las devDependencies `vite`, `@vitejs/plugin-react`, `tailwindcss@4`, `@tailwindcss/vite`, `vitest`, `@vitest/coverage-v8`, `jsdom`, `@testing-library/react`, `@testing-library/user-event` y `@testing-library/jest-dom`.
   - `index.html` con `lang="es"`.
   - `vite.config.js` con los plugins `react()` y `tailwindcss()`, el proxy `server.proxy['/api'] = 'http://localhost:3000'` y un bloque `test` (`environment: 'jsdom'`, `setupFiles: 'tests/setup.js'`, cobertura con umbral del 70 % sobre `src/{hooks,services,utils}`).
   - `src/index.css` con `@import "tailwindcss";`.
   - Las carpetas `src/{components,context,hooks,pages/admin,services,utils}` y `tests/`.
-- [ ] T004 [P] Crea `eslint.config.js` (flat config) en la raíz con:
+- [ ] T004 [P] Crea `eslint.config.js` (flat config) en la raíz con: _(Hecho salvo `eslint-plugin-react` y la regla `react/forbid-dom-props`: el MVP usa solo `eslint-plugin-react-hooks` (decisión aprobada).)_
   - `@eslint/js` recommended.
   - Para `frontend/**/*.jsx`: `eslint-plugin-react` y `react-hooks`.
   - `globals.node` para `backend/` y `globals.browser` para `frontend/`.
@@ -61,9 +61,9 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `eslint-config-prettier` al final.
 
   Crea también `.prettierrc` (`{"singleQuote": true, "semi": true, "printWidth": 100}`) y `.prettierignore` (`coverage`, `dist`, `node_modules`, `specs`).
-- [ ] T005 [P] Crea `backend/.env.example` con todas las variables de `quickstart.md` § Configuración (`MONGODB_URI`, `JWT_SECRET`, `BCRYPT_ROUNDS`, `PORT`, `CORS_ORIGIN`, `CURRENCY`, `MAX_ACTIVE_RESERVATIONS`, `PENDING_TTL_DAYS`, `PICKUP_TTL_DAYS`, `EXPIRATION_INTERVAL_MS`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), con valores de ejemplo y un comentario en español sobre cada una.
-- [ ] T006 [P] Crea `scripts/checkLicenses.js`. Debe leer las `dependencies` y `devDependencies` de `backend/package.json` y `frontend/package.json`, consultar el campo `license` de cada una en `node_modules/<pkg>/package.json` y fallar (exit 1) si alguna no es `MIT` ni `Apache-2.0`. La única excepción permitida es `dotenv` (BSD-2-Clause), recogida en la constitución 1.0.1. Además, recorre las dependencias transitivas (`npm ls --all --json`) y falla si alguna no tiene una licencia permisiva (`MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause` o `0BSD`). Al terminar, imprime una tabla con cada dependencia directa y su licencia, y la lista de transitivas que no cumplen.
-- [ ] T007 [P] Crea `.github/workflows/ci.yml`: Node 24, `npm ci`, `npm run lint`, `npm test` y `npm run licenses` en cada push y pull request.
+- [x] T005 [P] Crea `backend/.env.example` con todas las variables de `quickstart.md` § Configuración (`MONGODB_URI`, `JWT_SECRET`, `BCRYPT_ROUNDS`, `PORT`, `CORS_ORIGIN`, `CURRENCY`, `MAX_ACTIVE_RESERVATIONS`, `PENDING_TTL_DAYS`, `PICKUP_TTL_DAYS`, `EXPIRATION_INTERVAL_MS`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), con valores de ejemplo y un comentario en español sobre cada una.
+- [ ] T006 [P] Crea `scripts/checkLicenses.js`. Debe leer las `dependencies` y `devDependencies` de `backend/package.json` y `frontend/package.json`, consultar el campo `license` de cada una en `node_modules/<pkg>/package.json` y fallar (exit 1) si alguna no es `MIT` ni `Apache-2.0`. La única excepción permitida es `dotenv` (BSD-2-Clause), recogida en la constitución 1.0.1. Además, recorre las dependencias transitivas (`npm ls --all --json`) y falla si alguna no tiene una licencia permisiva (`MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause` o `0BSD`). Al terminar, imprime una tabla con cada dependencia directa y su licencia, y la lista de transitivas que no cumplen. _(Pendiente: fuera del MVP.)_
+- [ ] T007 [P] Crea `.github/workflows/ci.yml`: Node 24, `npm ci`, `npm run lint`, `npm test` y `npm run licenses` en cada push y pull request. _(Pendiente: fuera del MVP.)_
 
 ---
 
@@ -75,30 +75,30 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Backend: base
 
-- [ ] T008 Crea `backend/src/config/env.js`:
+- [x] T008 Crea `backend/src/config/env.js`:
   - Llama a `dotenv.config()` y valida `process.env` con `zod`.
   - Obligatorias: `MONGODB_URI`, y `JWT_SECRET` con al menos 32 caracteres.
-  - Opcionales con valor por defecto: `BCRYPT_ROUNDS` (12, mínimo 10), `PORT` (3000), `CURRENCY` (`EUR`), `MAX_ACTIVE_RESERVATIONS` (5), `PENDING_TTL_DAYS` (7), `PICKUP_TTL_DAYS` (3), `EXPIRATION_INTERVAL_MS` (60000) y `CORS_ORIGIN`.
+  - Opcionales con valor por defecto: `BCRYPT_ROUNDS` (12, mínimo 10), `PORT` (3000), `CURRENCY` (`MXN`), `MAX_ACTIVE_RESERVATIONS` (5), `PENDING_TTL_DAYS` (7), `PICKUP_TTL_DAYS` (3), `EXPIRATION_INTERVAL_MS` (60000) y `CORS_ORIGIN`.
   - Exporta un objeto congelado `ENV` con esos nombres. Si falta algo, termina el proceso con un mensaje claro en español.
-- [ ] T009 Crea `backend/src/config/db.js`:
+- [x] T009 Crea `backend/src/config/db.js`:
   - `connectDb()` llama a `mongoose.set('sanitizeFilter', true)` y `mongoose.set('strictQuery', true)`, y conecta una sola vez a `ENV.MONGODB_URI`.
   - `disconnectDb()` cierra la conexión.
   - Así se cumple el principio IV: un único cliente reutilizado y un cierre controlado.
-- [ ] T010 [P] Crea las utilidades de errores y paginación:
+- [x] T010 [P] Crea las utilidades de errores y paginación:
   - `backend/src/utils/httpError.js`: clase `HttpError extends Error` con `status`, `code` y `details`.
   - `backend/src/utils/pagination.js`:
     - `parsePagination({page, limit})` con `page` ≥ 1 (1 por defecto) y `limit` 20 por defecto y 50 como máximo.
     - `paginate(model, filter, {sort, projection, page, limit})`, que devuelve `{items, page, limit, total, total_pages}`.
-- [ ] T011 [P] Crea las utilidades de búsqueda:
+- [x] T011 [P] Crea las utilidades de búsqueda:
   - `backend/src/utils/normalizeSearch.js`: pasa a minúsculas, aplica `normalize('NFD')`, elimina `/\p{M}/gu`, colapsa los espacios y recorta.
   - `backend/src/utils/escapeRegExp.js`: escapa `.*+?^${}()|[]\`. Ver research R6.
-- [ ] T012 [P] Crea `backend/src/utils/isbn.js` con:
+- [x] T012 [P] Crea `backend/src/utils/isbn.js` con:
   - `normalizeIsbn(value)`: quita los guiones y espacios y pone la `X` en mayúscula.
   - `isValidIsbn(value)`: ISBN-10 (dígito de control módulo 11, `X` solo en la última posición) o ISBN-13 (dígito de control módulo 10 con pesos 1 y 3).
-- [ ] T013 Crea `backend/src/middlewares/validate.js`. `validate({body, params, query})` recibe esquemas `zod` y guarda los datos ya validados en `req.validated = {body, params, query}`. En Express 5, `req.query` es de solo lectura, así que no se modifica. Si algo falla, lanza `HttpError(400, 'VALIDATION_ERROR', 'Datos no válidos', details)` con `details = [{field, message}]`.
+- [x] T013 Crea `backend/src/middlewares/validate.js`. `validate({body, params, query})` recibe esquemas `zod` y guarda los datos ya validados en `req.validated = {body, params, query}`. En Express 5, `req.query` es de solo lectura, así que no se modifica. Si algo falla, lanza `HttpError(400, 'VALIDATION_ERROR', 'Datos no válidos', details)` con `details = [{field, message}]`.
 
   Crea también `backend/src/validators/common.js`, con `objectIdSchema` (24 caracteres hexadecimales), `idParamSchema` y `paginationQuerySchema`.
-- [ ] T014 Crea los middlewares de errores:
+- [x] T014 Crea los middlewares de errores: _(`DUPLICATE_RESERVATION` llegará con US5.)_
   - `backend/src/middlewares/notFound.js`: responde `404 NOT_FOUND`.
   - `backend/src/middlewares/errorHandler.js`:
     - `HttpError` → su `status` y `code`.
@@ -108,11 +108,11 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
     - Cualquier otro error → `500 INTERNAL_ERROR`, registrado con `console.error` y sin exponer la traza.
 
   El formato de respuesta es siempre `{"error": {code, message, details?}}`.
-- [ ] T015 Crea `backend/src/services/transaction.js` con `runInTransaction(fn)`, que abre una sesión, ejecuta `session.withTransaction(() => fn(session))` y la cierra en `finally`. Ver research R8.
+- [x] T015 Crea `backend/src/services/transaction.js` con `runInTransaction(fn)`, que abre una sesión, ejecuta `session.withTransaction(() => fn(session))` y la cierra en `finally`. Ver research R8.
 
 ### Backend: usuarios, sesión y auditoría
 
-- [ ] T016 [P] Crea `backend/src/models/User.js` según data-model:
+- [x] T016 [P] Crea `backend/src/models/User.js` según data-model:
   - `name`: "Obligatorio, 1–100 caracteres, sin espacios a los lados".
   - `email`: "Obligatorio, formato de correo, guardado en minúsculas, **único**".
   - `password_hash`: "hash bcrypt con al menos 10 rondas; `select: false`".
@@ -124,8 +124,8 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}`.
   - Índices `{email: 1}` único y `{role: 1, status: 1}`.
   - `toJSON` devuelve `id` y elimina `_id`, `__v`, `password_hash`, `failed_login_count` y `locked_until`.
-- [ ] T017 [P] Crea `backend/src/models/Genre.js` con `name` (obligatorio y único) y `slug` (obligatorio, único y en minúsculas). `toJSON` devuelve `{id, name, slug}`.
-- [ ] T018 [P] Crea `backend/src/models/AuditLog.js` según data-model:
+- [x] T017 [P] Crea `backend/src/models/Genre.js` con `name` (obligatorio y único) y `slug` (obligatorio, único y en minúsculas). `toJSON` devuelve `{id, name, slug}`.
+- [x] T018 [P] Crea `backend/src/models/AuditLog.js` según data-model:
   - `user_id`: ObjectId → User, o null.
   - `action`: enum `create`, `update`, `delete`, `status_change` o `role_change`.
   - `entity_type`: enum `book`, `store`, `store_book`, `user` o `reservation`.
@@ -135,36 +135,36 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `timestamps: {createdAt: 'created_at', updatedAt: false}`.
   - Índices `{created_at: -1}` y `{entity_type: 1, created_at: -1}`.
   - Hooks `pre` en `updateOne`, `updateMany`, `findOneAndUpdate`, `replaceOne`, `deleteOne`, `deleteMany` y `findOneAndDelete` que lanzan `Error('audit_logs es inmutable')` (FR-028).
-- [ ] T019 Crea `backend/src/services/auditService.js` con `record({userId, action, entityType, entityId, entityLabel, before, after}, session)`. Debe convertir `before` y `after` a objetos planos, eliminar de ellos `password_hash`, `__v` y cualquier campo `*_search`, y crear el `AuditLog` con `{session}`. Depende de T018.
-- [ ] T020 Crea `backend/src/utils/sessionCookie.js`:
+- [x] T019 Crea `backend/src/services/auditService.js` con `record({userId, action, entityType, entityId, entityLabel, before, after}, session)`. Debe convertir `before` y `after` a objetos planos, eliminar de ellos `password_hash`, `__v` y cualquier campo `*_search`, y crear el `AuditLog` con `{session}`. Depende de T018.
+- [x] T020 Crea `backend/src/utils/sessionCookie.js`:
   - `SESSION_COOKIE = 'bookia_session'`.
   - `setSessionCookie(res, userId)` firma un JWT con `{sub: userId}`, HS256 y `expiresIn: '24h'`, y lo guarda en una cookie con `httpOnly: true`, `secure: true`, `sameSite: 'strict'`, `maxAge` de 24 h y `path: '/'`.
   - `clearSessionCookie(res)` borra la cookie.
   - Ver research R3.
-- [ ] T021 Crea los middlewares de sesión y rol:
+- [x] T021 Crea los middlewares de sesión y rol:
   - `backend/src/middlewares/authenticate.js`:
     - `authenticate`: lee la cookie, verifica el JWT y carga `User.findById(sub)`. Si no hay token, el token no es válido, el usuario no existe o tiene `status === 'disabled'`, borra la cookie y responde `401 UNAUTHENTICATED`. Si todo va bien, deja el usuario en `req.user`. Así se cumple FR-025: los cambios de rol y estado se aplican en la siguiente acción.
     - `optionalAuthenticate`: hace lo mismo, pero sin fallar; si algo no cuadra, deja `req.user = null`.
   - `backend/src/middlewares/requireRole.js`: `requireRole(...roles)` responde `403 FORBIDDEN` si `req.user.role` no está entre ellos.
-- [ ] T022 Crea `backend/src/validators/authValidators.js` con `loginSchema` (`email` como correo, `password` como cadena no vacía). Crea `backend/src/controllers/authController.js` con:
+- [x] T022 Crea `backend/src/validators/authValidators.js` con `loginSchema` (`email` como correo, `password` como cadena no vacía). Crea `backend/src/controllers/authController.js` con:
   - `login`: busca por el correo en minúsculas con `+password_hash`. Si no existe o la contraseña no coincide, responde `401 INVALID_CREDENTIALS` con el mensaje "Correo o contraseña incorrectos". Si coincide, llama a `setSessionCookie` y devuelve `UserMe`.
   - `logout`: responde `204` y borra la cookie.
   - `me`: devuelve `UserMe = {id, name, email, role}`.
 
   El bloqueo por intentos fallidos se añade en US4.
-- [ ] T023 Crea:
+- [x] T023 Crea:
   - `backend/src/middlewares/rateLimit.js`: `authRateLimit` con `express-rate-limit`, 20 peticiones cada 15 minutos por IP. Al superarlo responde `429 TOO_MANY_REQUESTS` con el formato de error.
   - `backend/src/routes/authRoutes.js`: `POST /login` (con `authRateLimit` y `validate`), `POST /logout` y `GET /me` (con `authenticate` y `requireRole('user', 'admin')`).
   - `backend/src/routes/index.js`: monta los routers bajo `/api` (`/auth`, y más adelante los de cada historia).
-- [ ] T024 [P] Crea `backend/src/controllers/configController.js`:
+- [x] T024 [P] Crea `backend/src/controllers/configController.js`:
   - `getConfig` devuelve `{currency, max_active_reservations, pending_ttl_days, pickup_ttl_days}` desde `ENV`.
   - `listGenres` devuelve los géneros ordenados por `name`.
 
   Crea `backend/src/routes/configRoutes.js` con `GET /config` y `GET /genres`, ambas públicas, y móntalo en `routes/index.js`.
-- [ ] T025 Crea `backend/src/app.js` con `createApp()`, que monta en este orden: `helmet()`, `express.json({limit: '100kb'})`, `cookieParser()`, `cors({origin: ENV.CORS_ORIGIN, credentials: true})` (solo si existe `CORS_ORIGIN`), las rutas de `/api`, `notFound` y `errorHandler`. No llama a `listen`.
+- [x] T025 Crea `backend/src/app.js` con `createApp()`, que monta en este orden: `helmet()`, `express.json({limit: '100kb'})`, `cookieParser()`, `cors({origin: ENV.CORS_ORIGIN, credentials: true})` (solo si existe `CORS_ORIGIN`), las rutas de `/api`, `notFound` y `errorHandler`. No llama a `listen`.
 
   Crea `backend/src/server.js`, que hace `connectDb()`, `createApp().listen(ENV.PORT)`, y en `SIGINT` y `SIGTERM` cierra el servidor y luego `disconnectDb()`.
-- [ ] T026 Crea `backend/src/scripts/seed.js`. Debe ser idempotente:
+- [x] T026 Crea `backend/src/scripts/seed.js`. Debe ser idempotente:
   1. Conecta a la base de datos.
   2. Hace `syncIndexes()` de todos los modelos importados desde `models/`.
   3. Hace *upsert* por `slug` de estos géneros: Novela, Ciencia ficción, Fantasía, Misterio y suspense, Romántica, Novela histórica, Poesía, Teatro, Ensayo, Biografía y memorias, Infantil, Juvenil, Cómic y novela gráfica, Autoayuda, Ciencia y divulgación, Historia, Filosofía, Arte, Cocina y Viajes.
@@ -175,44 +175,44 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Backend: infraestructura de pruebas
 
-- [ ] T027 Crea:
+- [x] T027 Crea:
   - `backend/vitest.config.js`: `environment: 'node'`, `testTimeout: 30000`, `fileParallelism: false` y cobertura v8 con `thresholds: {lines: 70, functions: 70, branches: 70, statements: 70}` sobre `src/{controllers,services,middlewares,utils,jobs}/**`.
   - `backend/tests/helpers/db.js`: `startDb()` arranca `MongoMemoryReplSet` con `replSet: {count: 1}`, fija `process.env.MONGODB_URI` y `JWT_SECRET` de prueba, llama a `connectDb()` y a `syncIndexes()`. También incluye `clearDb()` y `stopDb()`.
   - `backend/tests/helpers/factories.js`: `createUser(overrides)`, `createAdmin()`, `createGenre()`, `createBook(overrides)`, `createStore(overrides)` y `createStoreBook(overrides)`, más `loginAs(app, user, password)`, que devuelve un `supertest.agent` con la cookie.
 
   Las fábricas de libros y tiendas importan modelos que se crean en US1; hasta entonces, déjalas comentadas con un TODO.
-- [ ] T028 [P] Escribe las pruebas unitarias de las utilidades:
+- [x] T028 [P] Escribe las pruebas unitarias de las utilidades: _(Pruebas agrupadas en `backend/tests/unit/utils.test.js`.)_
   - `backend/tests/unit/utils/isbn.test.js`: ISBN-10 con `X`, ISBN-13 válido e inválido, y entradas con guiones.
   - `backend/tests/unit/utils/normalizeSearch.test.js`: "Cien Años" → "cien anos".
   - `backend/tests/unit/utils/escapeRegExp.test.js`: `.*(`.
   - `backend/tests/unit/utils/pagination.test.js`: valores por defecto y límites.
-- [ ] T029 [P] Escribe `backend/tests/integration/auth.session.test.js`:
+- [x] T029 [P] Escribe `backend/tests/integration/auth.session.test.js`: _(Pruebas en `backend/tests/integration/auth.test.js`.)_
   - Un inicio de sesión correcto pone una cookie `bookia_session` con `HttpOnly`, `Secure` y `SameSite=Strict`.
   - Una contraseña errónea y un correo inexistente devuelven el mismo `401 INVALID_CREDENTIALS` con el mismo mensaje.
   - `GET /api/auth/me` sin cookie → `401`; con cookie → `UserMe` sin `password_hash`.
   - `logout` borra la cookie.
   - Un usuario desactivado tras iniciar sesión recibe `401` en la siguiente petición.
   - `requireRole('admin')` devuelve `403` a un `user` (con una ruta de prueba montada solo en el test).
-- [ ] T030 [P] Escribe `backend/tests/unit/middlewares/errorHandler.test.js` (traducción de cada tipo de error a `code` y `status`, y que nunca expone la traza) y `backend/tests/unit/middlewares/validate.test.js`. Escribe también `backend/tests/unit/controllers/configController.test.js` (con `ENV` y `Genre` mockeados: `getConfig` devuelve los valores de `ENV` y `listGenres` ordena por `name`), porque el principio VI exige pruebas unitarias de todos los controladores.
+- [x] T030 [P] Escribe `backend/tests/unit/middlewares/errorHandler.test.js` (traducción de cada tipo de error a `code` y `status`, y que nunca expone la traza) y `backend/tests/unit/middlewares/validate.test.js`. Escribe también `backend/tests/unit/controllers/configController.test.js` (con `ENV` y `Genre` mockeados: `getConfig` devuelve los valores de `ENV` y `listGenres` ordena por `name`), porque el principio VI exige pruebas unitarias de todos los controladores. _(Pruebas agrupadas en `backend/tests/unit/middlewares.test.js` y `controllers.test.js`.)_
 
 ### Frontend: base
 
-- [ ] T031 [P] Crea `frontend/src/services/apiClient.js` con `apiRequest(path, {method, body, query})`:
+- [x] T031 [P] Crea `frontend/src/services/apiClient.js` con `apiRequest(path, {method, body, query})`:
   - Usa `fetch('/api' + path)` con `credentials: 'include'`, JSON y construcción de la query con `URLSearchParams`.
   - Si la respuesta no es `ok`, lanza `ApiError {status, code, message, details}` a partir del cuerpo `{error}`.
   - Ante un `401` en cualquier ruta salvo `/auth/login` y `/auth/me`, emite `window.dispatchEvent(new Event('auth:unauthorized'))`.
   - Un `204` devuelve `null`.
-- [ ] T032 [P] Crea los servicios básicos:
+- [x] T032 [P] Crea los servicios básicos:
   - `frontend/src/services/authService.js`: `login`, `logout` y `me`.
   - `frontend/src/services/configService.js`: `getConfig` (con caché en memoria) y `listGenres`.
-- [ ] T033 Crea `frontend/src/context/AuthContext.jsx` y `frontend/src/hooks/useAuth.js`. `AuthProvider`:
+- [x] T033 Crea `frontend/src/context/AuthContext.jsx` y `frontend/src/hooks/useAuth.js`. `AuthProvider`:
   - Carga `me()` al montar y guarda `status` (`loading`, `authenticated` o `anonymous`) y `user`.
   - Expone `login`, `logout` y `setUser`.
   - Escucha `auth:unauthorized`: pone `user = null` y navega a `/login?next=<ruta actual>`.
-- [ ] T034 [P] Crea las utilidades de formato:
-  - `frontend/src/utils/formatPrice.js`: `formatPrice(cents, currency)` con `Intl.NumberFormat('es', {style: 'currency', currency})`.
+- [ ] T034 [P] Crea las utilidades de formato: _(`formatDate.js` no se creó: el MVP no muestra fechas. `formatPrice` usa `es-MX`.)_
+  - `frontend/src/utils/formatPrice.js`: `formatPrice(cents, currency)` con `Intl.NumberFormat('es-MX', {style: 'currency', currency})`.
   - `frontend/src/utils/formatDate.js`: `formatDateTime` con `Intl.DateTimeFormat('es', {dateStyle: 'medium', timeStyle: 'short'})`.
-- [ ] T035 [P] Crea los componentes comunes en `frontend/src/components/`:
+- [ ] T035 [P] Crea los componentes comunes en `frontend/src/components/`: _(MVP: sin `RequireAuth` (no hay rutas de usuario) ni `Spinner` (se usan esqueletos de carga, decisión aprobada).)_
   - `Layout.jsx` (cabecera, `NavBar` y `<Outlet/>`).
   - `NavBar.jsx` (enlaces según el rol, de momento Catálogo e Iniciar sesión o Cerrar sesión).
   - `RequireAuth.jsx` (redirige a `/login?next=`).
@@ -224,9 +224,9 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `Spinner.jsx`.
 
   Todos solo con clases de Tailwind y *responsive* desde 360 px de ancho.
-- [ ] T036 Crea `frontend/src/pages/LoginPage.jsx` (formulario de correo y contraseña; muestra `error.message`; tras el inicio de sesión, navega a `next` o a `/`), `frontend/src/pages/NotFoundPage.jsx` y `frontend/src/pages/ForbiddenPage.jsx`.
-- [ ] T037 Crea `frontend/src/routes.jsx`, con la tabla de rutas de `contracts/ui-routes.md` (de momento `/`, `/login` y `*` dentro de `Layout`), y `frontend/src/main.jsx`, con `createBrowserRouter`, `RouterProvider` y `AuthProvider`, importando `index.css`.
-- [ ] T038 [P] Crea `frontend/tests/setup.js` (`@testing-library/jest-dom/vitest`) y escribe `frontend/tests/services/apiClient.test.js` (con `fetch` mockeado: `ApiError` con su `code`, `204` → `null` y evento ante `401`) y `frontend/tests/utils/formatPrice.test.js`.
+- [x] T036 Crea `frontend/src/pages/LoginPage.jsx` (formulario de correo y contraseña; muestra `error.message`; tras el inicio de sesión, navega a `next` o a `/`), `frontend/src/pages/NotFoundPage.jsx` y `frontend/src/pages/ForbiddenPage.jsx`.
+- [x] T037 Crea `frontend/src/routes.jsx`, con la tabla de rutas de `contracts/ui-routes.md` (de momento `/`, `/login` y `*` dentro de `Layout`), y `frontend/src/main.jsx`, con `createBrowserRouter`, `RouterProvider` y `AuthProvider`, importando `index.css`.
+- [x] T038 [P] Crea `frontend/tests/setup.js` (`@testing-library/jest-dom/vitest`) y escribe `frontend/tests/services/apiClient.test.js` (con `fetch` mockeado: `ApiError` con su `code`, `204` → `null` y evento ante `401`) y `frontend/tests/utils/formatPrice.test.js`.
 
 **Checkpoint**: la API arranca, `npm run seed` crea los géneros y el administrador, el administrador puede iniciar y cerrar sesión desde la SPA, y `npm run lint` y `npm test` pasan.
 
@@ -242,7 +242,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 > Escríbelos primero y comprueba que fallan.
 
-- [ ] T039 [P] [US1] Escribe `backend/tests/integration/books.public.test.js`:
+- [x] T039 [P] [US1] Escribe `backend/tests/integration/books.public.test.js`:
   - `GET /api/books` devuelve 20 elementos por página, ordenados por título, con `{items, page, limit, total, total_pages}`.
   - `q=CIEN AÑOS` y `q=cien anos` encuentran "Cien años de soledad".
   - `q=.*(` no da error y busca el texto literal.
@@ -251,11 +251,11 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `GET /api/books/:id` devuelve `stores` con `price_cents` efectivo (el precio de la tienda o, si no tiene, el de referencia), `available = stock − reserved_count` e `is_sold_out`.
   - Un libro sin tiendas devuelve `stores: []`.
   - Un id inexistente → `404`; un id mal formado → `400`.
-- [ ] T040 [P] [US1] Escribe `backend/tests/unit/controllers/booksController.test.js` con `vi.mock` de `Book`, `Genre`, `StoreBook` y `Store`: `listBooks` construye el filtro con `title_search` y `author_search` escapados, y `getBook` calcula `available` y `effective price`, y lanza `404`.
+- [ ] T040 [P] [US1] Escribe `backend/tests/unit/controllers/booksController.test.js` con `vi.mock` de `Book`, `Genre`, `StoreBook` y `Store`: `listBooks` construye el filtro con `title_search` y `author_search` escapados, y `getBook` calcula `available` y `effective price`, y lanza `404`. _(Parcial: `controllers.test.js` prueba `buildCatalogFilter`; falta la prueba unitaria de `getBook`.)_
 
 ### Implementation for User Story 1
 
-- [ ] T041 [P] [US1] Crea `backend/src/models/Book.js` según data-model:
+- [x] T041 [P] [US1] Crea `backend/src/models/Book.js` según data-model:
   - `title`: "Obligatorio, 1–300 caracteres".
   - `author`: "Obligatorio, 1–200 caracteres".
   - `genre_id`: "Obligatorio y debe existir" (ref `Genre`).
@@ -269,13 +269,13 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   Además:
   - Índices `{isbn: 1}` único, `{genre_id: 1, title_search: 1}`, `{title_search: 1}` y `{author_search: 1}`.
   - `toJSON` omite `*_search`, `__v` y `_id`, y añade `id`.
-- [ ] T042 [P] [US1] Crea `backend/src/models/Store.js` según data-model:
+- [x] T042 [P] [US1] Crea `backend/src/models/Store.js` según data-model:
   - `name`: "Obligatorio, 1–150 caracteres".
   - `address`: "Obligatorio, 1–300 caracteres".
   - `opening_hours`: "Obligatorio, 1–300 caracteres, texto libre".
   - `phone`: "Opcional; dígitos, espacios, `+`, `-` y `()`, hasta 30 caracteres", con la regex `/^[0-9 +\-()]{1,30}$/`.
   - Índice `{name: 1}`, *timestamps* y `toJSON` con `id`.
-- [ ] T043 [P] [US1] Crea `backend/src/models/StoreBook.js` (colección `store_books`) según data-model:
+- [x] T043 [P] [US1] Crea `backend/src/models/StoreBook.js` (colección `store_books`) según data-model:
   - `store_id` y `book_id`: obligatorios.
   - `stock`: "Obligatorio, ≥ 0", entero.
   - `store_price_cents`: "Opcional, ≥ 0. Si es `null`, se usa `Book.price_cents`", entero o null, por defecto null.
@@ -283,8 +283,8 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Validador de documento `reserved_count <= stock`.
   - Índices `{store_id: 1, book_id: 1}` único y `{book_id: 1}`.
   - Exporta los helpers `availableOf(sb)` y `effectivePriceOf(sb, book)`.
-- [ ] T044 [US1] Crea `backend/src/validators/bookValidators.js` con `listBooksQuerySchema` (`q` opcional de 1 a 100 caracteres, `genre` opcional con un slug `^[a-z0-9-]+$`, y paginación de `common.js`). Reutiliza `idParamSchema`.
-- [ ] T045 [US1] Crea `backend/src/controllers/booksController.js` con:
+- [x] T044 [US1] Crea `backend/src/validators/bookValidators.js` con `listBooksQuerySchema` (`q` opcional de 1 a 100 caracteres, `genre` opcional con un slug `^[a-z0-9-]+$`, y paginación de `common.js`). Reutiliza `idParamSchema`.
+- [x] T045 [US1] Crea `backend/src/controllers/booksController.js` con:
   - `listBooks`:
     - Resuelve `genre` (slug) a `genre_id`; si no existe, devuelve una página vacía.
     - Normaliza y escapa `q`, y filtra con `{$or: [{title_search: {$regex: term}}, {author_search: {$regex: term}}]}`.
@@ -293,23 +293,23 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
     - Devuelve `BookDetail` con `stores` construidos desde `StoreBook.find({book_id})` y `Store.find({_id: {$in}})`.
     - Cada tienda es `{store_id, name, address, opening_hours, phone, price_cents, available, is_sold_out}`, ordenadas por `name`.
     - Si el libro no existe, `404 NOT_FOUND` con el mensaje "Libro no encontrado".
-- [ ] T046 [US1] Crea `backend/src/routes/booksRoutes.js` con `GET /` y `GET /:id`, ambas públicas y con `validate`, y móntalo en `routes/index.js` como `/books`.
-- [ ] T047 [US1] Crea `backend/src/scripts/seedDemo.js` (idempotente, se niega a ejecutarse si `NODE_ENV === 'production'`). Debe crear:
+- [x] T046 [US1] Crea `backend/src/routes/booksRoutes.js` con `GET /` y `GET /:id`, ambas públicas y con `validate`, y móntalo en `routes/index.js` como `/books`.
+- [x] T047 [US1] Crea `backend/src/scripts/seedDemo.js` (idempotente, se niega a ejecutarse si `NODE_ENV === 'production'`). Debe crear:
   - 60 libros de varios géneros, entre ellos "Cien años de soledad" (Gabriel García Márquez, ISBN 9780307474728).
   - 5 tiendas.
   - Asociaciones con stock variado, entre ellas una con `stock: 0` (agotado), otra con `store_price_cents` propio y un libro sin ninguna tienda.
 
   Activa en `backend/tests/helpers/factories.js` las fábricas `createBook`, `createStore` y `createStoreBook`.
-- [ ] T048 [P] [US1] Crea `frontend/src/services/booksService.js` con `listBooks({q, genre, page})` y `getBook(id)`.
-- [ ] T049 [P] [US1] Crea `frontend/src/hooks/useBooks.js` (lee `q`, `genre` y `page` de `useSearchParams`, llama a `listBooks` y expone `{data, loading, error, setParams, clearFilters}`) y `frontend/src/hooks/useBook.js` (`{book, loading, error, reload}`; un error `404` se marca como `notFound`).
-- [ ] T050 [P] [US1] Crea los componentes del catálogo:
+- [x] T048 [P] [US1] Crea `frontend/src/services/booksService.js` con `listBooks({q, genre, page})` y `getBook(id)`.
+- [x] T049 [P] [US1] Crea `frontend/src/hooks/useBooks.js` (lee `q`, `genre` y `page` de `useSearchParams`, llama a `listBooks` y expone `{data, loading, error, setParams, clearFilters}`) y `frontend/src/hooks/useBook.js` (`{book, loading, error, reload}`; un error `404` se marca como `notFound`).
+- [x] T050 [P] [US1] Crea los componentes del catálogo: _(MVP: `GenreFilter` usa botones de color en lugar de un `select` y la disponibilidad dice «N disponibles» (diseño D aprobado).)_
   - `frontend/src/components/BookCard.jsx`: título, autor, género y precio formateado; enlaza a `/books/:id`.
   - `frontend/src/components/SearchBar.jsx`: campo con *debounce* de 300 ms y un `label` accesible.
   - `frontend/src/components/GenreFilter.jsx`: `select` cargado con `listGenres`, con la opción "Todos".
   - `frontend/src/components/StoreAvailabilityList.jsx`: muestra cada tienda con nombre, dirección, horario, teléfono y precio, y "Quedan N" o una etiqueta "Agotado".
-- [ ] T051 [US1] Crea `frontend/src/pages/CatalogPage.jsx`: `SearchBar` y `GenreFilter` sincronizados con la URL, una rejilla *responsive* de `BookCard`, `Pagination` y, si no hay resultados, un estado vacío "No hay libros que coincidan" con el botón "Limpiar filtros" (historia 1, escenario 6).
-- [ ] T052 [US1] Crea `frontend/src/pages/BookDetailPage.jsx`: los datos del libro (título, autor, género, ISBN, precio de referencia, descripción, editorial y año) y `StoreAvailabilityList`. Si no hay tiendas, muestra el aviso "Este libro no está disponible en ningún establecimiento"; si es `notFound`, muestra `NotFoundPage`. Registra `/books/:id` en `frontend/src/routes.jsx`.
-- [ ] T053 [P] [US1] Escribe `frontend/tests/hooks/useBooks.test.jsx` (lee y escribe los parámetros de la URL) y `frontend/tests/pages/CatalogPage.test.jsx` (con `booksService` mockeado, muestra el listado, el estado vacío y limpia los filtros).
+- [x] T051 [US1] Crea `frontend/src/pages/CatalogPage.jsx`: `SearchBar` y `GenreFilter` sincronizados con la URL, una rejilla *responsive* de `BookCard`, `Pagination` y, si no hay resultados, un estado vacío "No hay libros que coincidan" con el botón "Limpiar filtros" (historia 1, escenario 6).
+- [x] T052 [US1] Crea `frontend/src/pages/BookDetailPage.jsx`: los datos del libro (título, autor, género, ISBN, precio de referencia, descripción, editorial y año) y `StoreAvailabilityList`. Si no hay tiendas, muestra el aviso "Este libro no está disponible en ningún establecimiento"; si es `notFound`, muestra `NotFoundPage`. Registra `/books/:id` en `frontend/src/routes.jsx`.
+- [x] T053 [P] [US1] Escribe `frontend/tests/hooks/useBooks.test.jsx` (lee y escribe los parámetros de la URL) y `frontend/tests/pages/CatalogPage.test.jsx` (con `booksService` mockeado, muestra el listado, el estado vacío y limpia los filtros).
 
 **Checkpoint**: la US1 funciona sola con los datos de demostración. Es el MVP que se puede enseñar.
 
@@ -323,7 +323,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T054 [P] [US2] Escribe `backend/tests/integration/books.admin.test.js`:
+- [x] T054 [P] [US2] Escribe `backend/tests/integration/books.admin.test.js`:
   - `POST /api/books` válido → `201`, y el libro aparece en `GET /api/books`.
   - ISBN repetido (con o sin guiones) → `409 ISBN_TAKEN`.
   - ISBN mal formado, `price_cents` negativo o con decimales, o `genre_id` inexistente → `400` con `details` por campo.
@@ -331,11 +331,11 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `GET /:id/deletionImpact` devuelve `{stores, active_reservations: 0, favorites: 0}`.
   - `DELETE` → `204`, borra sus `store_books` y deja 3 entradas en `audit_logs` (`create`, `update` y `delete`, con `before` y `after`).
   - Un usuario `user` → `403` y un anónimo → `401` en `POST`, `PATCH` y `DELETE`.
-- [ ] T055 [P] [US2] Escribe `backend/tests/unit/controllers/adminBooksController.test.js` (con modelos y `auditService` mockeados: rama de `genre_id` inexistente, `404` en `update` y `delete`, y llamada a `record` con los datos correctos).
+- [ ] T055 [P] [US2] Escribe `backend/tests/unit/controllers/adminBooksController.test.js` (con modelos y `auditService` mockeados: rama de `genre_id` inexistente, `404` en `update` y `delete`, y llamada a `record` con los datos correctos). _(Pendiente: no hay pruebas unitarias de `adminBooksController` (sí de integración en T054).)_
 
 ### Implementation for User Story 2
 
-- [ ] T056 [US2] Añade a `backend/src/validators/bookValidators.js`:
+- [x] T056 [US2] Añade a `backend/src/validators/bookValidators.js`:
   - `createBookSchema`:
     - `title` de 1 a 300 caracteres, `author` de 1 a 200, `genre_id` como ObjectId.
     - `isbn` como cadena que, normalizada, cumple `isValidIsbn` (mensaje "ISBN no válido").
@@ -343,29 +343,29 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
     - `publication_year` entero entre 1450 y el año actual + 1.
     - Recorta los espacios de las cadenas.
   - `updateBookSchema = createBookSchema.partial()`, con al menos un campo.
-- [ ] T057 [US2] Crea `backend/src/services/cascadeService.js` con `deleteBookCascade(bookId, actorId, session)`:
+- [x] T057 [US2] Crea `backend/src/services/cascadeService.js` con `deleteBookCascade(bookId, actorId, session)`:
   - Borra los `StoreBook` del libro y audita cada uno como `store_book delete`.
   - Borra el libro y lo audita como `book delete`, con su instantánea en `before`.
 
   Deja un punto de extensión comentado para las reservas (US5) y los favoritos (US6).
-- [ ] T058 [US2] Crea `backend/src/controllers/adminBooksController.js` con:
+- [x] T058 [US2] Crea `backend/src/controllers/adminBooksController.js` con:
   - `createBook`: comprueba que `genre_id` existe (si no, `400 VALIDATION_ERROR` en el campo `genre_id`), y crea y audita (`create`) en una transacción.
   - `updateBook`: igual, con `before` y `after`.
   - `getDeletionImpact`: devuelve `{stores: StoreBook.countDocuments, active_reservations: 0, favorites: 0}`.
   - `deleteBook`: `runInTransaction(deleteBookCascade)` y `204`.
-- [ ] T059 [US2] Añade a `backend/src/routes/booksRoutes.js` las rutas `POST /`, `PATCH /:id`, `GET /:id/deletionImpact` y `DELETE /:id`, todas con `authenticate`, `requireRole('admin')` y `validate`.
-- [ ] T060 [P] [US2] Añade a `frontend/src/services/booksService.js` las funciones `createBook`, `updateBook`, `getBookDeletionImpact` y `deleteBook`.
-- [ ] T061 [P] [US2] Crea `frontend/src/hooks/useAdminList.js`, un hook genérico para las tablas de administración: carga paginada con `page` y `q` en la URL, y `reload`.
-- [ ] T062 [US2] Crea `frontend/src/pages/admin/AdminBooksPage.jsx`:
+- [x] T059 [US2] Añade a `backend/src/routes/booksRoutes.js` las rutas `POST /`, `PATCH /:id`, `GET /:id/deletionImpact` y `DELETE /:id`, todas con `authenticate`, `requireRole('admin')` y `validate`.
+- [x] T060 [P] [US2] Añade a `frontend/src/services/booksService.js` las funciones `createBook`, `updateBook`, `getBookDeletionImpact` y `deleteBook`.
+- [x] T061 [P] [US2] Crea `frontend/src/hooks/useAdminList.js`, un hook genérico para las tablas de administración: carga paginada con `page` y `q` en la URL, y `reload`.
+- [x] T062 [US2] Crea `frontend/src/pages/admin/AdminBooksPage.jsx`:
   - Tabla con título, autor, ISBN y precio, y buscador.
   - Botones Nuevo, Editar y Eliminar.
   - Eliminar abre `ConfirmDialog` con el texto "Se quitará de N establecimientos" a partir de `deletionImpact`.
-- [ ] T063 [US2] Crea `frontend/src/pages/admin/BookFormPage.jsx`, que sirve para crear y editar:
-  - Campos de US2, con el precio introducido en euros con dos decimales y convertido a céntimos.
+- [x] T063 [US2] Crea `frontend/src/pages/admin/BookFormPage.jsx`, que sirve para crear y editar: _(MVP: precio en pesos (MXN). Autores y editorial con `EntityPicker` y alta en línea; vaciar el año envía `publication_year: null` (cambio de backend aprobado).)_
+  - Campos de US2, con el precio introducido en pesos (MXN) con dos decimales y convertido a centavos.
   - Validación previa en el cliente (obligatorios, ISBN de 10 o 13 dígitos y precio ≥ 0).
   - Los errores de la API se muestran en cada campo a partir de `details`; `409 ISBN_TAKEN` aparece en el campo ISBN.
-- [ ] T064 [US2] Registra `/admin/books`, `/admin/books/new` y `/admin/books/:id/edit` bajo `RequireAdmin` en `frontend/src/routes.jsx`, y añade el enlace "Libros" en `NavBar.jsx` para el rol `admin`.
-- [ ] T065 [P] [US2] Escribe `frontend/tests/pages/BookFormPage.test.jsx` (conversión de euros a céntimos, errores de campo desde `details` y redirección tras guardar).
+- [x] T064 [US2] Registra `/admin/books`, `/admin/books/new` y `/admin/books/:id/edit` bajo `RequireAdmin` en `frontend/src/routes.jsx`, y añade el enlace "Libros" en `NavBar.jsx` para el rol `admin`.
+- [x] T065 [P] [US2] Escribe `frontend/tests/pages/BookFormPage.test.jsx` (conversión de pesos a centavos, errores de campo desde `details` y redirección tras guardar).
 
 **Checkpoint**: US1 y US2 funcionan. Un administrador mantiene el catálogo.
 
@@ -379,50 +379,50 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T066 [P] [US3] Escribe `backend/tests/integration/stores.test.js`:
+- [x] T066 [P] [US3] Escribe `backend/tests/integration/stores.test.js`:
   - CRUD de tiendas: los campos obligatorios ausentes y un `phone` inválido dan `400`.
   - `GET /api/stores` está paginado y ordenado por `name`.
   - `DELETE` → `204`: borra los `store_books`, los libros siguen existiendo y se audita.
   - Un usuario `user` → `403` y un anónimo → `401` en todas las rutas.
-- [ ] T067 [P] [US3] Escribe `backend/tests/integration/storeBooks.test.js`:
+- [x] T067 [P] [US3] Escribe `backend/tests/integration/storeBooks.test.js`: _(Cubierto en `backend/tests/integration/stores.test.js`.)_
   - `POST /api/stores/:id/books` con `{book_id, stock: 5, store_price_cents: 1850}` → `201`, y `GET /api/books/:id` muestra `price_cents: 1850` y `available: 5`.
   - Sin `store_price_cents`, se usa el precio de referencia.
   - Repetir la asociación → `409 ALREADY_ASSOCIATED`.
   - `PATCH` con `store_price_cents: null` quita el precio propio.
   - Con un `StoreBook` con `reserved_count: 2` creado en el *fixture*: `PATCH stock: 1` → `409 STOCK_BELOW_RESERVED` y `DELETE` → `409 HAS_ACTIVE_RESERVATIONS`.
   - Se audita cada operación como `store_book`.
-- [ ] T068 [P] [US3] Escribe `backend/tests/unit/controllers/storesController.test.js` y `backend/tests/unit/controllers/storeBooksController.test.js` con modelos mockeados.
+- [ ] T068 [P] [US3] Escribe `backend/tests/unit/controllers/storesController.test.js` y `backend/tests/unit/controllers/storeBooksController.test.js` con modelos mockeados. _(Parcial: `controllers.test.js` prueba `storeBooksController`; falta `storesController`.)_
 
 ### Implementation for User Story 3
 
-- [ ] T069 [P] [US3] Crea `backend/src/validators/storeValidators.js`:
+- [x] T069 [P] [US3] Crea `backend/src/validators/storeValidators.js`:
   - `createStoreSchema`: `name` de 1 a 150 caracteres, `address` de 1 a 300, `opening_hours` de 1 a 300 y `phone` opcional con `/^[0-9 +\-()]{1,30}$/`.
   - `updateStoreSchema`: la versión parcial.
   - `storeBookCreateSchema`: `{book_id: ObjectId, stock: entero ≥ 0, store_price_cents?: entero ≥ 0 | null}`.
   - `storeBookUpdateSchema`: `{stock?, store_price_cents?}` con al menos un campo.
   - `storeBookParamsSchema`: `{id, bookId}`.
-- [ ] T070 [US3] Crea `backend/src/controllers/storesController.js` con:
+- [x] T070 [US3] Crea `backend/src/controllers/storesController.js` con: _(`PATCH` acepta además `phone: null` para quitar el teléfono (cambio de backend aprobado).)_
   - `listStores`, `getStore`, `createStore` y `updateStore`, auditando en una transacción.
   - `getDeletionImpact`: devuelve `{books: StoreBook.countDocuments({store_id}), active_reservations: 0}`.
   - `deleteStore`.
-- [ ] T071 [US3] Añade a `backend/src/services/cascadeService.js` la función `deleteStoreCascade(storeId, actorId, session)`: borra y audita los `StoreBook` de la tienda, y borra y audita la tienda (con `before`). Deja el punto de extensión de reservas para US5.
-- [ ] T072 [US3] Crea `backend/src/controllers/storeBooksController.js` con:
+- [x] T071 [US3] Añade a `backend/src/services/cascadeService.js` la función `deleteStoreCascade(storeId, actorId, session)`: borra y audita los `StoreBook` de la tienda, y borra y audita la tienda (con `before`). Deja el punto de extensión de reservas para US5.
+- [x] T072 [US3] Crea `backend/src/controllers/storeBooksController.js` con:
   - `listStoreBooks`: página de `StoreBookItem` (`{book_id, title, author, isbn, stock, reserved_count, available, store_price_cents, effective_price_cents}`), ordenada por título.
   - `addStoreBook`: comprueba que existen la tienda y el libro (si no, `404`), y crea y audita.
   - `updateStoreBook`: si `stock < reserved_count`, `409 STOCK_BELOW_RESERVED` con el mensaje "Hay N unidades reservadas". Usa la actualización condicional `{_id, reserved_count: {$lte: stock}}` para evitar carreras, y audita con `before` y `after`.
   - `removeStoreBook`: si `reserved_count > 0`, `409 HAS_ACTIVE_RESERVATIONS`; si no, borra y audita.
-- [ ] T073 [US3] Crea `backend/src/routes/storesRoutes.js` con todas las rutas de `contracts/rest-api.md` § Puntos de venta, todas con `authenticate`, `requireRole('admin')` y `validate`. Móntalo en `/stores`.
-- [ ] T074 [P] [US3] Crea `frontend/src/services/storesService.js` con el CRUD de tiendas, `deletionImpact` y el CRUD de `/stores/:id/books`.
-- [ ] T075 [US3] Crea `frontend/src/pages/admin/AdminStoresPage.jsx` (tabla con `useAdminList`, enlaces a Editar e Inventario, y al eliminar `ConfirmDialog` con "Se quitarán N libros…") y `frontend/src/pages/admin/StoreFormPage.jsx` (nombre, dirección, horario y teléfono, con los errores de cada campo).
-- [ ] T076 [US3] Crea `frontend/src/components/BookPicker.jsx`, un buscador de libros por título o autor que usa `listBooks({q})` y devuelve el libro elegido.
+- [x] T073 [US3] Crea `backend/src/routes/storesRoutes.js` con todas las rutas de `contracts/rest-api.md` § Puntos de venta, todas con `authenticate`, `requireRole('admin')` y `validate`. Móntalo en `/stores`.
+- [x] T074 [P] [US3] Crea `frontend/src/services/storesService.js` con el CRUD de tiendas, `deletionImpact` y el CRUD de `/stores/:id/books`.
+- [x] T075 [US3] Crea `frontend/src/pages/admin/AdminStoresPage.jsx` (tabla con `useAdminList`, enlaces a Editar e Inventario, y al eliminar `ConfirmDialog` con "Se quitarán N libros…") y `frontend/src/pages/admin/StoreFormPage.jsx` (nombre, dirección, horario y teléfono, con los errores de cada campo). _(MVP: los establecimientos se muestran en tarjetas en lugar de tabla (diseño D aprobado).)_
+- [x] T076 [US3] Crea `frontend/src/components/BookPicker.jsx`, un buscador de libros por título o autor que usa `listBooks({q})` y devuelve el libro elegido. _(MVP: el selector de libros reutiliza `EntityPicker` (sin alta) en lugar de un `BookPicker.jsx` aparte. Sin columna de reservadas: no hay reservas en el MVP.)_
 
   Crea `frontend/src/pages/admin/StoreInventoryPage.jsx`, con la tabla de `StoreBookItem`. En ella:
-  - Se pueden editar en línea el stock y el precio de la tienda, en euros; si se deja vacío, se usa el precio de referencia.
+  - Se pueden editar en línea el stock y el precio de la tienda, en pesos (MXN); si se deja vacío, se usa el precio de referencia.
   - Se muestran las columnas de reservadas y disponibles.
   - Hay un botón para añadir con `BookPicker`.
   - Se muestran los errores `409` con `error.message`.
-- [ ] T077 [US3] Registra `/admin/stores`, `/admin/stores/new`, `/admin/stores/:id/edit` y `/admin/stores/:id/books` bajo `RequireAdmin` en `frontend/src/routes.jsx`, y añade el enlace "Establecimientos" en `NavBar.jsx` para `admin`.
-- [ ] T078 [P] [US3] Escribe `frontend/tests/pages/StoreInventoryPage.test.jsx` (con el servicio mockeado: edita el stock, muestra `409` y el precio vacío envía `null`).
+- [x] T077 [US3] Registra `/admin/stores`, `/admin/stores/new`, `/admin/stores/:id/edit` y `/admin/stores/:id/books` bajo `RequireAdmin` en `frontend/src/routes.jsx`, y añade el enlace "Establecimientos" en `NavBar.jsx` para `admin`.
+- [x] T078 [P] [US3] Escribe `frontend/tests/pages/StoreInventoryPage.test.jsx` (con el servicio mockeado: edita el stock, muestra `409` y el precio vacío envía `null`).
 
 **Checkpoint**: las tres historias P1 funcionan. Bookia responde "dónde está este libro" con datos que mantienen los administradores.
 
@@ -672,12 +672,12 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Mide que `GET /api/books?q=` y `GET /api/books/:id` responden en menos de 200 ms (mediana de 10 peticiones).
   - Con 200 usuarios y 5 000 reservas, mide que `POST /api/reservations`, `GET /api/reservations/mine`, `GET /api/reservations` (administración) y `GET /api/auditLogs` responden en menos de 200 ms (mediana de 10 peticiones).
   - Mide el borrado de un libro con 50 reservas activas. Si supera 200 ms, anótalo en `plan.md` § Complexity Tracking como operación de administración poco frecuente, fuera de las «condiciones normales» del principio IV.
-- [ ] T130 Ejecuta `npm run lint`, corrige todas las advertencias y comprueba que ningún archivo supera 300 líneas.
-- [ ] T131 Ejecuta `npm test` y sube la cobertura hasta el umbral del 70 % en el backend (`controllers`, `services`, `middlewares`, `utils` y `jobs`) y en el frontend (`hooks`, `services` y `utils`).
+- [x] T130 Ejecuta `npm run lint`, corrige todas las advertencias y comprueba que ningún archivo supera 300 líneas.
+- [x] T131 Ejecuta `npm test` y sube la cobertura hasta el umbral del 70 % en el backend (`controllers`, `services`, `middlewares`, `utils` y `jobs`) y en el frontend (`hooks`, `services` y `utils`).
 - [ ] T132 [P] Ejecuta `npm run licenses` y confirma que la única excepción directa es `dotenv` y que todas las transitivas tienen licencia permisiva.
-- [ ] T133 [P] Revisa la accesibilidad y el diseño *responsive* de todas las páginas a 360 px y en escritorio: `label` en todos los campos, foco visible, `ConfirmDialog` con foco atrapado y cierre con Esc, y estados que no dependen solo del color. Corrige lo que falle en `frontend/src/components/` y `frontend/src/pages/`.
-- [ ] T134 [P] Crea `README.md` en `bookia/`, en español: qué es Bookia, requisitos, cómo arrancar (remitiendo a `specs/001-book-catalog-stores/quickstart.md`), scripts y estructura de carpetas.
-- [ ] T135 Recorre a mano los 8 escenarios de `specs/001-book-catalog-stores/quickstart.md` § Escenarios de validación manual y anota cualquier diferencia en `specs/001-book-catalog-stores/checklists/validation.md`.
+- [ ] T133 [P] Revisa la accesibilidad y el diseño *responsive* de todas las páginas a 360 px y en escritorio: `label` en todos los campos, foco visible, `ConfirmDialog` con foco atrapado y cierre con Esc, y estados que no dependen solo del color. Corrige lo que falle en `frontend/src/components/` y `frontend/src/pages/`. _(Parcial: revisión estática y de contraste hecha en el incremento 5; la revisión visual a 360 px y en escritorio queda para el usuario (ver `checklists/validation.md`).)_
+- [x] T134 [P] Crea `README.md` en `bookia/`, en español: qué es Bookia, requisitos, cómo arrancar (remitiendo a `specs/001-book-catalog-stores/quickstart.md`), scripts y estructura de carpetas.
+- [ ] T135 Recorre a mano los 8 escenarios de `specs/001-book-catalog-stores/quickstart.md` § Escenarios de validación manual y anota cualquier diferencia en `specs/001-book-catalog-stores/checklists/validation.md`. _(Pendiente: la verificación manual en el navegador la hace el usuario (ver `checklists/validation.md`).)_
 
 ---
 

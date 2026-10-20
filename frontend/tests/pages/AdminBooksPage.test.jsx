@@ -108,6 +108,9 @@ describe('AdminBooksPage', () => {
     await userEvent.type(await screen.findByLabelText('Buscar por título o autor'), 'rulfo');
 
     await vi.waitFor(() => expect(router.state.location.search).toBe('?q=rulfo'));
-    expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'rulfo', page: 1 });
+    // La URL cambia antes de que React vuelva a pintar y lance la nueva petición: se espera también
+    await vi.waitFor(() =>
+      expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'rulfo', page: 1 }),
+    );
   });
 });
