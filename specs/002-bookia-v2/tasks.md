@@ -115,7 +115,7 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ### Pruebas
 
-- [ ] T021 [P] [US2] Escribe `backend/tests/integration/books.catalog.v2.test.js`:
+- [x] T021 [P] [US2] Escribe `backend/tests/integration/books.catalog.v2.test.js`:
   - Libro sin ISBN → `201`; dos sin ISBN conviven; dos con el mismo ISBN → `409 ISBN_TAKEN`.
   - `cover_url` `http://` → `400`.
   - `available=true` excluye los agotados y los de librerías suspendidas.
@@ -123,13 +123,13 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - `sort=newest` ordena por `created_at` descendente.
   - La ficha solo lista ofertas de librerías activas, con `can_reserve`.
   - `price_cents` es opcional.
-- [ ] T022 [P] [US2] Escribe `backend/tests/integration/books.duplicates.test.js`:
+- [x] T022 [P] [US2] Escribe `backend/tests/integration/books.duplicates.test.js`:
   - ISBN igual con guiones → `match: 'isbn'`.
   - Título «Cien Años de Soledad» y autor «García Márquez» frente a uno existente → `exact`; «Cien años» → `similar`.
   - `POST /books` sin ISBN con candidatos → `409 POSSIBLE_DUPLICATES`; con `confirm_distinct: true` → `201`.
   - Nunca se modifica el libro existente.
 - [x] T023 [P] [US2] Escribe `backend/tests/unit/services/offerStatsService.test.js` (precios sin repetir, solo tiendas activas, `available_offers` y `min_price_cents` `null` si no hay ofertas) y `backend/tests/unit/services/duplicateService.test.js`.
-- [ ] T024 [P] [US2] Escribe `backend/tests/unit/controllers/booksController.test.js` (T040 pendiente de V1, con los filtros nuevos) y `backend/tests/unit/controllers/adminBooksController.test.js` (T055 pendiente de V1).
+- [x] T024 [P] [US2] Escribe `backend/tests/unit/controllers/booksController.test.js` (T040 pendiente de V1, con los filtros nuevos) y `backend/tests/unit/controllers/adminBooksController.test.js` (T055 pendiente de V1).
 - [ ] T025 [P] [US2] Escribe `frontend/tests/pages/HomePage.test.jsx` (tres secciones y estados vacíos), actualiza `frontend/tests/pages/CatalogPage.test.jsx` (filtros en la URL, «Limpiar filtros» y «Explorar categorías») y `frontend/tests/pages/BookDetailPage.test.jsx` (portada genérica si falla, ofertas, aviso «no hay existencias»), y escribe `frontend/tests/components/PriceRangeFilter.test.jsx` (pesos ↔ centavos, mínimo ≤ máximo).
 
 ### Implementación
@@ -150,18 +150,18 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - En `backend/src/models/Store.js`: `owner_user_id` (índice único parcial), `status` (`active` o `suspended`, por defecto `active`), `suspended_at`, `suspension_reason` (≤ 500) y `pickup_window_days` («Entero de 1 a 14, 3 por defecto»).
 - [x] T028 [US2] Crea `backend/src/services/offerStatsService.js` con `refreshBookOffers(bookId, session)` (research V2-R6) y `refreshStoreOffers(storeId, session)`. Llama a `refreshBookOffers` desde `storeBooksController.js` (alta, cambio y baja) y desde `cascadeService.js`. En `updateStoreBook`, la actualización de stock pasa a ser condicional `{reserved_count: {$lte: stock}}` (deuda 2 de la auditoría).
 - [x] T029 [US2] Crea `backend/src/services/duplicateService.js` con `findDuplicates({isbn, title, authorNames, excludeId})` (research V2-R5; como mucho 10 candidatos; usa `containsRegExp` y `normalizeSearch`).
-- [ ] T030 [US2] En `backend/src/validators/bookValidators.js`:
+- [x] T030 [US2] En `backend/src/validators/bookValidators.js`:
   - `isbn` opcional y anulable.
   - `cover_url` («`https://…`, como mucho 500 caracteres»), `price_cents` opcional y `confirm_distinct` opcional.
   - `listBooksQuerySchema` con `available` (`'true'`), `min_price` y `max_price` (enteros ≥ 0, mínimo ≤ máximo) y `sort` (`title` o `newest`).
   - `duplicatesQuerySchema`.
-- [ ] T031 [US2] En `backend/src/controllers/booksController.js`:
+- [x] T031 [US2] En `backend/src/controllers/booksController.js`:
   - Los filtros nuevos de `buildCatalogFilter`.
   - `sort`.
   - `loadBookDetail` con `offers` solo de tiendas `active` y los campos de [contracts/rest-api.md § Catálogo](./contracts/rest-api.md#catálogo-m2).
 
   En `backend/src/utils/serializers.js`, actualiza `toBookSummary`, `toBookDetail` y crea `toOffer`, sin pasar de 300 líneas (si hace falta, separa `bookSerializers.js`).
-- [ ] T032 [US2] En `backend/src/controllers/adminBooksController.js`, en `createBook`:
+- [x] T032 [US2] En `backend/src/controllers/adminBooksController.js`, en `createBook`:
   - Comprueba duplicados: `409 ISBN_TAKEN` con `details.existing_book_id`, o `409 POSSIBLE_DUPLICATES` sin `confirm_distinct`.
   - Acepta el acceso de una librería activa (`created_by_store_id`), que M3 conecta.
   - Añade `getDuplicates`.

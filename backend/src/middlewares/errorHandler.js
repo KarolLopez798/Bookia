@@ -14,9 +14,14 @@ const DUPLICATE_KEY_CODES = [
   },
 ];
 
+// details es una lista de errores por campo en los 400, o un objeto con datos del conflicto en
+// algunos 409 (por ejemplo, los candidatos de POSSIBLE_DUPLICATES)
+const hasDetails = (details) =>
+  Array.isArray(details) ? details.length > 0 : details !== null && typeof details === 'object';
+
 function sendError(res, status, code, message, details) {
   const body = { error: { code, message } };
-  if (details?.length) body.error.details = details;
+  if (hasDetails(details)) body.error.details = details;
   res.status(status).json(body);
 }
 

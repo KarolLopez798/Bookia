@@ -1,18 +1,73 @@
-// Gestión de libros por el administrador, auditada en la misma transacción (historia 2)
+// Alta y gestión de libros del catálogo global, auditadas en la misma transacción (US2 y US8).
+// El alta comprueba antes los posibles duplicados (FR-016).
+import mongoose from 'mongoose';
+import { Author } from '../models/Author.js';
 import { Book } from '../models/Book.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
 import { resolveBookRefs } from '../services/bookRefsService.js';
 import { deleteBookCascade } from '../services/cascadeService.js';
+import { findDuplicates } from '../services/duplicateService.js';
 import { runInTransaction } from '../services/transaction.js';
-import { notFound } from '../utils/httpError.js';
+import { HttpError, notFound } from '../utils/httpError.js';
+import { BOOK_POPULATE, toBookSummary } from '../utils/serializers.js';
 import { loadBookDetail } from './booksController.js';
 
+/** Candidatos con el formato del contrato: [{match, book: BookSummary}]. */
+async function serializeCandidates(candidates) {
+  const books = await Book.populate(
+    candidates.map(({ book }) => book),
+    BOOK_POPULATE,
+  );
+  return candidates.map(({ match }, index) => ({ match, book: toBookSummary(books[index]) }));
+}
+
+async function authorNamesOf(authorIds) {
+  const authors = await Author.find(
+    { _id: mongoose.trusted({ $in: authorIds ?? [] }) },
+    { name: 1 },
+  ).lean();
+  return authors.map((author) => author.name);
+}
+
+/** Lanza 409 si el alta duplicaría un libro: por ISBN siempre, por título sin confirmación. */
+async function assertNotDuplicate({ isbn, title, author_ids, confirm_distinct }) {
+  if (isbn) {
+    const [byIsbn] = await findDuplicates({ isbn });
+    if (byIsbn) {
+      throw new HttpError(409, 'ISBN_TAKEN', 'Ya existe un libro con ese ISBN', {
+        existing_book_id: String(byIsbn.book._id),
+      });
+    }
+    return;
+  }
+  if (confirm_distinct) return;
+  const candidates = await findDuplicates({ title, authorNames: await authorNamesOf(author_ids) });
+  if (candidates.length > 0) {
+    throw new HttpError(
+      409,
+      'POSSIBLE_DUPLICATES',
+      'Hay libros parecidos en el catálogo: elige uno o confirma que es un libro distinto',
+      { candidates: await serializeCandidates(candidates) },
+    );
+  }
+}
+
+export async function getDuplicates(req, res) {
+  const { isbn, title, author_names } = req.validated.query;
+  const candidates = await findDuplicates({ isbn, title, authorNames: author_names });
+  res.json({ candidates: await serializeCandidates(candidates) });
+}
+
 export async function createBook(req, res) {
-  const input = req.validated.body;
+  const { confirm_distinct, ...input } = req.validated.body;
+  await assertNotDuplicate({ ...input, confirm_distinct });
   const book = await runInTransaction(async (session) => {
     const { authorSearch } = await resolveBookRefs(input, session);
-    const [created] = await Book.create([{ ...input, author_search: authorSearch }], { session });
+    const [created] = await Book.create(
+      [{ ...input, author_search: authorSearch, created_by_store_id: req.store?._id ?? null }],
+      { session },
+    );
     await record(
       {
         userId: req.user._id,
@@ -37,6 +92,7 @@ export async function updateBook(req, res) {
     if (!book) throw notFound('Libro no encontrado');
     const before = book.toObject();
     const { authorSearch } = await resolveBookRefs(changes, session);
+    // null quita los campos opcionales; en el ISBN el setter lo convierte en undefined ($unset)
     book.set(changes);
     if (authorSearch !== undefined) book.author_search = authorSearch;
     await book.save({ session });
@@ -60,7 +116,7 @@ export async function getBookDeletionImpact(req, res) {
   const { id } = req.validated.params;
   if (!(await Book.exists({ _id: id }))) throw notFound('Libro no encontrado');
   const stores = await StoreBook.countDocuments({ book_id: id });
-  // Reservas y favoritos llegan con las historias 5 y 6
+  // Reservas, favoritos y reseñas llegan con M4 y M5
   res.json({ stores, active_reservations: 0, favorites: 0 });
 }
 

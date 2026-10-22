@@ -1,4 +1,4 @@
-// Validación de las peticiones de libros (contracts/rest-api.md § Libros)
+// Validación de las peticiones de libros (specs/002-bookia-v2/contracts/rest-api.md § Catálogo)
 import { z } from 'zod';
 import { MAX_AUTHORS, MIN_PUBLICATION_YEAR } from '../models/Book.js';
 import { isValidIsbn } from '../utils/isbn.js';
@@ -11,13 +11,42 @@ import {
   searchTermSchema,
 } from './common.js';
 
-export const listBooksQuerySchema = paginationQuerySchema.extend({
-  q: searchTermSchema,
-  genre: z
+const centsQuery = z.coerce.number().int('Debe ser un número entero').min(0).optional();
+
+export const listBooksQuerySchema = paginationQuerySchema
+  .extend({
+    q: searchTermSchema,
+    genre: z
+      .string()
+      .regex(/^[a-z0-9-]+$/, 'Género no válido')
+      .optional(),
+    author_id: objectIdSchema.optional(),
+    // Solo libros con al menos una oferta disponible en una librería activa (FR-011)
+    available: z.enum(['true']).optional(),
+    min_price: centsQuery,
+    max_price: centsQuery,
+    sort: z.enum(['title', 'newest']).default('title'),
+  })
+  .refine(
+    ({ min_price, max_price }) =>
+      min_price === undefined || max_price === undefined || min_price <= max_price,
+    { message: 'El precio mínimo no puede ser mayor que el máximo', path: ['max_price'] },
+  );
+
+export const duplicatesQuerySchema = z.strictObject({
+  isbn: z.string().trim().max(20).optional(),
+  title: requiredText(300),
+  // Nombres de autores separados por comas, tal como los escribe la persona
+  author_names: z
     .string()
-    .regex(/^[a-z0-9-]+$/, 'Género no válido')
-    .optional(),
-  author_id: objectIdSchema.optional(),
+    .max(1000)
+    .optional()
+    .transform((value) =>
+      (value ?? '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean),
+    ),
 });
 
 const authorIdsSchema = z
@@ -32,20 +61,34 @@ const publicationYearSchema = z
   .min(MIN_PUBLICATION_YEAR)
   .refine((year) => year <= new Date().getFullYear() + 1, 'Año de publicación no válido');
 
+const coverUrlSchema = z
+  .string()
+  .trim()
+  .max(500, 'La dirección no puede superar 500 caracteres')
+  .regex(/^https:\/\/\S+$/, 'La portada debe ser una dirección https://');
+
+// ISBN opcional (FR-015): si se indica, tiene que ser válido
+const isbnSchema = z.string().trim().refine(isValidIsbn, 'ISBN no válido');
+
 const bookFields = {
   title: requiredText(300),
   author_ids: authorIdsSchema,
   genre_id: objectIdSchema,
-  isbn: z.string().trim().refine(isValidIsbn, 'ISBN no válido'),
-  price_cents: nonNegativeInt,
+  isbn: isbnSchema.nullable().optional(),
+  price_cents: nonNegativeInt.nullable().optional(),
+  cover_url: coverUrlSchema.nullable().optional(),
   description: z.string().trim().max(5000).optional(),
   publisher_id: objectIdSchema.nullable().optional(),
   publication_year: publicationYearSchema.optional(),
 };
 
-export const createBookSchema = z.strictObject(bookFields);
+// confirm_distinct: la persona confirma que no es ninguno de los posibles duplicados (FR-016)
+export const createBookSchema = z.strictObject({
+  ...bookFields,
+  confirm_distinct: z.boolean().optional(),
+});
 
-// En PATCH, publication_year: null quita el año, igual que publisher_id: null quita la editorial
+// En PATCH, null quita los opcionales (ISBN, precio de referencia, portada, editorial y año)
 export const updateBookSchema = atLeastOneField(
   z
     .strictObject({ ...bookFields, publication_year: publicationYearSchema.nullable().optional() })

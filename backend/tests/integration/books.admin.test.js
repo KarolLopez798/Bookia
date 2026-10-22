@@ -51,7 +51,7 @@ describe('POST /api/books', () => {
       isbn: '9788445076736',
       authors: [{ name: 'Terry Pratchett' }, { name: 'Neil Gaiman' }],
       publisher: { name: 'Timun Mas' },
-      stores: [],
+      offers: [],
     });
     const audit = await AuditLog.findOne({ entity_type: 'book', action: 'create' }).lean();
     expect(audit.entity_label).toBe('Buenos presagios');

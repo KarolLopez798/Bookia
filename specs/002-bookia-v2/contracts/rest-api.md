@@ -62,7 +62,9 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 
 **Formas de los datos**:
 
-- `BookSummary` = `{"id", "title", "authors", "isbn" | null, "genre", "cover_url" | null, "min_price_cents" | null, "available_offers", "is_available", "rating_avg" | null, "rating_users", "favorites_count", "is_favorite"?}`. `is_favorite` solo aparece con sesión de lector.
+- `BookSummary` = `{"id", "title", "authors", "isbn" | null, "genre", "cover_url" | null, "price_cents" | null, "min_price_cents" | null, "available_offers", "is_available", "rating_avg" | null, "rating_users", "favorites_count", "is_favorite"?}`.
+  - `is_favorite` solo aparece con sesión de lector.
+  - `price_cents` es el precio de referencia, opcional (FR-018); no es precio de venta y la interfaz pública no lo muestra. Lo usan la tabla y el formulario de administración (añadido en M2).
 - `BookInput` = `{"title", "author_ids", "genre_id", "isbn"?, "cover_url"?, "description"?, "publisher_id"?, "publication_year"?, "price_cents"?}`. En `PATCH`, `null` quita los opcionales.
 - `BookDetail` = `BookSummary` + `{"description", "publisher", "publication_year", "reviews_count", "offers": [Offer]}`.
 - `Offer` = `{"store_id", "store_name", "address", "opening_hours", "phone", "price_cents", "available", "is_sold_out", "local_description", "edition_notes", "item_condition", "can_reserve"}`. Solo incluye librerías activas.

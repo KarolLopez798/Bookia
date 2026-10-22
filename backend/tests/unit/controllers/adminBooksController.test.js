@@ -1,0 +1,102 @@
+// adminBooksController con los modelos y servicios mockeados (principio VI; T024 y T055 de V1)
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../src/models/Author.js', () => ({ Author: { find: vi.fn() } }));
+vi.mock('../../../src/models/Book.js', () => ({
+  Book: { create: vi.fn(), findById: vi.fn(), exists: vi.fn(), populate: vi.fn() },
+}));
+vi.mock('../../../src/models/StoreBook.js', () => ({ StoreBook: { countDocuments: vi.fn() } }));
+vi.mock('../../../src/services/duplicateService.js', () => ({ findDuplicates: vi.fn() }));
+vi.mock('../../../src/services/bookRefsService.js', () => ({
+  resolveBookRefs: vi.fn(async () => ({ authorSearch: 'autor' })),
+}));
+vi.mock('../../../src/services/auditService.js', () => ({ record: vi.fn() }));
+vi.mock('../../../src/services/cascadeService.js', () => ({ deleteBookCascade: vi.fn() }));
+vi.mock('../../../src/services/transaction.js', () => ({
+  runInTransaction: (fn) => fn('session'),
+}));
+vi.mock('../../../src/controllers/booksController.js', () => ({
+  loadBookDetail: vi.fn(async (id) => ({ id: String(id) })),
+}));
+
+const { Author } = await import('../../../src/models/Author.js');
+const { Book } = await import('../../../src/models/Book.js');
+const { StoreBook } = await import('../../../src/models/StoreBook.js');
+const { findDuplicates } = await import('../../../src/services/duplicateService.js');
+const { record } = await import('../../../src/services/auditService.js');
+const { createBook, getBookDeletionImpact, updateBook } =
+  await import('../../../src/controllers/adminBooksController.js');
+
+const mockRes = () => {
+  const res = {};
+  res.status = vi.fn(() => res);
+  res.json = vi.fn(() => res);
+  return res;
+};
+const createReq = (body) => ({ user: { _id: 'admin' }, validated: { body } });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  Author.find.mockReturnValue({ lean: async () => [{ name: 'Autora' }] });
+  Book.populate.mockImplementation(async (books) => books);
+  Book.create.mockImplementation(async ([data]) => [{ _id: 'nuevo', ...data }]);
+});
+
+describe('createBook', () => {
+  it('un ISBN existente responde 409 con el id del libro existente', async () => {
+    findDuplicates.mockResolvedValue([{ match: 'isbn', book: { _id: 'existente' } }]);
+    await expect(
+      createBook(createReq({ title: 'T', isbn: '9788437604947', author_ids: ['a1'] }), mockRes()),
+    ).rejects.toMatchObject({ code: 'ISBN_TAKEN', details: { existing_book_id: 'existente' } });
+    expect(Book.create).not.toHaveBeenCalled();
+  });
+
+  it('sin ISBN pide confirmación si hay candidatos y no crea nada', async () => {
+    findDuplicates.mockResolvedValue([
+      { match: 'exact', book: { _id: 'b1', title: 'T', author_ids: [] } },
+    ]);
+    await expect(
+      createBook(createReq({ title: 'T', author_ids: ['a1'] }), mockRes()),
+    ).rejects.toMatchObject({ code: 'POSSIBLE_DUPLICATES' });
+    expect(findDuplicates).toHaveBeenCalledWith({ title: 'T', authorNames: ['Autora'] });
+    expect(Book.create).not.toHaveBeenCalled();
+  });
+
+  it('con confirm_distinct crea sin buscar duplicados, sin guardar la marca, y audita', async () => {
+    const res = mockRes();
+    await createBook(createReq({ title: 'T', author_ids: ['a1'], confirm_distinct: true }), res);
+    expect(findDuplicates).not.toHaveBeenCalled();
+    const [created] = Book.create.mock.calls[0][0];
+    expect(created).not.toHaveProperty('confirm_distinct');
+    expect(created).toMatchObject({ author_search: 'autor', created_by_store_id: null });
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'create', entityType: 'book' }),
+      'session',
+    );
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+});
+
+describe('updateBook y getBookDeletionImpact', () => {
+  it('responde 404 si el libro no existe', async () => {
+    Book.findById.mockReturnValue({ session: async () => null });
+    await expect(
+      updateBook(
+        { user: { _id: 'a' }, validated: { params: { id: 'x' }, body: { title: 'T' } } },
+        mockRes(),
+      ),
+    ).rejects.toMatchObject({ status: 404 });
+    Book.exists.mockResolvedValue(null);
+    await expect(
+      getBookDeletionImpact({ validated: { params: { id: 'x' } } }, mockRes()),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('el impacto cuenta las tiendas del libro', async () => {
+    Book.exists.mockResolvedValue({ _id: 'b1' });
+    StoreBook.countDocuments.mockResolvedValue(2);
+    const res = mockRes();
+    await getBookDeletionImpact({ validated: { params: { id: 'b1' } } }, res);
+    expect(res.json).toHaveBeenCalledWith({ stores: 2, active_reservations: 0, favorites: 0 });
+  });
+});

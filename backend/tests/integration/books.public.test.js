@@ -115,13 +115,13 @@ describe('GET /api/books/:id', () => {
   it('devuelve el detalle con la disponibilidad por tienda', async () => {
     const res = await request(app).get(`/api/books/${data.cien._id}`);
     expect(res.status).toBe(200);
-    expect(res.body.stores.map((store) => store.name)).toEqual(['A Tienda', 'B Tienda']);
-    expect(res.body.stores[0]).toMatchObject({
+    expect(res.body.offers.map((offer) => offer.store_name)).toEqual(['A Tienda', 'B Tienda']);
+    expect(res.body.offers[0]).toMatchObject({
       price_cents: 39900,
       available: 0,
       is_sold_out: true,
     });
-    expect(res.body.stores[1]).toMatchObject({
+    expect(res.body.offers[1]).toMatchObject({
       price_cents: 35000,
       available: 3,
       is_sold_out: false,
@@ -129,9 +129,9 @@ describe('GET /api/books/:id', () => {
     expect(res.body).toMatchObject({ publisher: null, publication_year: null });
   });
 
-  it('un libro sin tiendas devuelve stores vacío', async () => {
+  it('un libro sin tiendas devuelve offers vacío', async () => {
     const res = await request(app).get(`/api/books/${data.laberinto._id}`);
-    expect(res.body.stores).toEqual([]);
+    expect(res.body.offers).toEqual([]);
   });
 
   it('responde 404 si no existe y 400 si el id está mal formado', async () => {

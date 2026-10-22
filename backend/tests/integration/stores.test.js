@@ -95,7 +95,7 @@ describe('inventario /api/stores/:id/books', () => {
     expect(res.body).toMatchObject({ stock: 5, available: 5, effective_price_cents: 18500 });
 
     const detail = await request(app).get(`/api/books/${book._id}`);
-    expect(detail.body.stores[0]).toMatchObject({ price_cents: 18500, available: 5 });
+    expect(detail.body.offers[0]).toMatchObject({ price_cents: 18500, available: 5 });
 
     const repeated = await api('post', `/${store._id}/books`).send({
       book_id: String(book._id),
