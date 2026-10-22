@@ -1,10 +1,13 @@
-// Tabla de rutas de la SPA (contracts/ui-routes.md, limitada al alcance aprobado del MVP)
+// Tabla de rutas de la SPA (specs/002-bookia-v2/contracts/ui-routes.md; crece en cada módulo)
 import { Layout } from './components/Layout.jsx';
 import { RequireAdmin } from './components/RequireAdmin.jsx';
+import { RequireRole } from './components/RequireRole.jsx';
 import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
 import { AdminBooksPage } from './pages/admin/AdminBooksPage.jsx';
 import { AdminStoresPage } from './pages/admin/AdminStoresPage.jsx';
 import { BookFormPage } from './pages/admin/BookFormPage.jsx';
@@ -19,6 +22,15 @@ export const routes = [
       { index: true, element: <CatalogPage /> },
       { path: 'books/:id', element: <BookDetailPage /> },
       { path: 'login', element: <LoginPage /> },
+      { path: 'register', element: <RegisterPage /> },
+      {
+        element: <RequireRole roles={['user']} />,
+        children: [{ path: 'me', element: <ProfilePage /> }],
+      },
+      {
+        element: <RequireRole roles={['store', 'admin']} />,
+        children: [{ path: 'account', element: <ProfilePage /> }],
+      },
       {
         path: 'admin',
         element: <RequireAdmin />,

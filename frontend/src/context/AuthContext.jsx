@@ -42,6 +42,15 @@ export function AuthProvider({ children }) {
     [applyUser],
   );
 
+  const register = useCallback(
+    async (fields) => {
+      const newUser = await authService.register(fields);
+      applyUser(newUser);
+      return newUser;
+    },
+    [applyUser],
+  );
+
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -50,7 +59,10 @@ export function AuthProvider({ children }) {
     }
   }, [applyUser]);
 
-  const value = useMemo(() => ({ user, status, login, logout }), [user, status, login, logout]);
+  const value = useMemo(
+    () => ({ user, status, login, register, logout, setUser: applyUser }),
+    [user, status, login, register, logout, applyUser],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

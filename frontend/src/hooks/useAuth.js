@@ -1,4 +1,5 @@
-// Acceso a la sesión: {user, status: 'loading'|'authenticated'|'anonymous', login, logout}
+// Acceso a la sesión: {user, status: 'loading'|'authenticated'|'anonymous', login, register,
+// logout, setUser}
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext.jsx';
 

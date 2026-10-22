@@ -81,7 +81,7 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Un cambio correcto → `204`, cookie nueva, la cookie antigua da `401`, se audita como `password_change` sin hash y la sesión nueva funciona.
   - No se puede cambiar otra cuenta: no hay ningún parámetro de id.
 - [x] T013 [P] [US1] Escribe `backend/tests/unit/controllers/authController.test.js` (T081 de V1) y `backend/tests/unit/controllers/profileController.test.js`, con `User` y `bcrypt` mockeados.
-- [ ] T014 [P] [US1] Escribe `frontend/tests/pages/RegisterPage.test.jsx` (política de contraseña, `409` en el campo de correo y redirección), `frontend/tests/pages/ProfilePage.test.jsx` (cambio de nombre y de contraseña, con errores) y `frontend/tests/components/NavBar.test.jsx` (enlaces de cada rol según [ui-routes.md](./contracts/ui-routes.md#navegación-por-rol-navbar), menú móvil con `aria-expanded` y cierre con Esc).
+- [x] T014 [P] [US1] Escribe `frontend/tests/pages/RegisterPage.test.jsx` (política de contraseña, `409` en el campo de correo y redirección), `frontend/tests/pages/ProfilePage.test.jsx` (cambio de nombre y de contraseña, con errores) y `frontend/tests/components/NavBar.test.jsx` (enlaces de cada rol según [ui-routes.md](./contracts/ui-routes.md#navegación-por-rol-navbar), menú móvil con `aria-expanded` y cierre con Esc).
 
 ### Implementación
 
@@ -99,9 +99,9 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - `changePassword`: en una transacción, comprueba la contraseña actual, guarda el hash nuevo, hace `$inc token_version`, audita `password_change` con `before` y `after` nulos y emite una cookie nueva.
 
   Crea `backend/src/routes/profileRoutes.js` (`PATCH /me` y `POST /me/password`, acceso `cuenta`, `POST` con `authRateLimit`). Añade `POST /auth/register` a `backend/src/routes/authRoutes.js` (con `authRateLimit` y `validate`), haz que `GET /auth/me` acepte `user`, `store` y `admin`, y monta todo en `backend/src/routes/index.js`.
-- [ ] T018 [P] [US1] Añade `register`, `updateProfile` y `changePassword` a `frontend/src/services/authService.js` y a `frontend/src/context/AuthContext.jsx`.
-- [ ] T019 [US1] Crea `frontend/src/pages/RegisterPage.jsx` (nombre, correo, contraseña y confirmación; validación con el mismo mensaje que la API; errores por campo; navega a `next` o a `/`) y `frontend/src/pages/ProfilePage.jsx` (datos de la cuenta, formulario de nombre, formulario de contraseña con la actual y la nueva; los accesos a favoritos, reservas, reseñas y solicitud aparecen como enlaces deshabilitados hasta sus módulos).
-- [ ] T020 [US1] Reescribe `frontend/src/components/NavBar.jsx` con los enlaces de cada rol de [ui-routes.md](./contracts/ui-routes.md#navegación-por-rol-navbar) y un menú desplegable por debajo de 768 px. Si se acerca a las 300 líneas, separa `NavLinks.jsx` y `MobileMenu.jsx`. Los enlaces de módulos futuros se añaden en su módulo. Registra `/register`, `/me` y `/account` en `frontend/src/routes.jsx`.
+- [x] T018 [P] [US1] Añade `register`, `updateProfile` y `changePassword` a `frontend/src/services/authService.js` y a `frontend/src/context/AuthContext.jsx`.
+- [x] T019 [US1] Crea `frontend/src/pages/RegisterPage.jsx` (nombre, correo, contraseña y confirmación; validación con el mismo mensaje que la API; errores por campo; navega a `next` o a `/`) y `frontend/src/pages/ProfilePage.jsx` (datos de la cuenta, formulario de nombre, formulario de contraseña con la actual y la nueva; los accesos a favoritos, reservas, reseñas y solicitud aparecen como enlaces deshabilitados hasta sus módulos).
+- [x] T020 [US1] Reescribe `frontend/src/components/NavBar.jsx` con los enlaces de cada rol de [ui-routes.md](./contracts/ui-routes.md#navegación-por-rol-navbar) y un menú desplegable por debajo de 768 px. Si se acerca a las 300 líneas, separa `NavLinks.jsx` y `MobileMenu.jsx`. Los enlaces de módulos futuros se añaden en su módulo. Registra `/register`, `/me` y `/account` en `frontend/src/routes.jsx`.
 
 **Checkpoint (fin de M1)**: historia 1 completa; `authorization.test.js` en verde para las rutas existentes; informe del módulo.
 

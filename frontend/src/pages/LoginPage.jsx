@@ -1,23 +1,16 @@
-// Inicio de sesión (historia 4, sin registro en el MVP): vuelve a ?next= o al catálogo
+// Inicio de sesión: vuelve a ?next= o al inicio, y enlaza al registro de lectores (US1)
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { FormField } from '../components/FormField.jsx';
 import { useAuth } from '../hooks/useAuth.js';
-
-/** Solo se aceptan rutas internas para evitar redirecciones a otros sitios. */
-function safeNext(next) {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
-    ? next
-    : '/';
-}
-
-const fieldErrors = (error) =>
-  Object.fromEntries((error?.details ?? []).map(({ field, message }) => [field, message]));
+import { apiFieldErrors as fieldErrors } from '../utils/accountForms.js';
+import { safeNext } from '../utils/safeNext.js';
 
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -78,6 +71,12 @@ export function LoginPage() {
         >
           {submitting ? 'Entrando…' : 'Entrar'}
         </button>
+        <p className="self-center text-muted">
+          ¿No tienes cuenta?{' '}
+          <Link to={`/register${location.search}`} className="font-semibold">
+            Crear cuenta
+          </Link>
+        </p>
         <Link to="/" className="self-center font-semibold">
           Seguir como visitante
         </Link>

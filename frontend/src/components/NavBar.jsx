@@ -1,20 +1,49 @@
-// Cabecera azul con la navegación del visitante o del administrador (diseño D aprobado)
-import { BookOpenIcon } from '@phosphor-icons/react';
-import { Link, NavLink, useNavigate } from 'react-router';
+// Cabecera con la navegación de cada rol (FR-008, contracts/ui-routes.md § Navegación por rol).
+// Solo enlaza rutas que ya existen; cada módulo añade las suyas.
+import { BookOpenIcon, ListIcon, XIcon } from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
+
+const COMMON_LINKS = [{ to: '/', label: 'Inicio', end: true }];
+
+const ROLE_LINKS = {
+  user: [{ to: '/me', label: 'Perfil' }],
+  store: [{ to: '/account', label: 'Cuenta' }],
+  admin: [
+    { to: '/admin/books', label: 'Libros' },
+    { to: '/admin/stores', label: 'Establecimientos' },
+    { to: '/account', label: 'Cuenta' },
+  ],
+};
+
+/** Enlaces de navegación según el rol de la sesión (null = visitante). */
+export const linksFor = (role) => [...COMMON_LINKS, ...(ROLE_LINKS[role] ?? [])];
 
 const linkClass = ({ isActive }) =>
   [
-    'font-semibold text-white hover:text-white',
+    'py-2 font-semibold text-white hover:text-white md:py-0',
     isActive
       ? 'font-bold underline decoration-peach decoration-3 underline-offset-8'
       : 'no-underline',
   ].join(' ');
 
+const PILL = 'inline-flex min-h-11 items-center rounded-full px-4.5 font-bold no-underline';
+
 export function NavBar() {
   const { user, status, logout } = useAuth();
   const navigate = useNavigate();
-  const isAdmin = user?.role === 'admin';
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // El menú móvil se cierra al navegar y con la tecla Esc
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => event.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   async function handleLogout() {
     await logout();
@@ -29,37 +58,56 @@ export function NavBar() {
           <span className="font-display text-[26px] font-semibold">Bookia</span>
         </Link>
 
-        <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-4.5 gap-y-1.5">
-          <NavLink to="/" end className={linkClass}>
-            Catálogo
-          </NavLink>
-          {isAdmin && (
-            <>
-              <NavLink to="/admin/books" className={linkClass}>
-                Libros
-              </NavLink>
-              <NavLink to="/admin/stores" className={linkClass}>
-                Establecimientos
-              </NavLink>
-            </>
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="main-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
+        >
+          {menuOpen ? (
+            <XIcon weight="duotone" size={26} aria-hidden="true" />
+          ) : (
+            <ListIcon weight="duotone" size={26} aria-hidden="true" />
           )}
-          {user && <span className="text-[15px] text-navy-soft">{user.name}</span>}
+          <span className="sr-only">{menuOpen ? 'Cerrar menú' : 'Abrir menú'}</span>
+        </button>
+
+        <nav
+          id="main-menu"
+          aria-label="Principal"
+          className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-1 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-x-4.5 md:gap-y-1.5`}
+        >
+          {linksFor(user?.role).map(({ to, label, end }) => (
+            <NavLink key={to} to={to} end={end} className={linkClass}>
+              {label}
+            </NavLink>
+          ))}
+          {user && <span className="py-2 text-[15px] text-navy-soft md:py-0">{user.name}</span>}
           {user && (
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-11 rounded-full border-2 border-white px-4.5 font-bold text-white hover:bg-white/10"
+              className={`${PILL} self-start border-2 border-white text-white hover:bg-white/10`}
             >
               Cerrar sesión
             </button>
           )}
           {status === 'anonymous' && (
-            <NavLink
-              to="/login"
-              className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white"
-            >
-              Iniciar sesión
-            </NavLink>
+            <>
+              <NavLink
+                to="/login"
+                className={`${PILL} self-start bg-accent text-white hover:bg-accent-dark hover:text-white`}
+              >
+                Iniciar sesión
+              </NavLink>
+              <NavLink
+                to="/register"
+                className={`${PILL} self-start border-2 border-white text-white hover:bg-white/10 hover:text-white`}
+              >
+                Crear cuenta
+              </NavLink>
+            </>
           )}
         </nav>
       </div>
