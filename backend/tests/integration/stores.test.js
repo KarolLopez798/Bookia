@@ -100,14 +100,20 @@ describe('inventario /api/stores/:id/books', () => {
     const repeated = await api('post', `/${store._id}/books`).send({
       book_id: String(book._id),
       stock: 1,
+      store_price_cents: 18500,
     });
     expect(repeated.status).toBe(409);
     expect(repeated.body.error.code).toBe('ALREADY_ASSOCIATED');
 
+    // V2: el precio de la librería es obligatorio (FR-021); ya no se puede quitar
     const cleared = await api('patch', `/${store._id}/books/${book._id}`).send({
       store_price_cents: null,
     });
-    expect(cleared.body).toMatchObject({ store_price_cents: null, effective_price_cents: 20000 });
+    expect(cleared.status).toBe(400);
+    const repriced = await api('patch', `/${store._id}/books/${book._id}`).send({
+      store_price_cents: 19000,
+    });
+    expect(repriced.body).toMatchObject({ store_price_cents: 19000, effective_price_cents: 19000 });
 
     const list = await api('get', `/${store._id}/books`);
     expect(list.body.items).toHaveLength(1);
@@ -137,8 +143,19 @@ describe('inventario /api/stores/:id/books', () => {
     const missing = '64b000000000000000000000';
     expect((await api('get', `/${missing}/books`)).status).toBe(404);
     expect(
-      (await api('post', `/${store._id}/books`).send({ book_id: missing, stock: 1 })).status,
+      (
+        await api('post', `/${store._id}/books`).send({
+          book_id: missing,
+          stock: 1,
+          store_price_cents: 100,
+        })
+      ).status,
     ).toBe(404);
+    const withoutPrice = await api('post', `/${store._id}/books`).send({
+      book_id: missing,
+      stock: 1,
+    });
+    expect(withoutPrice.status).toBe(400);
     expect((await api('patch', `/${store._id}/books/${missing}`).send({ stock: 1 })).status).toBe(
       404,
     );

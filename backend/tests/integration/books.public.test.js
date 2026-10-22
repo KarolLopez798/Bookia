@@ -41,7 +41,14 @@ beforeAll(async () => {
   data.store = await createStore({ name: 'B Tienda' });
   data.other = await createStore({ name: 'A Tienda' });
   await createStoreBook({ store: data.store, book: data.cien, stock: 3, store_price_cents: 35000 });
-  await createStoreBook({ store: data.other, book: data.cien, stock: 2, reserved_count: 2 });
+  // V2: toda oferta lleva el precio de la librería (FR-021); ya no hereda el de referencia
+  await createStoreBook({
+    store: data.other,
+    book: data.cien,
+    stock: 2,
+    reserved_count: 2,
+    store_price_cents: 39900,
+  });
 });
 afterAll(stopDb);
 

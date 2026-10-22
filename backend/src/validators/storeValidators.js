@@ -22,16 +22,17 @@ export const updateStoreSchema = atLeastOneField(
   z.strictObject({ ...storeFields, phone: phoneSchema.nullable().optional() }).partial(),
 );
 
+// En V2 el precio de la librería es obligatorio (FR-021): no admite null
 export const storeBookCreateSchema = z.strictObject({
   book_id: objectIdSchema,
   stock: nonNegativeInt,
-  store_price_cents: nonNegativeInt.nullable().optional(),
+  store_price_cents: nonNegativeInt,
 });
 
 export const storeBookUpdateSchema = atLeastOneField(
   z.strictObject({
     stock: nonNegativeInt.optional(),
-    store_price_cents: nonNegativeInt.nullable().optional(),
+    store_price_cents: nonNegativeInt.optional(),
   }),
 );
 

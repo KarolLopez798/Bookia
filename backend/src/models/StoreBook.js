@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { TIMESTAMPS, isInteger } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
+export const ITEM_CONDITIONS = ['new', 'used'];
 
 const storeBookSchema = new mongoose.Schema(
   {
@@ -18,13 +19,26 @@ const storeBookSchema = new mongoose.Schema(
       min: [0, 'El stock no puede ser negativo'],
       validate: isInteger,
     },
+    // Precio de venta de la librería: obligatorio en V2 (FR-021)
     store_price_cents: {
       type: Number,
-      default: null,
+      required: [true, 'El precio es obligatorio'],
       min: [0, 'El precio no puede ser negativo'],
       validate: isInteger,
     },
-    // Solo lo modifican las operaciones de reserva (historia 5)
+    // Ficha local de la librería; no altera la ficha global del libro (FR-021)
+    local_description: {
+      type: String,
+      trim: true,
+      maxlength: [2000, 'La descripción local no puede superar 2000 caracteres'],
+    },
+    edition_notes: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Las notas de la edición no pueden superar 300 caracteres'],
+    },
+    item_condition: { type: String, enum: ITEM_CONDITIONS, default: 'new' },
+    // Unidades retenidas por reservas aceptadas (research V2-R7); solo lo modifican las reservas
     reserved_count: {
       type: Number,
       default: 0,
@@ -50,6 +64,6 @@ export const StoreBook = mongoose.model('StoreBook', storeBookSchema, 'store_boo
 /** Unidades disponibles: stock menos reservas activas. */
 export const availableOf = (storeBook) => storeBook.stock - storeBook.reserved_count;
 
-/** Precio efectivo en la tienda: el propio o, si no tiene, el de referencia del libro. */
+/** Precio de venta en la tienda. En V2 siempre es el de la librería; `book` queda por compatibilidad. */
 export const effectivePriceOf = (storeBook, book) =>
-  storeBook.store_price_cents ?? book.price_cents;
+  storeBook.store_price_cents ?? book?.price_cents ?? null;

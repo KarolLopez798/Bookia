@@ -13,6 +13,7 @@ vi.mock('../../src/services/transaction.js', () => ({
   runInTransaction: (fn) => fn('session'),
 }));
 vi.mock('../../src/services/auditService.js', () => ({ record: vi.fn() }));
+vi.mock('../../src/services/offerStatsService.js', () => ({ refreshBookOffers: vi.fn() }));
 
 const { Genre } = await import('../../src/models/Genre.js');
 const { StoreBook } = await import('../../src/models/StoreBook.js');

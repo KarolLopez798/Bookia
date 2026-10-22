@@ -81,11 +81,12 @@ export async function seedDemo() {
   }
   for (const [storeName, isbn, stock, storePrice] of ALL_DEMO_INVENTORY) {
     const store_id = stores.get(storeName)._id;
-    const book_id = books.get(isbn)._id;
+    const book = books.get(isbn);
+    // V2: el precio de la librería es obligatorio; sin precio propio se usa el de referencia
     await findOrCreate(
       StoreBook,
-      { store_id, book_id },
-      { store_id, book_id, stock, store_price_cents: storePrice },
+      { store_id, book_id: book._id },
+      { store_id, book_id: book._id, stock, store_price_cents: storePrice ?? book.price_cents },
       counter,
     );
   }

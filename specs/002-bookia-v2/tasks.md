@@ -128,13 +128,13 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Título «Cien Años de Soledad» y autor «García Márquez» frente a uno existente → `exact`; «Cien años» → `similar`.
   - `POST /books` sin ISBN con candidatos → `409 POSSIBLE_DUPLICATES`; con `confirm_distinct: true` → `201`.
   - Nunca se modifica el libro existente.
-- [ ] T023 [P] [US2] Escribe `backend/tests/unit/services/offerStatsService.test.js` (precios sin repetir, solo tiendas activas, `available_offers` y `min_price_cents` `null` si no hay ofertas) y `backend/tests/unit/services/duplicateService.test.js`.
+- [x] T023 [P] [US2] Escribe `backend/tests/unit/services/offerStatsService.test.js` (precios sin repetir, solo tiendas activas, `available_offers` y `min_price_cents` `null` si no hay ofertas) y `backend/tests/unit/services/duplicateService.test.js`.
 - [ ] T024 [P] [US2] Escribe `backend/tests/unit/controllers/booksController.test.js` (T040 pendiente de V1, con los filtros nuevos) y `backend/tests/unit/controllers/adminBooksController.test.js` (T055 pendiente de V1).
 - [ ] T025 [P] [US2] Escribe `frontend/tests/pages/HomePage.test.jsx` (tres secciones y estados vacíos), actualiza `frontend/tests/pages/CatalogPage.test.jsx` (filtros en la URL, «Limpiar filtros» y «Explorar categorías») y `frontend/tests/pages/BookDetailPage.test.jsx` (portada genérica si falla, ofertas, aviso «no hay existencias»), y escribe `frontend/tests/components/PriceRangeFilter.test.jsx` (pesos ↔ centavos, mínimo ≤ máximo).
 
 ### Implementación
 
-- [ ] T026 [US2] En `backend/src/models/Book.js`, según [data-model.md](./data-model.md#book-books-cambios):
+- [x] T026 [US2] En `backend/src/models/Book.js`, según [data-model.md](./data-model.md#book-books-cambios):
   - `isbn` opcional («Si no hay ISBN, el campo no existe en el documento»).
   - `price_cents` opcional.
   - `cover_url` («Opcional; `https://…`, como mucho 500 caracteres»).
@@ -142,14 +142,14 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Los derivados `offer_prices`, `available_offers` (0), `min_price_cents` (`null`), `favorites_count` (0), `rating_avg` (`null`), `rating_users` (0) y `reviews_count` (0).
   - Sustituye el índice `{isbn: 1}` único por el parcial `{isbn: {$type: 'string'}}` y añade los índices de data-model.
   - `toJSON` no expone `offer_prices`.
-- [ ] T027 [US2] En `backend/src/models/StoreBook.js`:
+- [x] T027 [US2] En `backend/src/models/StoreBook.js`:
   - `store_price_cents` obligatorio («≥ 0, entero»).
   - `local_description` («hasta 2000 caracteres»), `edition_notes` («hasta 300 caracteres») e `item_condition` (enum `new` o `used`, por defecto `new`).
   - `effectivePriceOf` devuelve `store_price_cents`.
   - En el mismo cambio, haz que el precio sea obligatorio en `storeBookCreateSchema` de `backend/src/validators/storeValidators.js` (en el `PATCH`, `store_price_cents: null` pasa a ser `400`) y en `frontend/src/pages/admin/StoreInventoryPage.jsx` y `frontend/src/utils/storeForm.js` de V1, para que la interfaz de inventario siga funcionando hasta que M3 la traslade.
   - En `backend/src/models/Store.js`: `owner_user_id` (índice único parcial), `status` (`active` o `suspended`, por defecto `active`), `suspended_at`, `suspension_reason` (≤ 500) y `pickup_window_days` («Entero de 1 a 14, 3 por defecto»).
-- [ ] T028 [US2] Crea `backend/src/services/offerStatsService.js` con `refreshBookOffers(bookId, session)` (research V2-R6) y `refreshStoreOffers(storeId, session)`. Llama a `refreshBookOffers` desde `storeBooksController.js` (alta, cambio y baja) y desde `cascadeService.js`. En `updateStoreBook`, la actualización de stock pasa a ser condicional `{reserved_count: {$lte: stock}}` (deuda 2 de la auditoría).
-- [ ] T029 [US2] Crea `backend/src/services/duplicateService.js` con `findDuplicates({isbn, title, authorNames, excludeId})` (research V2-R5; como mucho 10 candidatos; usa `containsRegExp` y `normalizeSearch`).
+- [x] T028 [US2] Crea `backend/src/services/offerStatsService.js` con `refreshBookOffers(bookId, session)` (research V2-R6) y `refreshStoreOffers(storeId, session)`. Llama a `refreshBookOffers` desde `storeBooksController.js` (alta, cambio y baja) y desde `cascadeService.js`. En `updateStoreBook`, la actualización de stock pasa a ser condicional `{reserved_count: {$lte: stock}}` (deuda 2 de la auditoría).
+- [x] T029 [US2] Crea `backend/src/services/duplicateService.js` con `findDuplicates({isbn, title, authorNames, excludeId})` (research V2-R5; como mucho 10 candidatos; usa `containsRegExp` y `normalizeSearch`).
 - [ ] T030 [US2] En `backend/src/validators/bookValidators.js`:
   - `isbn` opcional y anulable.
   - `cover_url` («`https://…`, como mucho 500 caracteres»), `price_cents` opcional y `confirm_distinct` opcional.

@@ -4,6 +4,7 @@ import { Book } from '../models/Book.js';
 import { Store } from '../models/Store.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
+import { refreshBookOffers } from '../services/offerStatsService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { HttpError, notFound } from '../utils/httpError.js';
 import { paginate } from '../utils/pagination.js';
@@ -69,16 +70,10 @@ export async function addStoreBook(req, res) {
     const book = await Book.findById(book_id, { title: 1 }).session(session);
     if (!book) throw notFound('Libro no encontrado');
     const [created] = await StoreBook.create(
-      [
-        {
-          store_id: store._id,
-          book_id: book._id,
-          stock,
-          store_price_cents: store_price_cents ?? null,
-        },
-      ],
+      [{ store_id: store._id, book_id: book._id, stock, store_price_cents }],
       { session },
     );
+    await refreshBookOffers(book._id, session);
     await auditStoreBook(req, 'create', created, `${book.title} @ ${store.name}`, null, session);
     return created;
   });
@@ -99,10 +94,27 @@ export async function updateStoreBook(req, res) {
       );
     }
     const before = current.toObject();
-    current.set(changes);
-    await current.save({ session });
-    await auditStoreBook(req, 'update', current, String(current.book_id), before, session);
-    return current;
+    // Actualización condicional: si una reserva retiene unidades a la vez, el stock nunca queda
+    // por debajo de reserved_count (deuda 2 de la auditoría de V1)
+    const filter = { _id: current._id };
+    if (changes.stock !== undefined) {
+      filter.reserved_count = mongoose.trusted({ $lte: changes.stock });
+    }
+    const updated = await StoreBook.findOneAndUpdate(
+      filter,
+      { $set: changes },
+      { new: true, runValidators: true, session },
+    );
+    if (!updated) {
+      throw new HttpError(
+        409,
+        'STOCK_BELOW_RESERVED',
+        'Hay unidades reservadas por encima de ese stock',
+      );
+    }
+    await refreshBookOffers(updated.book_id, session);
+    await auditStoreBook(req, 'update', updated, String(updated.book_id), before, session);
+    return updated;
   });
   res.json(await loadItem(storeBook));
 }
@@ -119,6 +131,7 @@ export async function removeStoreBook(req, res) {
       );
     }
     await current.deleteOne({ session });
+    await refreshBookOffers(current.book_id, session);
     await auditStoreBook(req, 'delete', current, String(current.book_id), current, session);
   });
   res.status(204).end();

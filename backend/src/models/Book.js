@@ -31,18 +31,25 @@ const bookSchema = new mongoose.Schema(
       ],
     },
     genre_id: { type: ObjectId, ref: 'Genre', required: [true, 'El género es obligatorio'] },
+    // Opcional (FR-015): sin ISBN el campo no existe en el documento y el índice parcial no lo cuenta
     isbn: {
       type: String,
-      required: [true, 'El ISBN es obligatorio'],
-      set: normalizeIsbn,
+      set: (value) => (value == null || value === '' ? undefined : normalizeIsbn(value)),
       validate: { validator: isValidIsbn, message: 'ISBN no válido' },
     },
+    // Precio de referencia opcional (FR-018); el precio de venta es el de cada librería
     price_cents: {
       type: Number,
-      required: [true, 'El precio es obligatorio'],
       min: [0, 'El precio no puede ser negativo'],
       validate: isInteger,
     },
+    cover_url: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'La dirección de la portada no puede superar 500 caracteres'],
+      match: [/^https:\/\/\S+$/, 'La portada debe ser una dirección https://'],
+    },
+    created_by_store_id: { type: ObjectId, ref: 'Store', default: null },
     description: {
       type: String,
       trim: true,
@@ -63,10 +70,19 @@ const bookSchema = new mongoose.Schema(
     // Campos derivados para la búsqueda sin tildes (research R6); la API no los expone
     title_search: { type: String, required: true },
     author_search: { type: String, required: [true, 'Faltan los nombres de los autores'] },
+    // Resúmenes derivados (research V2-R6, V2-R10 y V2-R11). Solo los escriben los servicios,
+    // en la misma transacción que la operación que los cambia; la API no los acepta como entrada
+    offer_prices: { type: [Number], default: [] },
+    available_offers: { type: Number, default: 0, min: 0 },
+    min_price_cents: { type: Number, default: null },
+    favorites_count: { type: Number, default: 0, min: 0 },
+    rating_avg: { type: Number, default: null },
+    rating_users: { type: Number, default: 0, min: 0 },
+    reviews_count: { type: Number, default: 0, min: 0 },
   },
   {
     timestamps: TIMESTAMPS,
-    toJSON: jsonOptions(['title_search', 'author_search']),
+    toJSON: jsonOptions(['title_search', 'author_search', 'offer_prices']),
   },
 );
 
@@ -74,11 +90,20 @@ bookSchema.pre('validate', function setTitleSearch() {
   if (typeof this.title === 'string') this.title_search = normalizeSearch(this.title);
 });
 
-bookSchema.index({ isbn: 1 }, { unique: true });
+// Único solo entre los libros que tienen ISBN (research V2-R4)
+bookSchema.index(
+  { isbn: 1 },
+  { unique: true, partialFilterExpression: { isbn: { $type: 'string' } }, name: 'isbn_unique' },
+);
 bookSchema.index({ genre_id: 1, title_search: 1 });
 bookSchema.index({ title_search: 1 });
 bookSchema.index({ author_search: 1 });
 bookSchema.index({ author_ids: 1, title_search: 1 });
 bookSchema.index({ publisher_id: 1 });
+bookSchema.index({ created_at: -1 });
+bookSchema.index({ offer_prices: 1 });
+bookSchema.index({ available_offers: 1, title_search: 1 });
+bookSchema.index({ favorites_count: -1, title_search: 1 });
+bookSchema.index({ rating_avg: -1, rating_users: -1, title_search: 1 });
 
 export const Book = mongoose.model('Book', bookSchema, 'books');

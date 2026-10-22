@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import request from 'supertest';
 import { Author, Book, Genre, Publisher, Store, StoreBook, User } from '../../src/models/index.js';
 import { buildAuthorSearch } from '../../src/services/bookRefsService.js';
+import { refreshBookOffers } from '../../src/services/offerStatsService.js';
 
 let sequence = 0;
 const next = () => ++sequence;
@@ -75,5 +76,24 @@ export function createStore(overrides = {}) {
 }
 
 export function createStoreBook({ store, book, ...overrides }) {
-  return StoreBook.create({ store_id: store._id, book_id: book._id, stock: 3, ...overrides });
+  return StoreBook.create({
+    store_id: store._id,
+    book_id: book._id,
+    stock: 3,
+    store_price_cents: 10000,
+    ...overrides,
+  });
+}
+
+/** Oferta de una librería con los resúmenes del libro ya recalculados. */
+export async function createOffer({ store, book, stock = 3, price = 10000, ...overrides }) {
+  const offer = await createStoreBook({
+    store,
+    book,
+    stock,
+    store_price_cents: price,
+    ...overrides,
+  });
+  await refreshBookOffers(book._id);
+  return offer;
 }

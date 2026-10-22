@@ -4,6 +4,7 @@ import { Store } from '../models/Store.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
+import { refreshBookOffers } from './offerStatsService.js';
 
 async function deleteStoreBooks(filter, actorId, labelOf, session) {
   const storeBooks = await StoreBook.find(filter).session(session);
@@ -48,9 +49,12 @@ export async function deleteStoreCascade(storeId, actorId, session) {
   const store = await Store.findById(storeId).session(session);
   if (!store) throw notFound('Establecimiento no encontrado');
 
-  // Punto de extensión (US5): cancelar las reservas activas del establecimiento
+  // Punto de extensión (M4): cancelar las reservas activas del establecimiento
+  const bookIds = await StoreBook.distinct('book_id', { store_id: store._id }).session(session);
   await deleteStoreBooks({ store_id: store._id }, actorId, () => store.name, session);
   await store.deleteOne({ session });
+  // Los libros pierden esta oferta: se recalculan sus resúmenes (research V2-R6)
+  for (const bookId of bookIds) await refreshBookOffers(bookId, session);
   await record(
     {
       userId: actorId,
