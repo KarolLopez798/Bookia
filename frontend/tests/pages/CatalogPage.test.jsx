@@ -26,7 +26,7 @@ describe('CatalogPage', () => {
     config.listGenres.mockReset().mockResolvedValue([ENSAYO, NOVELA]);
   });
 
-  it('muestra los libros con autores, género y precio', async () => {
+  it('muestra los libros con autores, categoría y precio desde', async () => {
     books.listBooks.mockResolvedValue(
       page([
         bookSummary(),
@@ -37,7 +37,9 @@ describe('CatalogPage', () => {
             { id: 'a2', name: 'Terry Pratchett' },
             { id: 'a3', name: 'Neil Gaiman' },
           ],
-          price_cents: 34900,
+          min_price_cents: 34900,
+          is_available: false,
+          available_offers: 0,
         }),
       ]),
     );
@@ -46,7 +48,10 @@ describe('CatalogPage', () => {
     const list = await screen.findByRole('region', { name: 'Libros' });
     expect(within(list).getAllByRole('link')).toHaveLength(2);
     expect(screen.getByText('Terry Pratchett, Neil Gaiman')).toBeInTheDocument();
-    expect(screen.getByText('$399.00')).toBeInTheDocument();
+    // V2: precio «desde» de las librerías, o aviso si no hay existencias (FR-011 y FR-018)
+    expect(screen.getByText('Desde $379.00')).toBeInTheDocument();
+    expect(screen.getByText('Sin existencias')).toBeInTheDocument();
+    expect(screen.queryByText('$399.00')).not.toBeInTheDocument();
     expect(screen.getByText('2 libros')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Cien años de soledad/ })).toHaveAttribute(
       'href',
@@ -55,17 +60,51 @@ describe('CatalogPage', () => {
     expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
   });
 
-  it('el filtro de género se refleja en la URL y marca el botón pulsado', async () => {
+  it('la categoría se elige en un selector y se refleja en la URL', async () => {
     books.listBooks.mockResolvedValue(page([bookSummary()]));
     const router = renderCatalog('/?q=soledad');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Novela' }));
+    await screen.findByRole('option', { name: 'Novela' });
+    await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'novela');
 
     expect(router.state.location.search).toBe('?q=soledad&genre=novela');
-    expect(screen.getByRole('button', { name: 'Novela' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Categoría')).toHaveValue('novela');
     await vi.waitFor(() =>
       expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'soledad', genre: 'novela', page: 1 }),
     );
+  });
+
+  it('filtra por disponibilidad y por rango de precios en pesos', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()]));
+    const router = renderCatalog();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByLabelText('Solo con existencias'));
+    expect(router.state.location.search).toBe('?available=true');
+
+    await user.type(screen.getByLabelText('Mínimo'), '150');
+    await user.type(screen.getByLabelText('Máximo'), '350.50');
+    await user.click(screen.getByRole('button', { name: 'Aplicar precio' }));
+    expect(router.state.location.search).toBe('?available=true&min_price=15000&max_price=35050');
+    await vi.waitFor(() =>
+      expect(books.listBooks).toHaveBeenLastCalledWith({
+        available: 'true',
+        min_price: '15000',
+        max_price: '35050',
+        page: 1,
+      }),
+    );
+  });
+
+  it('sin resultados sugiere explorar las categorías', async () => {
+    books.listBooks.mockResolvedValue(page([]));
+    renderCatalog();
+
+    expect(await screen.findByRole('link', { name: 'Explorar categorías' })).toHaveAttribute(
+      'href',
+      '/categories',
+    );
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
   });
 
   it('la búsqueda se aplica tras dejar de escribir', async () => {

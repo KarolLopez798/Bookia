@@ -1,5 +1,5 @@
-// Inventario de un establecimiento (historia 3; FR-019 y FR-020): asociar libros con stock y
-// precio propio, editarlos en línea y quitarlos con confirmación
+// Inventario de un establecimiento (V1, hasta que M3 lo traslade al panel de la librería):
+// asociar libros con stock y precio de la tienda (obligatorio en V2), editarlos y quitarlos
 import { useCallback, useState } from 'react';
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router';
@@ -55,9 +55,11 @@ function AddBookForm({ storeId, onAdded }) {
 
     setSubmitting(true);
     try {
-      const body = { book_id: form.book.id, stock: input.stock };
-      if (input.store_price_cents !== null) body.store_price_cents = input.store_price_cents;
-      await addStoreBook(storeId, body);
+      await addStoreBook(storeId, {
+        book_id: form.book.id,
+        stock: input.stock,
+        store_price_cents: input.store_price_cents,
+      });
       setForm(emptyAddForm());
       onAdded();
     } catch (error) {
@@ -93,10 +95,9 @@ function AddBookForm({ storeId, onAdded }) {
         error={errors.stock}
       />
       <FormField
-        label="Precio propio (opcional)"
+        label="Precio de la tienda *"
         prefix="$"
         inputMode="decimal"
-        placeholder="Usa el de referencia"
         className="flex-[1_1_200px]"
         value={form.price}
         onChange={(event) => setForm({ ...form, price: event.target.value })}
@@ -199,7 +200,7 @@ export function StoreInventoryPage() {
                     Stock
                   </th>
                   <th scope="col" className={CELL}>
-                    Precio propio
+                    Precio de la tienda
                   </th>
                   <th scope="col" className={`${CELL} text-right`}>
                     Precio en tienda

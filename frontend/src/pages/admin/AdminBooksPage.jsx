@@ -112,13 +112,13 @@ export function AdminBooksPage() {
                     Autores
                   </th>
                   <th scope="col" className={`${CELL} font-bold`}>
-                    Género
+                    Categoría
                   </th>
                   <th scope="col" className={`${CELL} font-bold`}>
                     ISBN
                   </th>
                   <th scope="col" className={`${CELL} text-right font-bold`}>
-                    Precio
+                    Precio de referencia
                   </th>
                   <th scope="col" className={`${CELL} text-right font-bold`}>
                     Acciones
@@ -141,9 +141,11 @@ export function AdminBooksPage() {
                           {book.genre?.name}
                         </span>
                       </td>
-                      <td className={`${CELL} text-muted tabular-nums`}>{book.isbn}</td>
+                      <td className={`${CELL} text-muted tabular-nums`}>
+                        {book.isbn ?? 'Sin ISBN'}
+                      </td>
                       <td className={`${CELL} text-right font-bold tabular-nums`}>
-                        {formatPrice(book.price_cents, currency)}
+                        {book.price_cents == null ? '—' : formatPrice(book.price_cents, currency)}
                       </td>
                       <td className="px-4.5 py-2 text-right whitespace-nowrap">
                         <Link

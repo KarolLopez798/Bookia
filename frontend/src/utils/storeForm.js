@@ -38,19 +38,17 @@ export function storeFormToInput(values, { isEdit = false } = {}) {
   return input;
 }
 
-/** Stock y precio propio de una fila de inventario. El precio vacío usa el de referencia. */
+/** Stock y precio de una fila de inventario. En V2 el precio de la tienda es obligatorio (FR-021). */
 export function parseInventoryInput({ stock, price }) {
   const errors = {};
   const stockText = String(stock).trim();
   if (!/^\d+$/.test(stockText)) errors.stock = STOCK_ERROR;
   const parsedPrice = parsePrice(price);
-  if (parsedPrice.error) errors.store_price_cents = parsedPrice.error;
+  if (parsedPrice.empty) errors.store_price_cents = 'El precio es obligatorio';
+  else if (parsedPrice.error) errors.store_price_cents = parsedPrice.error;
   return {
     errors,
-    input: {
-      stock: Number(stockText),
-      store_price_cents: parsedPrice.empty ? null : parsedPrice.cents,
-    },
+    input: { stock: Number(stockText), store_price_cents: parsedPrice.cents ?? null },
   };
 }
 

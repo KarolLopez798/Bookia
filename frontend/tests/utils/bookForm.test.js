@@ -23,14 +23,20 @@ describe('validateBookForm', () => {
     expect(validateBookForm(validForm())).toEqual({});
   });
 
-  it('exige los campos obligatorios', () => {
+  it('exige título, autores y categoría; ISBN y precio de referencia son opcionales', () => {
     expect(validateBookForm(emptyBookForm())).toEqual({
       title: 'Es obligatorio',
       author_ids: 'Indica al menos un autor',
-      genre_id: 'Elige un género',
-      isbn: 'Es obligatorio',
-      price_cents: 'Es obligatorio',
+      genre_id: 'Elige una categoría',
     });
+    expect(validateBookForm({ ...validForm(), isbn: '', price: '' })).toEqual({});
+  });
+
+  it('solo acepta portadas https', () => {
+    expect(validateBookForm({ ...validForm(), cover_url: 'http://x.dev/p.jpg' })).toEqual({
+      cover_url: 'La portada debe ser una dirección https://',
+    });
+    expect(validateBookForm({ ...validForm(), cover_url: 'https://x.dev/p.jpg' })).toEqual({});
   });
 
   it('comprueba la forma del ISBN, el precio y el año', () => {
@@ -70,12 +76,27 @@ describe('bookFormToInput', () => {
     });
   });
 
-  it('al editar los vacíos quitan la editorial, el año y la descripción', () => {
-    expect(bookFormToInput(validForm(), { isEdit: true })).toMatchObject({
+  it('al editar los vacíos quitan la editorial, el año, el ISBN, el precio y la portada', () => {
+    expect(
+      bookFormToInput({ ...validForm(), isbn: '', price: '' }, { isEdit: true }),
+    ).toMatchObject({
       publisher_id: null,
       publication_year: null,
       description: '',
+      isbn: null,
+      price_cents: null,
+      cover_url: null,
     });
+  });
+
+  it('al crear sin ISBN ni precio los omite y puede confirmar que es un libro distinto', () => {
+    const input = bookFormToInput(
+      { ...validForm(), isbn: '', price: '' },
+      { confirmDistinct: true },
+    );
+    expect(input).not.toHaveProperty('isbn');
+    expect(input).not.toHaveProperty('price_cents');
+    expect(input.confirm_distinct).toBe(true);
   });
 
   it('bookToForm y bookFormToInput conservan los datos del libro', () => {
@@ -119,5 +140,15 @@ describe('apiFieldErrors', () => {
       message: 'Ya existe un libro con ese ISBN',
     });
     expect(apiFieldErrors(error)).toEqual({ isbn: 'Ya existe un libro con ese ISBN' });
+  });
+
+  it('los posibles duplicados no son errores de campo', () => {
+    const error = new ApiError({
+      status: 409,
+      code: 'POSSIBLE_DUPLICATES',
+      message: 'Hay libros parecidos',
+      details: { candidates: [] },
+    });
+    expect(apiFieldErrors(error)).toEqual({});
   });
 });

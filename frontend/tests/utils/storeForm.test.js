@@ -54,14 +54,13 @@ describe('storeFormToInput', () => {
 });
 
 describe('parseInventoryInput', () => {
-  it('convierte stock y precio propio; el precio vacío es null', () => {
+  it('convierte stock y precio; en V2 el precio vacío es un error (FR-021)', () => {
     expect(parseInventoryInput({ stock: '5', price: '18.50' })).toEqual({
       errors: {},
       input: { stock: 5, store_price_cents: 1850 },
     });
-    expect(parseInventoryInput({ stock: ' 0 ', price: '' }).input).toEqual({
-      stock: 0,
-      store_price_cents: null,
+    expect(parseInventoryInput({ stock: ' 0 ', price: '' }).errors).toEqual({
+      store_price_cents: 'El precio es obligatorio',
     });
   });
 

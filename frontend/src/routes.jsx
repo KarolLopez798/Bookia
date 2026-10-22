@@ -4,6 +4,8 @@ import { RequireAdmin } from './components/RequireAdmin.jsx';
 import { RequireRole } from './components/RequireRole.jsx';
 import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
+import { CategoriesPage } from './pages/CategoriesPage.jsx';
+import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
@@ -19,7 +21,9 @@ export const routes = [
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <CatalogPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'books', element: <CatalogPage /> },
+      { path: 'categories', element: <CategoriesPage /> },
       { path: 'books/:id', element: <BookDetailPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },

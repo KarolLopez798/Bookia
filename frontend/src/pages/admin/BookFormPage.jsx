@@ -1,15 +1,17 @@
 // Alta y edición de libros (historia 2; FR-013 a FR-016). Los errores de la API se muestran en
 // su campo; un 401 (sesión caducada) lleva al login sin guardar nada (casos límite)
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { ArrowLeftIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { BookCover } from '../../components/BookCover.jsx';
+import { BookDuplicatesNotice } from '../../components/BookDuplicatesNotice.jsx';
 import { EntityPicker } from '../../components/EntityPicker.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { useBook } from '../../hooks/useBook.js';
+import { useGenres } from '../../hooks/useGenres.js';
 import { createAuthor, listAuthors } from '../../services/authorsService.js';
 import { createBook, updateBook } from '../../services/booksService.js';
-import { listGenres } from '../../services/configService.js';
 import { createPublisher, listPublishers } from '../../services/publishersService.js';
 import {
   MAX_AUTHORS,
@@ -56,35 +58,20 @@ function EditBook({ id }) {
   return <BookForm bookId={id} initialValues={bookToForm(book)} />;
 }
 
-function useGenreOptions() {
-  const [genres, setGenres] = useState([]);
-  const [error, setError] = useState(null);
-  useEffect(() => {
-    let active = true;
-    listGenres()
-      .then((result) => active && setGenres(result))
-      .catch((loadError) => active && setError(loadError));
-    return () => {
-      active = false;
-    };
-  }, []);
-  return { genres, error };
-}
-
 function BookForm({ bookId, initialValues }) {
   const isEdit = Boolean(bookId);
   const navigate = useNavigate();
   const genreId = useId();
-  const { genres, error: genresError } = useGenreOptions();
+  const { genres, error: genresError } = useGenres();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
+  const [duplicates, setDuplicates] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const setField = (field) => (event) => setValues({ ...values, [field]: event.target.value });
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function save({ confirmDistinct = false } = {}) {
     const clientErrors = validateBookForm(values);
     setErrors(clientErrors);
     setFormError(null);
@@ -92,14 +79,25 @@ function BookForm({ bookId, initialValues }) {
 
     setSubmitting(true);
     try {
-      const input = bookFormToInput(values, { isEdit });
+      const input = bookFormToInput(values, { isEdit, confirmDistinct });
       await (isEdit ? updateBook(bookId, input) : createBook(input));
       navigate(BACK, { state: { toast: 'Libro guardado' } });
     } catch (saveError) {
-      setErrors(apiFieldErrors(saveError));
-      setFormError(saveError);
+      // Posibles duplicados (FR-016): la persona decide con el aviso, no se guarda nada
+      if (saveError.code === 'POSSIBLE_DUPLICATES') {
+        setDuplicates(saveError.details?.candidates ?? []);
+      } else {
+        setErrors(apiFieldErrors(saveError));
+        setFormError(saveError);
+      }
       setSubmitting(false);
     }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setDuplicates(null);
+    save();
   }
 
   const selectClass = `min-h-12 rounded-[14px] border-2 px-3 text-base text-ink ${
@@ -123,6 +121,15 @@ function BookForm({ bookId, initialValues }) {
         className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-5 sm:p-7"
       >
         {formError && <ErrorMessage>{formError.message}</ErrorMessage>}
+        {duplicates && (
+          <BookDuplicatesNotice
+            candidates={duplicates}
+            useLabel="Editar este libro"
+            onUse={(book) => navigate(`/admin/books/${book.id}/edit`)}
+            onConfirmDistinct={() => save({ confirmDistinct: true })}
+            busy={submitting}
+          />
+        )}
 
         <FormField
           label="Título *"
@@ -148,7 +155,7 @@ function BookForm({ bookId, initialValues }) {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={genreId} className="text-sm font-bold">
-              Género *
+              Categoría *
             </label>
             <select
               id={genreId}
@@ -157,7 +164,7 @@ function BookForm({ bookId, initialValues }) {
               aria-invalid={errors.genre_id ? true : undefined}
               className={selectClass}
             >
-              <option value="">Elige un género</option>
+              <option value="">Elige una categoría</option>
               {genres.map((genre) => (
                 <option key={genre.id} value={genre.id}>
                   {genre.name}
@@ -167,7 +174,7 @@ function BookForm({ bookId, initialValues }) {
             {(errors.genre_id || genresError) && (
               <span className="flex items-center gap-1.5 text-sm font-semibold text-danger-fg">
                 <WarningCircleIcon weight="duotone" size={18} aria-hidden="true" />
-                {errors.genre_id ?? 'No se pudieron cargar los géneros'}
+                {errors.genre_id ?? 'No se pudieron cargar las categorías'}
               </span>
             )}
           </div>
@@ -184,13 +191,15 @@ function BookForm({ bookId, initialValues }) {
           />
 
           <FormField
-            label="ISBN *"
+            label="ISBN"
+            hint="Opcional. Sin ISBN se buscan libros parecidos por título y autor."
             value={values.isbn}
             onChange={setField('isbn')}
             error={errors.isbn}
           />
           <FormField
-            label="Precio de referencia (MXN) *"
+            label="Precio de referencia (MXN)"
+            hint="Opcional. No es el precio de venta: cada librería fija el suyo."
             prefix="$"
             inputMode="decimal"
             value={values.price}
@@ -203,6 +212,23 @@ function BookForm({ bookId, initialValues }) {
             value={values.publication_year}
             onChange={setField('publication_year')}
             error={errors.publication_year}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-start gap-4">
+          <FormField
+            label="Portada (dirección https)"
+            type="url"
+            className="min-w-0 flex-[1_1_320px]"
+            maxLength={500}
+            value={values.cover_url}
+            onChange={setField('cover_url')}
+            error={errors.cover_url}
+          />
+          <BookCover
+            book={{ title: values.title || 'el libro', cover_url: values.cover_url.trim() }}
+            key={values.cover_url}
+            className="w-20 flex-none"
           />
         </div>
 

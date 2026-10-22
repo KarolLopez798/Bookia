@@ -1,5 +1,5 @@
-// Fila editable del inventario: stock y precio propio en línea (T076). El precio vacío envía
-// null y la tienda usa el precio de referencia del libro (FR-020)
+// Fila editable del inventario: stock y precio de la tienda en línea (T076). En V2 el precio es
+// obligatorio (FR-021)
 import { useState } from 'react';
 import { formatPrice } from '../utils/formatPrice.js';
 import { inventoryToForm, parseInventoryInput } from '../utils/storeForm.js';
@@ -38,7 +38,8 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
       <td className={CELL}>
         <span className="block font-display text-[17px] font-semibold">{item.title}</span>
         <span className="text-sm text-muted">
-          {authorNames(item.authors)} · ISBN {item.isbn}
+          {authorNames(item.authors)}
+          {item.isbn && ` · ISBN ${item.isbn}`}
         </span>
         {rowError && (
           <span role="alert" className="mt-1 block text-sm font-semibold text-danger-fg">
@@ -62,9 +63,8 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
           type="text"
           inputMode="decimal"
           value={form.price}
-          placeholder="—"
           onChange={(event) => setForm({ ...form, price: event.target.value })}
-          aria-label={`Precio propio de ${item.title}`}
+          aria-label={`Precio de ${item.title}`}
           aria-invalid={errors.store_price_cents ? true : undefined}
           className={`${INPUT} w-28 ${errors.store_price_cents ? 'border-danger bg-red-50' : 'border-field'}`}
         />

@@ -1,38 +1,28 @@
-// Catálogo público (historia 1): búsqueda, filtro por género, rejilla y paginación
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
+// Catálogo (/books, US2): búsqueda, categoría, autor, disponibilidad y precio en la URL,
+// rejilla, paginación y estado vacío con acciones sugeridas (FR-010, FR-011 y FR-013)
+import { useCallback } from 'react';
+import { Link, useLocation } from 'react-router';
+import { AuthorFilter } from '../components/AuthorFilter.jsx';
+import { AvailabilityToggle } from '../components/AvailabilityToggle.jsx';
 import { BookCard } from '../components/BookCard.jsx';
+import { CategorySelect } from '../components/CategorySelect.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
-import { GenreFilter } from '../components/GenreFilter.jsx';
 import { Pagination } from '../components/Pagination.jsx';
+import { PriceRangeFilter } from '../components/PriceRangeFilter.jsx';
 import { SearchBar } from '../components/SearchBar.jsx';
 import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useBooks } from '../hooks/useBooks.js';
 import { useCurrency } from '../hooks/useCurrency.js';
-import { listGenres } from '../services/configService.js';
+import { useGenres } from '../hooks/useGenres.js';
 
-const OUTLINE_BUTTON =
-  'min-h-11.5 rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy hover:bg-navy/5';
-
-function useGenres() {
-  const [genres, setGenres] = useState([]);
-  const [error, setError] = useState(null);
-  useEffect(() => {
-    let active = true;
-    listGenres()
-      .then((result) => active && setGenres(result))
-      .catch((loadError) => active && setError(loadError));
-    return () => {
-      active = false;
-    };
-  }, []);
-  return { genres, error };
-}
+export const OUTLINE_BUTTON =
+  'inline-flex min-h-11.5 items-center rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy';
 
 export function CatalogPage() {
+  const catalog = useBooks();
   const { q, genre, page, data, loading, error, hasFilters, setParams, clearFilters, reload } =
-    useBooks();
+    catalog;
   const { genres, error: genresError } = useGenres();
   const currency = useCurrency();
   const location = useLocation();
@@ -41,6 +31,7 @@ export function CatalogPage() {
     (term) => setParams({ q: term }, { replace: true }),
     [setParams],
   );
+  const author = catalog.author_id ? { id: catalog.author_id, name: catalog.author_name } : null;
   const total = data?.total ?? 0;
 
   return (
@@ -56,17 +47,37 @@ export function CatalogPage() {
         )}
       </div>
 
-      <search className="flex flex-wrap gap-3">
-        <SearchBar value={q} onSearch={handleSearch} />
-        {genresError ? (
-          <p className="text-sm text-muted">No se pudieron cargar los géneros.</p>
-        ) : (
-          <GenreFilter
-            genres={genres}
-            selected={genre}
-            onSelect={(slug) => setParams({ genre: slug })}
+      <search aria-label="Filtros del catálogo" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <SearchBar value={q} onSearch={handleSearch} />
+          {genresError ? (
+            <p className="text-sm text-muted">No se pudieron cargar las categorías.</p>
+          ) : (
+            <CategorySelect
+              genres={genres}
+              value={genre}
+              onChange={(slug) => setParams({ genre: slug })}
+              className="flex-[1_1_240px]"
+            />
+          )}
+        </div>
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+          <div className="min-w-0 flex-[1_1_260px]">
+            <AuthorFilter
+              value={author}
+              onChange={(chosen) => setParams({ author_id: chosen?.id, author_name: chosen?.name })}
+            />
+          </div>
+          <PriceRangeFilter
+            min={catalog.min_price}
+            max={catalog.max_price}
+            onApply={(range) => setParams(range)}
           />
-        )}
+          <AvailabilityToggle
+            checked={catalog.available === 'true'}
+            onChange={(checked) => setParams({ available: checked ? 'true' : '' })}
+          />
+        </div>
       </search>
 
       {error ? (
@@ -84,20 +95,25 @@ export function CatalogPage() {
       ) : data.items.length === 0 ? (
         <EmptyState
           title="No hay libros que coincidan"
-          description="Prueba con otro título, autor o género."
+          description="Prueba con otro título o autor, cambia los filtros o explora las categorías."
           action={
-            hasFilters && (
-              <button type="button" onClick={clearFilters} className={OUTLINE_BUTTON}>
-                Limpiar filtros
-              </button>
-            )
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {hasFilters && (
+                <button type="button" onClick={clearFilters} className={OUTLINE_BUTTON}>
+                  Limpiar filtros
+                </button>
+              )}
+              <Link to="/categories" className={OUTLINE_BUTTON}>
+                Explorar categorías
+              </Link>
+            </div>
           }
         />
       ) : (
         <>
           <section
             aria-label="Libros"
-            className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5"
+            className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5"
           >
             {data.items.map((book) => (
               <BookCard

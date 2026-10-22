@@ -67,15 +67,15 @@ describe('StoreInventoryPage', () => {
     ).toBeInTheDocument();
     const row = screen.getByText('Pedro Páramo').closest('tr');
     expect(within(row).getByLabelText('Stock de Pedro Páramo')).toHaveValue('3');
-    expect(within(row).getByLabelText('Precio propio de Pedro Páramo')).toHaveValue('199.00');
+    expect(within(row).getByLabelText('Precio de Pedro Páramo')).toHaveValue('199.00');
     expect(within(row).getByText('$199.00')).toBeInTheDocument();
     expect(within(row).getByText('3 disponibles')).toBeInTheDocument();
     expect(stores.listStoreBooks).toHaveBeenCalledWith('s1', { page: 1 });
   });
 
-  it('edita el stock y el precio vacío envía null', async () => {
+  it('edita el stock y el precio de la tienda', async () => {
     stores.updateStoreBook.mockResolvedValue(
-      item({ stock: 5, available: 5, store_price_cents: null, effective_price_cents: 21900 }),
+      item({ stock: 5, available: 5, store_price_cents: 21900, effective_price_cents: 21900 }),
     );
     renderPage();
     const user = userEvent.setup();
@@ -83,14 +83,28 @@ describe('StoreInventoryPage', () => {
     const stock = await screen.findByLabelText('Stock de Pedro Páramo');
     await user.clear(stock);
     await user.type(stock, '5');
-    await user.clear(screen.getByLabelText('Precio propio de Pedro Páramo'));
+    const price = screen.getByLabelText('Precio de Pedro Páramo');
+    await user.clear(price);
+    await user.type(price, '219');
     await user.click(screen.getByRole('button', { name: 'Guardar Pedro Páramo' }));
 
     expect(stores.updateStoreBook).toHaveBeenCalledWith('s1', 'b2', {
       stock: 5,
-      store_price_cents: null,
+      store_price_cents: 21900,
     });
     expect(await screen.findByText('Inventario actualizado')).toBeInTheDocument();
+  });
+
+  it('V2: el precio vacío no se envía porque es obligatorio', async () => {
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.clear(await screen.findByLabelText('Precio de Pedro Páramo'));
+    await user.click(screen.getByRole('button', { name: 'Guardar Pedro Páramo' }));
+
+    expect(stores.updateStoreBook).not.toHaveBeenCalled();
+    const row = screen.getByText('Pedro Páramo').closest('tr');
+    expect(within(row).getByRole('alert')).toHaveTextContent('El precio es obligatorio');
   });
 
   it('muestra el 409 de la API en la fila', async () => {
@@ -110,14 +124,14 @@ describe('StoreInventoryPage', () => {
     expect(await within(row).findByRole('alert')).toHaveTextContent('Hay 2 unidades reservadas');
   });
 
-  it('añade un libro buscado con stock y precio propio', async () => {
+  it('añade un libro buscado con stock y precio de la tienda', async () => {
     renderPage();
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText('Libro (busca por título o autor)'), 'rayuela');
     await user.click(await screen.findByRole('button', { name: 'Rayuela · Julio Cortázar' }));
     await user.type(screen.getByLabelText('Stock *'), '2');
-    await user.type(screen.getByLabelText('Precio propio (opcional)'), '299');
+    await user.type(screen.getByLabelText('Precio de la tienda *'), '299');
     await user.click(screen.getByRole('button', { name: 'Añadir' }));
 
     expect(stores.addStoreBook).toHaveBeenCalledWith('s1', {
@@ -143,6 +157,7 @@ describe('StoreInventoryPage', () => {
     await user.type(await screen.findByLabelText('Libro (busca por título o autor)'), 'rayuela');
     await user.click(await screen.findByRole('button', { name: 'Rayuela · Julio Cortázar' }));
     await user.type(screen.getByLabelText('Stock *'), '1');
+    await user.type(screen.getByLabelText('Precio de la tienda *'), '150');
     await user.click(screen.getByRole('button', { name: 'Añadir' }));
 
     expect(

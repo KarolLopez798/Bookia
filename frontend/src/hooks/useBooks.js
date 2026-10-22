@@ -1,14 +1,28 @@
-// Catálogo con el estado en la URL (q, genre y page), para compartir búsquedas y usar Atrás
-// (contracts/ui-routes.md § Comportamiento común)
+// Catálogo con el estado en la URL, para compartir búsquedas y usar Atrás:
+// q, genre, author_id (+ author_name para mostrarlo), available, min_price, max_price y page
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { listBooks } from '../services/booksService.js';
 
+export const FILTER_KEYS = [
+  'q',
+  'genre',
+  'author_id',
+  'author_name',
+  'available',
+  'min_price',
+  'max_price',
+];
+const API_KEYS = ['q', 'genre', 'author_id', 'available', 'min_price', 'max_price'];
+
 export function useBooks() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const q = searchParams.get('q') ?? '';
-  const genre = searchParams.get('genre') ?? '';
+  const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? '']));
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
+  // Clave estable de los parámetros que van a la API, para no repetir peticiones
+  const apiQuery = JSON.stringify(
+    Object.fromEntries(API_KEYS.filter((key) => filters[key]).map((key) => [key, filters[key]])),
+  );
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -19,16 +33,16 @@ export function useBooks() {
     let active = true;
     setLoading(true);
     setError(null);
-    listBooks({ q: q || undefined, genre: genre || undefined, page })
+    listBooks({ ...JSON.parse(apiQuery), page })
       .then((result) => active && setData(result))
       .catch((loadError) => active && setError(loadError))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [q, genre, page, reloadKey]);
+  }, [apiQuery, page, reloadKey]);
 
-  /** Cambia filtros en la URL. Cambiar la búsqueda o el género vuelve a la página 1. */
+  /** Cambia filtros en la URL. Cambiar cualquier filtro vuelve a la página 1. */
   const setParams = useCallback(
     (changes, { replace = false } = {}) => {
       setSearchParams(
@@ -52,13 +66,12 @@ export function useBooks() {
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   return {
-    q,
-    genre,
+    ...filters,
     page,
     data,
     loading,
     error,
-    hasFilters: Boolean(q || genre),
+    hasFilters: API_KEYS.some((key) => filters[key]),
     setParams,
     clearFilters,
     reload,

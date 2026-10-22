@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,9 +36,9 @@ async function fillNewBook(user) {
   await user.type(screen.getByLabelText('Título *'), 'Rayuela');
   await user.type(screen.getByLabelText('Autores *'), 'Cortázar');
   await user.click(await screen.findByRole('button', { name: 'Julio Cortázar' }));
-  await user.selectOptions(screen.getByLabelText('Género *'), 'g1');
-  await user.type(screen.getByLabelText('ISBN *'), '978-84-376-0457-2');
-  await user.type(screen.getByLabelText('Precio de referencia (MXN) *'), '329.50');
+  await user.selectOptions(screen.getByLabelText('Categoría *'), 'g1');
+  await user.type(screen.getByLabelText('ISBN'), '978-84-376-0457-2');
+  await user.type(screen.getByLabelText('Precio de referencia (MXN)'), '329.50');
 }
 
 describe('BookFormPage', () => {
@@ -98,8 +98,53 @@ describe('BookFormPage', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar libro' }));
 
     expect(await screen.findAllByText('Ya existe un libro con ese ISBN')).toHaveLength(2);
-    expect(screen.getByLabelText('ISBN *')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('ISBN')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('button', { name: 'Guardar libro' })).toBeEnabled();
+  });
+
+  it('ante posibles duplicados muestra el aviso y permite guardarlo como libro distinto', async () => {
+    books.createBook
+      .mockRejectedValueOnce(
+        new ApiError({
+          status: 409,
+          code: 'POSSIBLE_DUPLICATES',
+          message: 'Hay libros parecidos en el catálogo',
+          details: {
+            candidates: [
+              {
+                match: 'exact',
+                book: {
+                  id: 'b7',
+                  title: 'Rayuela',
+                  authors: [{ id: 'a2', name: 'Julio Cortázar' }],
+                },
+              },
+            ],
+          },
+        }),
+      )
+      .mockResolvedValue(bookDetail());
+    renderAt('/admin/books/new');
+    const user = userEvent.setup();
+    await screen.findByRole('option', { name: 'Novela' });
+
+    await fillNewBook(user);
+    await user.clear(screen.getByLabelText('ISBN'));
+    await user.click(screen.getByRole('button', { name: 'Guardar libro' }));
+
+    const notice = await screen.findByRole('region', {
+      name: 'Puede que este libro ya esté en el catálogo',
+    });
+    expect(within(notice).getByText(/Mismo título y autor/)).toBeInTheDocument();
+    expect(books.createBook.mock.calls[0][0]).not.toHaveProperty('isbn');
+
+    await user.click(
+      within(notice).getByRole('button', { name: 'Es un libro distinto: guardarlo' }),
+    );
+    expect(books.createBook).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Rayuela', confirm_distinct: true }),
+    );
+    expect(await screen.findByText('Lista de libros: Libro guardado')).toBeInTheDocument();
   });
 
   it('edita un libro: carga sus datos y al vaciar el año envía null', async () => {
@@ -108,7 +153,7 @@ describe('BookFormPage', () => {
     const user = userEvent.setup();
 
     expect(await screen.findByRole('heading', { name: 'Editar libro' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Precio de referencia (MXN) *')).toHaveValue('399.00');
+    expect(screen.getByLabelText('Precio de referencia (MXN)')).toHaveValue('399.00');
     await user.clear(screen.getByLabelText('Año de publicación'));
     await user.click(screen.getByRole('button', { name: 'Guardar libro' }));
 

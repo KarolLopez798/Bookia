@@ -44,23 +44,41 @@ const navLabels = () =>
 describe('NavBar', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('el visitante ve Inicio, Iniciar sesión y Crear cuenta', async () => {
+  it('el visitante ve Inicio, Categorías, Catálogo, Iniciar sesión y Crear cuenta', async () => {
     renderNav(null);
     expect(await screen.findByRole('link', { name: 'Crear cuenta' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Iniciar sesión', 'Crear cuenta']);
+    expect(navLabels()).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Iniciar sesión',
+      'Crear cuenta',
+    ]);
   });
 
   it('el lector ve su perfil y ninguna opción de librería o administración', async () => {
     renderNav(userWith('user'));
     expect(await screen.findByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Perfil']);
+    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Perfil']);
   });
 
   it('la librería y el administrador ven sus enlaces', async () => {
     renderNav(userWith('admin'));
     expect(await screen.findByRole('link', { name: 'Libros' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Libros', 'Establecimientos', 'Cuenta']);
-    expect(linksFor('store').map(({ label }) => label)).toEqual(['Inicio', 'Cuenta']);
+    expect(navLabels()).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Libros',
+      'Establecimientos',
+      'Cuenta',
+    ]);
+    expect(linksFor('store').map(({ label }) => label)).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Cuenta',
+    ]);
   });
 
   it('el menú móvil indica su estado y se cierra con Esc', async () => {

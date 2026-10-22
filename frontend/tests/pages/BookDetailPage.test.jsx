@@ -3,7 +3,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BookDetailPage } from '../../src/pages/BookDetailPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
-import { bookDetail, storeAvailability } from '../fixtures.js';
+import { bookDetail, offer } from '../fixtures.js';
 
 const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
@@ -26,14 +26,17 @@ describe('BookDetailPage', () => {
   it('muestra los datos del libro y cada establecimiento con su precio y unidades', async () => {
     books.getBook.mockResolvedValue(
       bookDetail({
-        stores: [
-          storeAvailability(),
-          storeAvailability({
+        offers: [
+          offer(),
+          offer({
             store_id: 's2',
-            name: 'Librería Demo Mercado',
+            store_name: 'Librería Demo Mercado',
             phone: '776 000 0000',
             price_cents: 37900,
             available: 1,
+            item_condition: 'used',
+            edition_notes: 'Tapa dura, 2019',
+            local_description: 'Ejemplar con dedicatoria.',
           }),
         ],
       }),
@@ -51,28 +54,59 @@ describe('BookDetailPage', () => {
     expect(within(stores[1]).getByText('$379.00')).toBeInTheDocument();
     expect(within(stores[1]).getByText('1 disponible')).toBeInTheDocument();
     expect(within(stores[1]).getByText('776 000 0000')).toBeInTheDocument();
+    // Ficha local de la librería (FR-021)
+    expect(within(stores[1]).getByText('Usado · Tapa dura, 2019')).toBeInTheDocument();
+    expect(within(stores[1]).getByText('Ejemplar con dedicatoria.')).toBeInTheDocument();
+    // El precio de referencia no se muestra en la ficha pública (FR-018)
+    expect(screen.queryByText('Precio de referencia')).not.toBeInTheDocument();
+    expect(screen.getByText('Todavía no tiene calificaciones.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Portada genérica de Cien años de soledad' }),
+    ).toBeInTheDocument();
     expect(books.getBook).toHaveBeenCalledWith('b1');
   });
 
   it('marca como agotado un establecimiento sin unidades', async () => {
     books.getBook.mockResolvedValue(
-      bookDetail({ stores: [storeAvailability({ available: 0, is_sold_out: true })] }),
+      bookDetail({ offers: [offer({ available: 0, is_sold_out: true, can_reserve: false })] }),
     );
     renderDetail();
 
     expect(await screen.findByText('Agotado')).toBeInTheDocument();
+    expect(
+      screen.getByText('Actualmente no hay existencias en ninguna librería.'),
+    ).toBeInTheDocument();
   });
 
   it('avisa cuando el libro no está en ningún establecimiento', async () => {
     books.getBook.mockResolvedValue(
-      bookDetail({ stores: [], publisher: null, publication_year: null, description: null }),
+      bookDetail({
+        offers: [],
+        isbn: null,
+        publisher: null,
+        publication_year: null,
+        description: null,
+      }),
     );
     renderDetail();
 
     expect(
-      await screen.findByText('Este libro no está disponible en ningún establecimiento.'),
+      await screen.findByText('Actualmente no hay existencias en ninguna librería.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Editorial')).not.toBeInTheDocument();
+    expect(screen.queryByText('ISBN')).not.toBeInTheDocument();
+  });
+
+  it('muestra la portada, el promedio y los lectores que cuentan', async () => {
+    books.getBook.mockResolvedValue(
+      bookDetail({ cover_url: 'https://ejemplo.com/p.jpg', rating_avg: 4.25, rating_users: 7 }),
+    );
+    renderDetail();
+
+    expect(
+      await screen.findByRole('img', { name: 'Portada de Cien años de soledad' }),
+    ).toHaveAttribute('src', 'https://ejemplo.com/p.jpg');
+    expect(screen.getByText(/4\.3 de 5 · 7 lectores/)).toBeInTheDocument();
   });
 
   it('muestra la página 404 si el libro no existe', async () => {

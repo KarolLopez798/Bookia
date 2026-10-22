@@ -5,7 +5,12 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
 
-const COMMON_LINKS = [{ to: '/', label: 'Inicio', end: true }];
+// Mejor calificados y Populares se añaden en M6, Favoritos y Reservas en M4 y M5
+const COMMON_LINKS = [
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/categories', label: 'Categorías' },
+  { to: '/books', label: 'Catálogo' },
+];
 
 const ROLE_LINKS = {
   user: [{ to: '/me', label: 'Perfil' }],
