@@ -1,0 +1,192 @@
+# Research: Bookia V2
+
+**Feature**: `002-bookia-v2` | **Fecha**: 2026-10-22 | **Plan**: [plan.md](./plan.md)
+
+## Vigencia de las decisiones de V1
+
+Las decisiones de [`001-book-catalog-stores/research.md`](../001-book-catalog-stores/research.md) siguen vigentes salvo donde se indica:
+
+| V1 | Tema | Estado en V2 |
+|---|---|---|
+| R1 a R3 | Versiones, estructura y sesión | Vigentes; R3 se amplía con V2-R2 |
+| R4 | Contraseñas y bloqueo | Vigente; se implementa en M1 (V2-R3) |
+| R5 a R7 | Validación, búsqueda e importes | Vigentes |
+| R8 | Reservas sin sobrerreserva | **Sustituida** por V2-R7 (se retiene al aceptar, no al solicitar) |
+| R9 | Caducidad | **Sustituida** por V2-R8 |
+| R10 | Bajas en cascada | Ampliada en V2-R15 |
+| R11 | Auditoría | Ampliada en V2-R13 |
+| R12 a R15 | Géneros, pruebas, estado global y licencias | Vigentes; el «género» pasa a llamarse «categoría» en la interfaz (V2-R16) |
+
+---
+
+## V2-R1. Roles y propiedad de la librería
+
+- **Decision**:
+  - `User.role` acepta `user` (lector), `store` y `admin`.
+  - Cada `Store` tiene `owner_user_id` (único y parcial: solo si no es `null`).
+  - Las rutas de la librería cuelgan de `/api/myStore` y llevan `authenticate`, `requireRole('store')` y `loadOwnStore`. Este middleware busca `Store.findOne({owner_user_id: req.user._id})` y deja el resultado en `req.store`, o responde `403 NO_STORE`.
+  - Toda consulta de la librería filtra por `req.store._id`. Ningún endpoint de librería acepta un `store_id` del cliente.
+  - Las escrituras (salvo confirmar recogidas) llevan además `requireActiveStore`, que responde `403 STORE_SUSPENDED`.
+- **Rationale**: el aislamiento (FR-024, SC-004) no puede depender de que el cliente mande el id correcto. Resolver la tienda desde la sesión elimina toda una clase de IDOR (referencia directa insegura a objetos).
+- **Alternatives considered**:
+  - Rutas `/stores/:id/...` con una comprobación de propiedad: más fácil olvidar el chequeo en una ruta nueva.
+  - Varias tiendas por cuenta: no lo pide la spec.
+
+## V2-R2. Invalidar sesiones al cambiar la contraseña
+
+- **Decision**:
+  - `User.token_version` (entero, 0 por defecto) viaja en el JWT como `ver`.
+  - `authenticate` rechaza los tokens cuyo `ver` no coincide.
+  - Al cambiar la contraseña se hace `$inc: {token_version: 1}` y se emite una cookie nueva para la sesión actual.
+  - Los tokens de V1 sin `ver` cuentan como `ver: 0`, así que las sesiones existentes siguen valiendo hasta el primer cambio de contraseña.
+- **Rationale**: cumple FR-006 sin guardar sesiones en el servidor.
+- **Alternatives considered**:
+  - Lista negra de tokens: hay que guardarla y limpiarla.
+  - Sesiones en la base de datos: cambia el modelo de autenticación de la constitución.
+
+## V2-R3. Bloqueo por intentos fallidos
+
+- **Decision**: la implementación es la prevista en T083 de V1.
+  - Cada fallo hace `$inc: {failed_login_count: 1}` de forma atómica.
+  - Al llegar a 5, se fija `locked_until = ahora + 15 min` y el contador vuelve a 0.
+  - Mientras dure el bloqueo, la respuesta es el `401 INVALID_CREDENTIALS` genérico, sin comparar la contraseña.
+  - Un acierto pone el contador a 0.
+- **Rationale**: FR-004; las actualizaciones atómicas evitan que las peticiones simultáneas pierdan incrementos.
+
+## V2-R4. ISBN opcional y único
+
+- **Decision**:
+  - `isbn` deja de ser obligatorio. Si no hay ISBN, el campo **no existe** en el documento (`undefined`; la API acepta `null` y lo elimina).
+  - El índice `isbn_1` único se sustituye por un índice único **parcial** con `partialFilterExpression: {isbn: {$type: 'string'}}`.
+  - La migración elimina el índice antiguo y crea el nuevo (ver [data-model.md § Migración](./data-model.md#migración-de-v1-a-v2)).
+- **Rationale**: un índice único normal no admite varios documentos sin ISBN (todos contarían como `null`). El parcial mantiene FR-015.
+- **Alternatives considered**: índice `sparse` (no excluye los `null` explícitos); un ISBN ficticio (contamina los datos).
+
+## V2-R5. Detección de duplicados
+
+- **Decision**: `duplicateService.findDuplicates({isbn, title, authorNames, excludeId})` devuelve hasta 10 candidatos con `match`:
+  - `isbn`: el ISBN normalizado coincide. Si aparece, el alta se rechaza con `409 ISBN_TAKEN` y se devuelve `existing_book_id`.
+  - `exact`: `title_search` es igual y algún autor coincide con `name_search`.
+  - `similar`: el título normalizado contiene el término o el término lo contiene (búsqueda literal escapada sobre `title_search` con índice), y algún autor coincide; o el título es igual con otros autores.
+
+  Además:
+  - `GET /books/duplicates` permite consultarlo antes de enviar el formulario.
+  - `POST /books` sin ISBN y con candidatos `exact` o `similar` responde `409 POSSIBLE_DUPLICATES` con la lista, salvo que el cuerpo incluya `confirm_distinct: true`.
+- **Rationale**: FR-016. Nunca fusiona y obliga a decidir de forma explícita. Las comparaciones usan los campos normalizados de V1, así que no hace falta una dependencia de similitud de texto.
+- **Alternatives considered**: distancia de Levenshtein o similitud trigram (sin soporte nativo en MongoDB sin Atlas Search, y con dependencias nuevas).
+
+## V2-R6. Resúmenes de ofertas para los filtros de precio y disponibilidad
+
+- **Decision**: `Book` guarda:
+  - `offer_prices: [Number]`: precios de las ofertas de librerías **activas**, sin repetir.
+  - `available_offers: Number`: ofertas de librerías activas con `stock − reserved_count > 0`.
+  - `min_price_cents: Number | null`.
+
+  `offerStatsService.refreshBookOffers(bookId, session)` los recalcula con una agregación sobre `store_books` del libro, unida a las tiendas activas. Se llama en la misma transacción cada vez que cambia una oferta, una tienda pasa a suspendida o activa, o una reserva retiene, libera o descuenta stock.
+
+  Los filtros quedan así:
+  - Disponibilidad: `available_offers > 0`.
+  - Precio: `offer_prices: {$elemMatch: {$gte: min, $lte: max}}`, que expresa «al menos una oferta dentro del rango» con un índice multiclave.
+- **Rationale**: FR-010 y FR-011 con índices (principio IV). Un libro tiene como mucho decenas de ofertas, así que recalcular por libro es barato.
+- **Alternatives considered**:
+  - Hacer `$lookup` en cada búsqueda: lento con 10 000 libros.
+  - Guardar solo el mínimo y el máximo: falla cuando el rango cae entre los dos.
+
+## V2-R7. Aceptación atómica sin sobreventa
+
+- **Decision**:
+  - **Solicitud**: crea la reserva `pending` con `is_active: true` y hace `User.active_reservations +1` de forma condicional (`< MAX_ACTIVE_RESERVATIONS`). Un índice único parcial `{user_id, book_id, store_id}` con `is_active: true` impide los duplicados. Lee `StoreBook` para comprobar que `available ≥ 1` (si no, `409 OUT_OF_STOCK`), pero **no lo modifica**.
+  - **Aceptación**: en `runInTransaction`:
+    1. `Reservation.findOneAndUpdate({_id, store_id: req.store._id, status: 'pending'}, {status: 'accepted', accepted_at, pickup_deadline})`. Si no encuentra nada, `409 INVALID_TRANSITION`.
+    2. `StoreBook.findOneAndUpdate({store_id, book_id, $expr: {$lt: ['$reserved_count', '$stock']}}, {$inc: {reserved_count: 1}})`. Si no encuentra nada, se lanza `409 OUT_OF_STOCK` y **toda la transacción se revierte**, así que la reserva sigue pendiente.
+    3. `refreshBookOffers`, la notificación y la auditoría.
+  - **Concurrencia**: dos aceptaciones sobre la última unidad escriben el mismo `StoreBook`. MongoDB detecta el conflicto de escritura, una transacción aborta y `withTransaction` la reintenta. En el reintento la condición `$expr` ya no se cumple y devuelve `OUT_OF_STOCK`.
+  - **Liberación** (cancelación o vencimiento de una aceptada): `StoreBook.updateOne({..., reserved_count: {$gt: 0}}, {$inc: {reserved_count: -1}})`, dentro de la transición condicional sobre `status: 'accepted'`. Si la reserva ya no está aceptada, no se libera nada, y así no hay doble liberación.
+  - **Recogida**: hace `stock −1` y `reserved_count −1` en la misma actualización condicional.
+- **Rationale**: cumple FR-029, FR-030 y SC-005. La V1 ya usaba el mismo patrón, solo que en el momento de la solicitud.
+- **Alternatives considered**: bloqueos explícitos o colas (innecesarios con transacciones y actualizaciones condicionales).
+
+## V2-R8. Vencimiento
+
+- **Decision**: hay dos mecanismos, y los dos usan la misma transición condicional (idempotente).
+  - **Job en el proceso** (`jobs/expireReservations.js`): cada `EXPIRATION_INTERVAL_MS` (60 s por defecto) busca `{is_active: true, expires_at: {$lte: now}}` en lotes de 100.
+  - **Vencimiento al leer**: antes de listar las reservas de un lector o de una librería, y antes de cualquier transición, se vencen las que ya hayan pasado su fecha.
+
+  El campo `expires_at` vale:
+  - En `pending`: la fecha de la solicitud + `PENDING_TTL_DAYS` (7).
+  - En `accepted`: la fecha de aceptación + `store.pickup_window_days` días.
+- **Rationale**: SC-006 (menos de 5 minutos) sin infraestructura externa. El vencimiento al leer garantiza que nadie ve una reserva vencida como activa.
+
+## V2-R9. Notificaciones internas
+
+- **Decision**:
+  - Colección `notifications` con `{user_id, type, message, link, entity_type, entity_id, read_at}`.
+  - `notificationService.notify(userIds, payload, session)` se llama dentro de la transacción que provoca el aviso.
+  - La SPA pide `GET /notifications/unreadCount` al navegar y cada 60 s mientras la pestaña está visible, y muestra una campana con el contador.
+  - Endpoints para listar, marcar una como leída y marcar todas.
+  - No caducan en V2.
+- **Rationale**: FR-034 y FR-035 sin canales externos ni WebSockets. Con *polling*, el retraso máximo es de un minuto, que la spec acepta.
+- **Alternatives considered**: Server-Sent Events o WebSockets (más complejidad y conexiones persistentes sin un requisito de tiempo real).
+
+## V2-R10. Calificación con la última reseña de cada usuario
+
+- **Decision**:
+  - `Review.status` es `visible`, `hidden` o `deleted`; este último es el borrado lógico de su autor. Las eliminaciones del administrador borran el documento.
+  - `ratingService.recomputeBookRating(bookId, session)` agrega: `$match {book_id, status: 'visible'}` → `$sort {created_at: -1}` → `$group` por `user_id` con `$first: '$rating'` → `$group` con `$avg` y `$sum: 1`.
+  - Guarda en `Book` `rating_avg` (o `null`), `rating_users` y `reviews_count`, que es el número de reseñas visibles; cada reseña tiene un comentario, así que coincide con el total de comentarios.
+  - Se recalcula en la misma transacción tras crear, editar la calificación, borrar, ocultar, volver a mostrar o eliminar.
+  - Índice `{book_id: 1, status: 1, user_id: 1, created_at: -1}`.
+- **Rationale**: FR-042, FR-045 y SC-007. Recalcular un libro es una consulta acotada y elimina la deriva de los contadores incrementales.
+
+## V2-R11. Populares
+
+- **Decision**:
+  - `Book.favorites_count` se actualiza con `$inc` en la misma transacción que el `Favorite`. Solo se suma si el *upsert* creó el documento y solo se resta si el borrado eliminó uno, así que repetir la operación no cambia nada.
+  - Populares: `{favorites_count: {$gt: 0}}` ordenado por `{favorites_count: -1, title_search: 1}`, con el índice correspondiente.
+- **Rationale**: FR-040; el desempate es alfabético sobre el título normalizado.
+
+## V2-R12. Mejor calificados
+
+- **Decision**: `{rating_users: {$gte: 5}}` ordenado por `{rating_avg: -1, rating_users: -1, title_search: 1}`, con un índice `{rating_avg: -1, rating_users: -1, title_search: 1}`. El promedio se muestra con un decimal.
+- **Rationale**: FR-046 con las interpretaciones confirmadas.
+
+## V2-R13. Registro de acciones (auditoría ampliada)
+
+- **Decision**:
+  - `entity_type` se amplía con `store_application`, `review`, `review_report` y `notification` (este último no se audita).
+  - `action` se amplía con `approve`, `reject`, `suspend`, `activate`, `assign_owner`, `hide`, `unhide`, `delete_permanent`, `dismiss`, `password_change`, `status_change` (reservas) y `role_change` (al aprobar una solicitud).
+  - `auditService.record` añade una lista de campos que nunca se guardan: `password_hash`, `token_version`, `comment` en `delete_permanent`, y `*_search`.
+  - Endpoint `GET /auditLogs` con filtro por `entity_type`.
+- **Rationale**: FR-050, FR-052 y FR-053. Reutiliza la inmutabilidad de V1 (hooks `pre`).
+
+## V2-R14. Ciclo de vida de la librería
+
+- **Decision** (`storeLifecycleService`, todo en transacción, auditado y notificado):
+  - **Aprobar**: la solicitud pasa a `approved`, `User.role = 'store'` y se crea `Store` con `owner_user_id`, `status: 'active'` y `pickup_window_days: DEFAULT_PICKUP_DAYS` (3). Se notifica.
+  - **Rechazar**: la solicitud pasa a `rejected` con `rejection_reason` obligatorio. Se notifica.
+  - **Suspender**: `status: 'suspended'`; las reservas `pending` pasan a `rejected` con `close_reason: 'store_suspended'` (se libera `active_reservations` y se avisa a los lectores); se hace `refreshBookOffers` de todos sus libros.
+  - **Activar**: `status: 'active'` y `refreshBookOffers`.
+  - **Asignar propietario** (solo tiendas sin propietario): el usuario debe ser lector o librería sin tienda; pasa a `store`.
+  - **Retirar tienda**: la cascada de V1 ampliada (V2-R15).
+
+  Un índice único parcial `{user_id}` con `status: 'pending'` impide tener dos solicitudes pendientes.
+- **Rationale**: FR-019, FR-020, FR-025 y FR-036 a FR-038, con la decisión D7.
+
+## V2-R15. Bajas en cascada ampliadas
+
+- **Decision**:
+  - **Retirar un libro**: cancela sus reservas activas con `close_reason: 'book_removed'`, liberando lo retenido y avisando; borra sus `Favorite`, sus `Review` y sus `ReviewReport`, y sus `StoreBook`.
+  - **Retirar una tienda**: cancela sus reservas activas con `store_removed` y borra sus `StoreBook`; el historial de reservas se conserva.
+  - Cada `deletionImpact` informa de las reservas activas, los favoritos y las reseñas afectados.
+- **Rationale**: los casos límite de la spec; las copias de V1 (`book_title`, `store_name`) mantienen legible el historial.
+
+## V2-R16. Interfaz
+
+- **Decision**:
+  - **Navegación**: `NavBar` según el rol. El lector ve Inicio, Categorías, Mejor calificados, Populares, Favoritos, Reservas y Perfil; la librería añade «Mi librería» y el administrador, «Administración». En móvil, el menú se abre con un botón accesible.
+  - **Categorías**: `CategorySelect` (un `select` nativo accesible) sustituye a los botones de colores en el catálogo y en la portada. `/categories` lista las categorías como enlaces.
+  - **Portada**: `cover_url` debe empezar por `https://` y tener como mucho 500 caracteres. `BookCover` usa `loading="lazy"`, un `alt` con el título y una portada genérica (SVG en línea con clases de Tailwind) si no hay URL o la imagen falla.
+  - **Protección de rutas**: `RequireAuth` y `RequireRole(roles)`.
+  - **Estado global**: `NotificationsContext` guarda el contador de no leídas y el *polling*.
+  - **Estados vacíos**: se reutiliza `EmptyState` en todas las listas.
+- **Rationale**: FR-008 a FR-014, sin estilos en línea ni dependencias nuevas.
