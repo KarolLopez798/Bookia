@@ -69,32 +69,32 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ### Pruebas
 
-- [ ] T010 [P] [US1] Escribe `backend/tests/integration/auth.register.test.js` (T079 de V1):
+- [x] T010 [P] [US1] Escribe `backend/tests/integration/auth.register.test.js` (T079 de V1):
   - Registro válido → `201`, cookie y `role: 'user'`; el hash empieza por `$2` y tiene un coste ≥ 10.
   - Correo repetido con otras mayúsculas → `409 EMAIL_TAKEN`.
   - Contraseñas `abcdefgh`, `1234567` y `12345678` → `400` en el campo `password`.
   - Un cuerpo con `role: 'admin'` → `400` (esquema estricto).
-- [ ] T011 [P] [US1] Escribe `backend/tests/integration/auth.lockout.test.js` (T080 de V1): 5 fallos fijan `locked_until`; el 6.º intento con la contraseña correcta da el `401` genérico; tras poner `locked_until` en el pasado, entra y el contador vuelve a 0; 20 fallos simultáneos con `Promise.all` dejan la cuenta bloqueada.
-- [ ] T012 [P] [US1] Escribe `backend/tests/integration/profile.test.js`:
+- [x] T011 [P] [US1] Escribe `backend/tests/integration/auth.lockout.test.js` (T080 de V1): 5 fallos fijan `locked_until`; el 6.º intento con la contraseña correcta da el `401` genérico; tras poner `locked_until` en el pasado, entra y el contador vuelve a 0; 20 fallos simultáneos con `Promise.all` dejan la cuenta bloqueada.
+- [x] T012 [P] [US1] Escribe `backend/tests/integration/profile.test.js`:
   - `PATCH /me` cambia el nombre.
-  - `POST /me/password` con la contraseña actual errónea → `401 INVALID_PASSWORD`.
+  - `POST /me/password` con la contraseña actual errónea → `400 INVALID_PASSWORD` en `current_password`, y la sesión sigue válida.
   - Un cambio correcto → `204`, cookie nueva, la cookie antigua da `401`, se audita como `password_change` sin hash y la sesión nueva funciona.
   - No se puede cambiar otra cuenta: no hay ningún parámetro de id.
-- [ ] T013 [P] [US1] Escribe `backend/tests/unit/controllers/authController.test.js` (T081 de V1) y `backend/tests/unit/controllers/profileController.test.js`, con `User` y `bcrypt` mockeados.
+- [x] T013 [P] [US1] Escribe `backend/tests/unit/controllers/authController.test.js` (T081 de V1) y `backend/tests/unit/controllers/profileController.test.js`, con `User` y `bcrypt` mockeados.
 - [ ] T014 [P] [US1] Escribe `frontend/tests/pages/RegisterPage.test.jsx` (política de contraseña, `409` en el campo de correo y redirección), `frontend/tests/pages/ProfilePage.test.jsx` (cambio de nombre y de contraseña, con errores) y `frontend/tests/components/NavBar.test.jsx` (enlaces de cada rol según [ui-routes.md](./contracts/ui-routes.md#navegación-por-rol-navbar), menú móvil con `aria-expanded` y cierre con Esc).
 
 ### Implementación
 
-- [ ] T015 [US1] En `backend/src/validators/authValidators.js`, añade `registerSchema` como `z.strictObject`:
+- [x] T015 [US1] En `backend/src/validators/authValidators.js`, añade `registerSchema` como `z.strictObject`:
   - `name`: 1–100, recortado.
   - `email`: correo, recortado y en minúsculas.
   - `password`: «al menos 8 caracteres e incluir al menos una letra y un número», con el mensaje «La contraseña debe tener al menos 8 caracteres, con letras y números».
 
   Crea `backend/src/validators/profileValidators.js` con `updateProfileSchema {name}` y `changePasswordSchema {current_password, new_password}`; `new_password` sigue la misma política.
-- [ ] T016 [US1] En `backend/src/controllers/authController.js`:
+- [x] T016 [US1] En `backend/src/controllers/authController.js`:
   - Añade `register`: hash con `ENV.BCRYPT_ROUNDS`, `role: 'user'`, cookie y `201 UserMe`.
   - En `login`, el bloqueo de research V2-R3: `$inc` atómico, bloqueo al 5.º fallo, sin comparar la contraseña mientras dure y contador a 0 al acertar.
-- [ ] T017 [US1] Crea `backend/src/controllers/profileController.js`:
+- [x] T017 [US1] Crea `backend/src/controllers/profileController.js`:
   - `updateProfile`: cambia el nombre; desde M5, actualiza también `Review.author_name` del usuario.
   - `changePassword`: en una transacción, comprueba la contraseña actual, guarda el hash nuevo, hace `$inc token_version`, audita `password_change` con `before` y `after` nulos y emite una cookie nueva.
 

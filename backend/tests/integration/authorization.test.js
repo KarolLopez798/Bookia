@@ -18,6 +18,8 @@ const ACCESS = {
 
 const ROUTES = [
   ['get', '/api/auth/me', 'cuenta'],
+  ['patch', '/api/me', 'cuenta'],
+  ['post', '/api/me/password', 'cuenta'],
   ['post', '/api/books', 'admin'], // M3 la abre a librerías activas
   ['patch', `/api/books/${ID}`, 'admin'],
   ['get', `/api/books/${ID}/deletionImpact`, 'admin'],
@@ -42,7 +44,6 @@ const ROUTES = [
 
 // Rutas de los módulos siguientes: se activan al implementarse
 const PENDING = [
-  'M1: PATCH /api/me, POST /api/me/password',
   'M2: GET /api/books/duplicates',
   'M3: /api/storeApplications, /api/myStore, /api/stores/:id/assignOwner',
   'M4: /api/reservations, /api/myStore/reservations, /api/notifications, suspend y activate',

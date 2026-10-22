@@ -24,7 +24,7 @@ Las convenciones de [V1](../../001-book-catalog-stores/contracts/rest-api.md#con
 | 409 | `APPLICATION_PENDING` | El lector ya tiene una solicitud pendiente. |
 | 409 | `ALREADY_REPORTED` | El usuario ya reportó esa reseña. |
 | 409 | `STORE_HAS_OWNER` | Se intenta asignar un propietario a una tienda que ya lo tiene. |
-| 401 | `INVALID_PASSWORD` | La contraseña actual no coincide al cambiarla. |
+| 400 | `INVALID_PASSWORD` | La contraseña actual no coincide al cambiarla; `details` en `current_password`. Es `400` y no `401` porque el cliente trata cualquier `401` como sesión caducada (`frontend/src/services/apiClient.js`). |
 
 Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESERVATION`, `INVALID_TRANSITION`, `STOCK_BELOW_RESERVED`, `HAS_ACTIVE_RESERVATIONS`, `ISBN_TAKEN`…
 
@@ -46,7 +46,7 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 | `POST /auth/logout` | público | — | `204`. |
 | `GET /auth/me` | cuenta | — | `UserMe` = `{"id", "name", "email", "role": "user"\|"store"\|"admin", "store": {"id", "name", "status"} \| null}` |
 | `PATCH /me` | cuenta | `{"name"}` | `200 UserMe` (actualiza `author_name` en sus reseñas). |
-| `POST /me/password` | cuenta | `{"current_password", "new_password"}` | `204` + cookie nueva. `401 INVALID_PASSWORD`. Invalida las demás sesiones. Auditado. |
+| `POST /me/password` | cuenta | `{"current_password", "new_password"}` | `204` + cookie nueva. `400 INVALID_PASSWORD`. Invalida las demás sesiones. Auditado. |
 
 ## Catálogo (M2)
 
