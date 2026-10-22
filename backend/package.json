@@ -9,6 +9,7 @@
     "seed": "node src/scripts/seed.js",
     "seed:demo": "node src/scripts/seedDemo.js",
     "db:check": "node src/scripts/checkDb.js",
+    "migrate:v2": "node src/scripts/migrateV2.js",
     "test": "vitest run --coverage",
     "test:watch": "vitest"
   },

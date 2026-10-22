@@ -21,7 +21,8 @@
     "test": "npm run test --workspaces",
     "seed": "npm run seed -w backend",
     "seed:demo": "npm run seed:demo -w backend",
-    "db:check": "npm run db:check -w backend"
+    "db:check": "npm run db:check -w backend",
+    "migrate:v2": "npm run migrate:v2 -w backend --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

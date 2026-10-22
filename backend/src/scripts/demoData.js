@@ -167,8 +167,35 @@ export const DEMO_STORES = [
   },
 ];
 
-// Inventario: [tienda, ISBN, stock, precio propio en centavos o null]. "Ficciones" y
-// "Buenos presagios" quedan sin tienda a propósito, y hay un libro agotado (stock 0).
+// Bookia V2: libros sin ISBN (FR-015), FICTICIOS como su autor. Se identifican por título y autor.
+export const DEMO_LOCAL_AUTHOR = 'Autoría Local (demostración)';
+export const DEMO_BOOKS_WITHOUT_ISBN = [
+  {
+    title: 'Cuentos de la sierra (edición de demostración)',
+    authors: [DEMO_LOCAL_AUTHOR],
+    genre: 'novela',
+    price_cents: 15900,
+    description: 'Libro ficticio de demostración, editado sin ISBN.',
+  },
+  {
+    title: 'Cuadernillo de poemas (edición de demostración)',
+    authors: [DEMO_LOCAL_AUTHOR],
+    genre: 'poesia',
+    description: 'Libro ficticio de demostración, sin ISBN ni precio de referencia.',
+  },
+];
+
+// Portadas de ejemplo (https) para algunos libros de demostración, por ISBN. Las sirve Open
+// Library: al mostrarlas, el navegador del visitante se conecta a ese servicio externo.
+export const DEMO_COVERS = {
+  9780307474728: 'https://covers.openlibrary.org/b/isbn/9780307474728-M.jpg',
+  9788437604183: 'https://covers.openlibrary.org/b/isbn/9788437604183-M.jpg',
+  9780385721233: 'https://covers.openlibrary.org/b/isbn/9780385721233-M.jpg',
+};
+
+// Inventario: [tienda, ISBN o título, stock, precio propio en centavos o null]. Sin precio propio,
+// seedDemo usa el precio de referencia del libro. "Ficciones" y "Buenos presagios" quedan sin
+// tienda a propósito, y hay un libro agotado (stock 0).
 export const DEMO_INVENTORY = [
   ['Librería Demo Centro', '9780307474728', 5, null],
   ['Librería Demo Centro', '9788437604183', 3, 19900],
@@ -182,4 +209,6 @@ export const DEMO_INVENTORY = [
   ['Papelería y Libros Demo', '9789684113466', 2, null],
   ['Kiosco Cultural Demo', '9788437604572', 1, 29900],
   ['Kiosco Cultural Demo', '9788498381498', 2, null],
+  ['Librería Demo Mercado', 'Cuentos de la sierra (edición de demostración)', 3, null],
+  ['Kiosco Cultural Demo', 'Cuadernillo de poemas (edición de demostración)', 1, 5000],
 ];

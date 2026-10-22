@@ -46,10 +46,24 @@ describe('seeds', () => {
     expect(Math.min(...perGenre.map((genre) => genre.n))).toBeGreaterThanOrEqual(15);
   });
 
-  it('los ISBN de demostración son válidos y no se repiten', () => {
-    const isbns = ALL_DEMO_BOOKS.map((book) => book.isbn);
+  it('los ISBN de demostración son válidos y no se repiten; hay libros sin ISBN', () => {
+    const isbns = ALL_DEMO_BOOKS.map((book) => book.isbn).filter(Boolean);
     expect(isbns.every(isValidIsbn)).toBe(true);
     expect(new Set(isbns).size).toBe(isbns.length);
+    expect(ALL_DEMO_BOOKS.length - isbns.length).toBe(2);
+  });
+
+  it('V2: libros sin ISBN, portadas https y resúmenes de ofertas calculados', async () => {
+    expect(await models.Book.collection.countDocuments({ isbn: { $exists: false } })).toBe(2);
+    // Driver nativo: sanitizeFilter neutralizaría $type y $exists en Mongoose
+    const covered = await models.Book.collection.find({ cover_url: { $type: 'string' } }).toArray();
+    expect(covered.length).toBeGreaterThanOrEqual(3);
+    expect(covered.every((book) => book.cover_url.startsWith('https://'))).toBe(true);
+    // Todas las ofertas tienen precio y los resúmenes coinciden con ellas
+    expect(await models.StoreBook.collection.countDocuments({ store_price_cents: null })).toBe(0);
+    const cien = await models.Book.findOne({ isbn: '9780307474728' }).lean();
+    expect(cien).toMatchObject({ offer_prices: [37900, 39900], available_offers: 2 });
+    expect(cien.min_price_cents).toBe(37900);
   });
 
   it('seedAdmin crea el administrador una sola vez y valida la contraseña', async () => {

@@ -9,18 +9,27 @@ import { describeDbError } from '../utils/dbErrors.js';
 import { isMainModule } from '../utils/isMainModule.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
 import { CATALOG_AUTHORS, CATALOG_BOOKS, CATALOG_INVENTORY } from './demoCatalog.js';
+import { refreshBookOffers } from '../services/offerStatsService.js';
 import {
   DEMO_AUTHORS,
   DEMO_BOOKS,
+  DEMO_BOOKS_WITHOUT_ISBN,
+  DEMO_COVERS,
   DEMO_INVENTORY,
+  DEMO_LOCAL_AUTHOR,
   DEMO_PUBLISHERS,
   DEMO_STORES,
 } from './demoData.js';
 
-// Datos de demostración originales más el catálogo ampliado (demoCatalog.js)
-export const ALL_DEMO_BOOKS = [...DEMO_BOOKS, ...CATALOG_BOOKS];
-export const ALL_DEMO_AUTHORS = [...new Set([...DEMO_AUTHORS, ...CATALOG_AUTHORS])];
+// Datos de demostración originales, el catálogo ampliado (demoCatalog.js) y los libros sin ISBN
+export const ALL_DEMO_BOOKS = [...DEMO_BOOKS, ...CATALOG_BOOKS, ...DEMO_BOOKS_WITHOUT_ISBN];
+export const ALL_DEMO_AUTHORS = [
+  ...new Set([...DEMO_AUTHORS, ...CATALOG_AUTHORS, DEMO_LOCAL_AUTHOR]),
+];
 export const ALL_DEMO_INVENTORY = [...DEMO_INVENTORY, ...CATALOG_INVENTORY];
+
+/** Clave de cada libro de demostración: el ISBN o, si no tiene, el título. */
+export const demoBookKey = (book) => book.isbn ?? book.title;
 
 /** Devuelve el documento existente o lo crea (con validación de Mongoose). */
 async function findOrCreate(Model, filter, data, counter) {
@@ -46,27 +55,33 @@ async function seedNamed(Model, names, counter) {
 
 async function seedBooks(authors, publishers, counter) {
   const genres = new Map((await Genre.find().lean()).map((genre) => [genre.slug, genre]));
-  const byIsbn = new Map();
+  const byKey = new Map();
   for (const { authors: authorNames, genre, publisher, ...fields } of ALL_DEMO_BOOKS) {
     const genreDoc = genres.get(genre);
     if (!genreDoc) throw new Error(`Falta el género "${genre}": ejecuta antes npm run seed`);
     const authorDocs = authorNames.map((name) => authors.get(name));
     const author_ids = authorDocs.map((author) => author._id);
+    const author_search = buildAuthorSearch(author_ids, authorDocs);
+    // Sin ISBN, el libro se identifica por título y autores normalizados (research V2-R5)
+    const filter = fields.isbn
+      ? { isbn: fields.isbn }
+      : { title_search: normalizeSearch(fields.title), author_search };
     const book = await findOrCreate(
       Book,
-      { isbn: fields.isbn },
+      filter,
       {
         ...fields,
+        ...(DEMO_COVERS[fields.isbn] && { cover_url: DEMO_COVERS[fields.isbn] }),
         author_ids,
-        author_search: buildAuthorSearch(author_ids, authorDocs),
+        author_search,
         genre_id: genreDoc._id,
         publisher_id: publishers.get(publisher)?._id ?? null,
       },
       counter,
     );
-    byIsbn.set(fields.isbn, book);
+    byKey.set(demoBookKey(fields), book);
   }
-  return byIsbn;
+  return byKey;
 }
 
 export async function seedDemo() {
@@ -79,9 +94,9 @@ export async function seedDemo() {
   for (const store of DEMO_STORES) {
     stores.set(store.name, await findOrCreate(Store, { name: store.name }, store, counter));
   }
-  for (const [storeName, isbn, stock, storePrice] of ALL_DEMO_INVENTORY) {
+  for (const [storeName, bookKey, stock, storePrice] of ALL_DEMO_INVENTORY) {
     const store_id = stores.get(storeName)._id;
-    const book = books.get(isbn);
+    const book = books.get(bookKey);
     // V2: el precio de la librería es obligatorio; sin precio propio se usa el de referencia
     await findOrCreate(
       StoreBook,
@@ -90,6 +105,8 @@ export async function seedDemo() {
       counter,
     );
   }
+  // Resúmenes de ofertas (derivados): se recalculan siempre y no cuentan como registros nuevos
+  for (const book of books.values()) await refreshBookOffers(book._id);
   return counter.created;
 }
 
