@@ -11,4 +11,4 @@ export const authRoutes = Router();
 
 authRoutes.post('/login', authRateLimit, validate({ body: loginSchema }), login);
 authRoutes.post('/logout', logout);
-authRoutes.get('/me', authenticate, requireRole('user', 'admin'), me);
+authRoutes.get('/me', authenticate, requireRole('user', 'store', 'admin'), me);

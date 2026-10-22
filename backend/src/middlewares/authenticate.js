@@ -7,10 +7,12 @@ import { SESSION_COOKIE, clearSessionCookie, verifySessionToken } from '../utils
 async function resolveSessionUser(req) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (!token) return null;
-  const userId = verifySessionToken(token);
-  if (!userId || !mongoose.isObjectIdOrHexString(userId)) return null;
-  const user = await User.findById(userId);
-  return user && user.status === 'active' ? user : null;
+  const session = verifySessionToken(token);
+  if (!session || !mongoose.isObjectIdOrHexString(session.sub)) return null;
+  const user = await User.findById(session.sub);
+  if (!user || user.status !== 'active') return null;
+  // Un cambio de contraseña incrementa token_version y deja sin validez los tokens anteriores
+  return session.ver === (user.token_version ?? 0) ? user : null;
 }
 
 export async function authenticate(req, res, next) {

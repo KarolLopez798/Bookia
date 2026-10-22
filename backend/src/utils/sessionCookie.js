@@ -12,25 +12,30 @@ const COOKIE_OPTIONS = {
   path: '/',
 };
 
-export function signSessionToken(userId) {
-  return jwt.sign({ sub: String(userId) }, ENV.JWT_SECRET, {
+/** Firma el token con el id y la versión de sesión del usuario (research V2-R2). */
+export function signSessionToken(user) {
+  return jwt.sign({ sub: String(user._id), ver: user.token_version ?? 0 }, ENV.JWT_SECRET, {
     algorithm: 'HS256',
     expiresIn: '24h',
   });
 }
 
-/** Devuelve el id del usuario del token o null si no es válido o ha caducado. */
+/**
+ * Devuelve {sub, ver} del token o null si no es válido o ha caducado.
+ * Los tokens de V1 no llevan `ver` y cuentan como versión 0.
+ */
 export function verifySessionToken(token) {
   try {
     const payload = jwt.verify(token, ENV.JWT_SECRET, { algorithms: ['HS256'] });
-    return typeof payload.sub === 'string' ? payload.sub : null;
+    if (typeof payload.sub !== 'string') return null;
+    return { sub: payload.sub, ver: Number.isInteger(payload.ver) ? payload.ver : 0 };
   } catch {
     return null;
   }
 }
 
-export function setSessionCookie(res, userId) {
-  res.cookie(SESSION_COOKIE, signSessionToken(userId), {
+export function setSessionCookie(res, user) {
+  res.cookie(SESSION_COOKIE, signSessionToken(user), {
     ...COOKIE_OPTIONS,
     maxAge: SESSION_TTL_MS,
   });

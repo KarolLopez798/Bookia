@@ -21,7 +21,7 @@ export async function login(req, res) {
   const hash = user?.password_hash ?? (await getDummyHash());
   const matches = await bcrypt.compare(password, hash);
   if (!user || !matches || user.status !== 'active') throw INVALID_CREDENTIALS();
-  setSessionCookie(res, user._id);
+  setSessionCookie(res, user);
   res.json(toUserMe(user));
 }
 

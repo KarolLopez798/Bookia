@@ -3,7 +3,24 @@ import mongoose from 'mongoose';
 
 const { ObjectId, Mixed } = mongoose.Schema.Types;
 
-export const AUDIT_ACTIONS = ['create', 'update', 'delete', 'status_change', 'role_change'];
+export const AUDIT_ACTIONS = [
+  'create',
+  'update',
+  'delete',
+  'status_change',
+  'role_change',
+  // Bookia V2 (data-model.md § AuditLog)
+  'approve',
+  'reject',
+  'suspend',
+  'activate',
+  'assign_owner',
+  'hide',
+  'unhide',
+  'delete_permanent',
+  'dismiss',
+  'password_change',
+];
 export const AUDIT_ENTITY_TYPES = [
   'book',
   'author',
@@ -12,6 +29,9 @@ export const AUDIT_ENTITY_TYPES = [
   'store_book',
   'user',
   'reservation',
+  'store_application',
+  'review',
+  'review_report',
 ];
 
 const auditLogSchema = new mongoose.Schema(

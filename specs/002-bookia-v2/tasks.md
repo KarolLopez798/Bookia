@@ -35,8 +35,8 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ## Phase 1: Setup
 
-- [ ] T001 Añade a `backend/src/config/env.js`, con validación zod y valor por defecto: `DEFAULT_PICKUP_DAYS` (3, mínimo 1, máximo 14), `MIN_TOP_RATED_USERS` (5, mínimo 1; la spec fija 5, y cambiarlo se sale de FR-046, así que hay que documentarlo en `.env.example`) y `NOTIFICATION_POLL_MS` (60000, mínimo 10000). Conserva `PENDING_TTL_DAYS` (7) y `EXPIRATION_INTERVAL_MS`, y deja `PICKUP_TTL_DAYS` como alias obsoleto de `DEFAULT_PICKUP_DAYS` (con un comentario). Documenta las variables en `backend/.env.example` sin valores reales.
-- [ ] T002 [P] Amplía `backend/tests/helpers/factories.js` con `createReader()`, `createStoreAccount({store})` (crea un usuario con `role: 'store'` y su `Store` con `owner_user_id`), `createOffer({store, book, stock, price})` y `loginAs` para cualquier rol.
+- [x] T001 Añade a `backend/src/config/env.js`, con validación zod y valor por defecto: `DEFAULT_PICKUP_DAYS` (3, mínimo 1, máximo 14), `MIN_TOP_RATED_USERS` (5, mínimo 1; la spec fija 5, y cambiarlo se sale de FR-046, así que hay que documentarlo en `.env.example`) y `NOTIFICATION_POLL_MS` (60000, mínimo 10000). Conserva `PENDING_TTL_DAYS` (7) y `EXPIRATION_INTERVAL_MS`, y deja `PICKUP_TTL_DAYS` como alias obsoleto de `DEFAULT_PICKUP_DAYS` (con un comentario). Documenta las variables en `backend/.env.example` sin valores reales.
+- [x] T002 [P] Amplía `backend/tests/helpers/factories.js` con `createReader()`, `createStoreAccount({store})` (crea un usuario con `role: 'store'` y su `Store` con `owner_user_id`), `createOffer({store, book, stock, price})` y `loginAs` para cualquier rol.
 
 ---
 
@@ -46,16 +46,16 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ### Pruebas
 
-- [ ] T003 [P] Escribe `backend/tests/integration/authorization.test.js` (T128 de V1). Debe tener una tabla de **todas** las rutas de [contracts/rest-api.md](./contracts/rest-api.md) con su acceso (`público`, `lector`, `cuenta`, `librería` o `admin`) y comprobar `401` sin sesión y `403` con los roles no permitidos. Además, debe recorrer `app.router.stack` y comprobar que toda ruta con `authenticate` lleva `requireRole`. La tabla crece en cada módulo; las rutas que aún no existen se marcan `it.todo`.
-- [ ] T004 [P] Escribe `backend/tests/unit/middlewares.roles.test.js`: `requireRole('store')` deja pasar solo `store`; un token sin `ver` cuenta como `ver: 0`; un `ver` que no coincide con `token_version` da `401`.
+- [x] T003 [P] Escribe `backend/tests/integration/authorization.test.js` (T128 de V1). Debe tener una tabla de **todas** las rutas de [contracts/rest-api.md](./contracts/rest-api.md) con su acceso (`público`, `lector`, `cuenta`, `librería` o `admin`) y comprobar `401` sin sesión y `403` con los roles no permitidos. Además, debe recorrer `app.router.stack` y comprobar que toda ruta con `authenticate` lleva `requireRole`. La tabla crece en cada módulo; las rutas que aún no existen se marcan `it.todo`.
+- [x] T004 [P] Escribe `backend/tests/unit/middlewares.roles.test.js`: `requireRole('store')` deja pasar solo `store`; un token sin `ver` cuenta como `ver: 0`; un `ver` que no coincide con `token_version` da `401`.
 
 ### Implementación
 
-- [ ] T005 En `backend/src/models/User.js`: `ROLES = ['user', 'store', 'admin']`; añade `token_version` (Number, `default: 0`, `min: 0`, entero); añade `token_version` a los campos que elimina `toJSON`. `toUserMe` devuelve también `store: null`; M3 lo rellena.
-- [ ] T006 En `backend/src/utils/sessionCookie.js`: `signSessionToken(user)` incluye `{sub, ver: user.token_version ?? 0}`, y `verifySessionToken` devuelve `{sub, ver}` (si falta `ver`, 0). Actualiza las llamadas en `authController.js`.
-- [ ] T007 En `backend/src/middlewares/authenticate.js`: rechaza con `401 UNAUTHENTICATED` (y borra la cookie) si `ver !== user.token_version`.
-- [ ] T008 [P] En `backend/src/models/AuditLog.js`: amplía `AUDIT_ACTIONS` con `approve`, `reject`, `suspend`, `activate`, `assign_owner`, `hide`, `unhide`, `delete_permanent`, `dismiss` y `password_change`, y `AUDIT_ENTITY_TYPES` con `store_application`, `review` y `review_report`. En `backend/src/services/auditService.js`, elimina siempre `token_version` y, si `action === 'delete_permanent'`, también `comment`.
-- [ ] T009 [P] Crea `frontend/src/components/RequireAuth.jsx` (redirige a `/login?next=<ruta>`) y `frontend/src/components/RequireRole.jsx` (`roles` como prop; si no coincide, `ForbiddenPage`). Haz que `RequireAdmin.jsx` sea `RequireRole roles={['admin']}`.
+- [x] T005 En `backend/src/models/User.js`: `ROLES = ['user', 'store', 'admin']`; añade `token_version` (Number, `default: 0`, `min: 0`, entero); añade `token_version` a los campos que elimina `toJSON`. `toUserMe` devuelve también `store: null`; M3 lo rellena.
+- [x] T006 En `backend/src/utils/sessionCookie.js`: `signSessionToken(user)` incluye `{sub, ver: user.token_version ?? 0}`, y `verifySessionToken` devuelve `{sub, ver}` (si falta `ver`, 0). Actualiza las llamadas en `authController.js`.
+- [x] T007 En `backend/src/middlewares/authenticate.js`: rechaza con `401 UNAUTHENTICATED` (y borra la cookie) si `ver !== user.token_version`.
+- [x] T008 [P] En `backend/src/models/AuditLog.js`: amplía `AUDIT_ACTIONS` con `approve`, `reject`, `suspend`, `activate`, `assign_owner`, `hide`, `unhide`, `delete_permanent`, `dismiss` y `password_change`, y `AUDIT_ENTITY_TYPES` con `store_application`, `review` y `review_report`. En `backend/src/services/auditService.js`, elimina siempre `token_version` y, si `action === 'delete_permanent'`, también `comment`.
+- [x] T009 [P] Crea `frontend/src/components/RequireAuth.jsx` (redirige a `/login?next=<ruta>`) y `frontend/src/components/RequireRole.jsx` (`roles` como prop; si no coincide, `ForbiddenPage`). Haz que `RequireAdmin.jsx` sea `RequireRole roles={['admin']}`.
 
 **Checkpoint**: lint y pruebas en verde; las sesiones de V1 siguen funcionando.
 

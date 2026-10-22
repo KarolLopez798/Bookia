@@ -1,0 +1,116 @@
+// Tabla de autorización por rol de todas las rutas protegidas (FR-002, SC-004; T003 y T097)
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { User } from '../../src/models/User.js';
+import { clearDb, startDb, stopDb } from '../helpers/db.js';
+import { createAdmin, createReader, createStoreAccount, loginAs } from '../helpers/factories.js';
+
+const app = createApp();
+const ID = '0123456789abcdef01234567';
+const ROLES = ['user', 'store', 'admin'];
+
+// Acceso de cada ruta según contracts/rest-api.md (V2): roles que NO reciben 403
+const ACCESS = {
+  cuenta: ['user', 'store', 'admin'],
+  admin: ['admin'],
+};
+
+const ROUTES = [
+  ['get', '/api/auth/me', 'cuenta'],
+  ['post', '/api/books', 'admin'], // M3 la abre a librerías activas
+  ['patch', `/api/books/${ID}`, 'admin'],
+  ['get', `/api/books/${ID}/deletionImpact`, 'admin'],
+  ['delete', `/api/books/${ID}`, 'admin'],
+  ['post', '/api/authors', 'admin'],
+  ['patch', `/api/authors/${ID}`, 'admin'],
+  ['delete', `/api/authors/${ID}`, 'admin'],
+  ['post', '/api/publishers', 'admin'],
+  ['patch', `/api/publishers/${ID}`, 'admin'],
+  ['delete', `/api/publishers/${ID}`, 'admin'],
+  ['get', '/api/stores', 'admin'],
+  ['post', '/api/stores', 'admin'],
+  ['get', `/api/stores/${ID}`, 'admin'],
+  ['patch', `/api/stores/${ID}`, 'admin'],
+  ['get', `/api/stores/${ID}/deletionImpact`, 'admin'],
+  ['delete', `/api/stores/${ID}`, 'admin'],
+  ['get', `/api/stores/${ID}/books`, 'admin'],
+  ['post', `/api/stores/${ID}/books`, 'admin'],
+  ['patch', `/api/stores/${ID}/books/${ID}`, 'admin'],
+  ['delete', `/api/stores/${ID}/books/${ID}`, 'admin'],
+];
+
+// Rutas de los módulos siguientes: se activan al implementarse
+const PENDING = [
+  'M1: PATCH /api/me, POST /api/me/password',
+  'M2: GET /api/books/duplicates',
+  'M3: /api/storeApplications, /api/myStore, /api/stores/:id/assignOwner',
+  'M4: /api/reservations, /api/myStore/reservations, /api/notifications, suspend y activate',
+  'M5: /api/favorites, /api/books/:id/reviews, /api/reviews',
+  'M6: /api/reviewReports, /api/reviews/:id/moderation, /api/admin/reviewStats, /api/auditLogs',
+];
+
+const cookies = {};
+
+beforeAll(async () => {
+  await startDb();
+  await clearDb();
+  cookies.user = await loginAs(app, await createReader());
+  cookies.store = await loginAs(app, await createStoreAccount());
+  cookies.admin = await loginAs(app, await createAdmin());
+});
+afterAll(stopDb);
+
+describe('autorización por rol', () => {
+  it.each(ROUTES)('%s %s (%s)', async (method, path, access) => {
+    const anonymous = await request(app)[method](path).send({});
+    expect(anonymous.status).toBe(401);
+    for (const role of ROLES) {
+      const res = await request(app)[method](path).set('Cookie', cookies[role]).send({});
+      if (ACCESS[access].includes(role)) expect(res.status).not.toBe(403);
+      else expect(res.status).toBe(403);
+    }
+  });
+
+  for (const pending of PENDING) it.todo(pending);
+});
+
+describe('versión de sesión', () => {
+  it('un token con una versión antigua responde 401 y borra la cookie', async () => {
+    const reader = await createReader();
+    const cookie = await loginAs(app, reader);
+    expect((await request(app).get('/api/auth/me').set('Cookie', cookie)).status).toBe(200);
+    await User.updateOne({ _id: reader._id }, { $inc: { token_version: 1 } });
+    const res = await request(app).get('/api/auth/me').set('Cookie', cookie);
+    expect(res.status).toBe(401);
+    expect(res.headers['set-cookie'][0]).toMatch(/bookia_session=;/);
+  });
+});
+
+/** Recorre la pila de Express y devuelve cada ruta con los middlewares que la preceden. */
+function collectRoutes(stack, inherited = [], prefix = '') {
+  const routes = [];
+  let chain = [...inherited];
+  for (const layer of stack) {
+    if (layer.route) {
+      const names = [...chain, ...layer.route.stack.map((handler) => handler.name)];
+      routes.push({ path: prefix + layer.route.path, names });
+    } else if (layer.handle?.stack) {
+      routes.push(...collectRoutes(layer.handle.stack, chain, prefix));
+    } else {
+      chain = [...chain, layer.name];
+    }
+  }
+  return routes;
+}
+
+describe('estructura de las rutas', () => {
+  it('toda ruta con authenticate lleva requireRole (principio II)', () => {
+    const routes = collectRoutes(app.router.stack);
+    expect(routes.length).toBeGreaterThan(20);
+    const unguarded = routes.filter(
+      ({ names }) => names.includes('authenticate') && !names.includes('checkRole'),
+    );
+    expect(unguarded).toEqual([]);
+  });
+});

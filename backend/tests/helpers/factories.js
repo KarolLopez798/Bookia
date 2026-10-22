@@ -28,6 +28,12 @@ export async function createUser(overrides = {}) {
 
 export const createAdmin = (overrides = {}) => createUser({ role: 'admin', ...overrides });
 
+/** Lector: el rol por defecto de las cuentas registradas (FR-001). */
+export const createReader = (overrides = {}) => createUser({ role: 'user', ...overrides });
+
+/** Cuenta de librería. Su establecimiento se asocia a partir de M3 (owner_user_id). */
+export const createStoreAccount = (overrides = {}) => createUser({ role: 'store', ...overrides });
+
 /** Inicia sesión y devuelve la cabecera Cookie (supertest no reenvía cookies Secure por HTTP). */
 export async function loginAs(app, user, password = PASSWORD) {
   const res = await request(app).post('/api/auth/login').send({ email: user.email, password });

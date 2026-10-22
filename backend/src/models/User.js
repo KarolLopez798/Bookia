@@ -1,8 +1,9 @@
 // Usuario con cuenta (data-model.md). La contraseña solo se guarda como hash bcrypt (FR-008)
 import mongoose from 'mongoose';
-import { TIMESTAMPS, jsonOptions } from './schemaOptions.js';
+import { TIMESTAMPS, isInteger, jsonOptions } from './schemaOptions.js';
 
-export const ROLES = ['user', 'admin'];
+// user = lector (registro público), store = cuenta de librería aprobada, admin = solo por seed
+export const ROLES = ['user', 'store', 'admin'];
 export const USER_STATUSES = ['active', 'disabled'];
 
 const userSchema = new mongoose.Schema(
@@ -27,10 +28,13 @@ const userSchema = new mongoose.Schema(
     failed_login_count: { type: Number, default: 0 },
     locked_until: { type: Date, default: null },
     active_reservations: { type: Number, default: 0, min: 0 },
+    // Viaja en el JWT como `ver`; al cambiar la contraseña se incrementa e invalida las demás
+    // sesiones (research V2-R2)
+    token_version: { type: Number, default: 0, min: 0, validate: isInteger },
   },
   {
     timestamps: TIMESTAMPS,
-    toJSON: jsonOptions(['password_hash', 'failed_login_count', 'locked_until']),
+    toJSON: jsonOptions(['password_hash', 'failed_login_count', 'locked_until', 'token_version']),
   },
 );
 
@@ -39,10 +43,11 @@ userSchema.index({ role: 1, status: 1 });
 
 export const User = mongoose.model('User', userSchema, 'users');
 
-/** Representación pública de la sesión: UserMe del contrato. */
+/** Representación pública de la sesión: UserMe del contrato. `store` se rellena en M3. */
 export const toUserMe = (user) => ({
   id: String(user._id),
   name: user.name,
   email: user.email,
   role: user.role,
+  store: null,
 });

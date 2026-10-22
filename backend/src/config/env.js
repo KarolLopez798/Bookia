@@ -27,7 +27,11 @@ const envSchema = z.object({
     .default('MXN'),
   MAX_ACTIVE_RESERVATIONS: intWithDefault(5, 1),
   PENDING_TTL_DAYS: intWithDefault(7),
-  PICKUP_TTL_DAYS: intWithDefault(3),
+  // Obsoleto desde V2: se mantiene como alias de DEFAULT_PICKUP_DAYS para los .env de V1
+  PICKUP_TTL_DAYS: z.coerce.number().int().min(1).max(14).optional(),
+  DEFAULT_PICKUP_DAYS: z.coerce.number().int().min(1).max(14).optional(),
+  MIN_TOP_RATED_USERS: intWithDefault(5, 1),
+  NOTIFICATION_POLL_MS: intWithDefault(60000, 10000),
   EXPIRATION_INTERVAL_MS: intWithDefault(60000, 1000),
   AUTH_RATE_LIMIT_MAX: intWithDefault(20, 1),
 });
@@ -47,4 +51,12 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const ENV = Object.freeze(parsed.data);
+const { PICKUP_TTL_DAYS, DEFAULT_PICKUP_DAYS, ...settings } = parsed.data;
+const pickupDays = DEFAULT_PICKUP_DAYS ?? PICKUP_TTL_DAYS ?? 3;
+
+// PICKUP_TTL_DAYS se conserva con el mismo valor mientras GET /config lo siga publicando
+export const ENV = Object.freeze({
+  ...settings,
+  DEFAULT_PICKUP_DAYS: pickupDays,
+  PICKUP_TTL_DAYS: pickupDays,
+});
