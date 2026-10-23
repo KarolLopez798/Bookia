@@ -158,7 +158,12 @@ describe('PATCH, deletionImpact y DELETE /api/books/:id', () => {
     const impact = await request(app)
       .get(`/api/books/${created.id}/deletionImpact`)
       .set('Cookie', cookie);
-    expect(impact.body).toEqual({ stores: 1, active_reservations: 0, favorites: 0 });
+    expect(impact.body).toEqual({
+      stores: 1,
+      active_reservations: 0,
+      favorites: 0,
+      reviews: 0,
+    });
 
     const res = await request(app).delete(`/api/books/${created.id}`).set('Cookie', cookie);
     expect(res.status).toBe(204);

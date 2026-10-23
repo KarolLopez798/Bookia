@@ -5,9 +5,11 @@ import { publishersController } from '../controllers/publishersController.js';
 import { authRoutes } from './authRoutes.js';
 import { booksRoutes } from './booksRoutes.js';
 import { configRoutes } from './configRoutes.js';
+import { favoritesRoutes } from './favoritesRoutes.js';
 import { createNamedResourceRoutes } from './namedResourceRoutes.js';
 import { myStoreRoutes } from './myStoreRoutes.js';
 import { profileRoutes } from './profileRoutes.js';
+import { bookReviewsRoutes, reviewsRoutes } from './reviewsRoutes.js';
 import { storeApplicationsRoutes } from './storeApplicationsRoutes.js';
 import { storesRoutes } from './storesRoutes.js';
 
@@ -22,3 +24,7 @@ apiRoutes.use('/publishers', createNamedResourceRoutes(publishersController));
 apiRoutes.use('/myStore', myStoreRoutes);
 apiRoutes.use('/stores', storesRoutes);
 apiRoutes.use('/storeApplications', storeApplicationsRoutes);
+// M5: favoritos, reseñas y reportes del lector
+apiRoutes.use('/favorites', favoritesRoutes);
+apiRoutes.use('/books/:id/reviews', bookReviewsRoutes);
+apiRoutes.use('/reviews', reviewsRoutes);

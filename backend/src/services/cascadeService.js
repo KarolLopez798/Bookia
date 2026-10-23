@@ -1,5 +1,9 @@
 // Bajas en cascada de libros y establecimientos, auditadas en la misma transacción (research R10)
+import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
+import { Favorite } from '../models/Favorite.js';
+import { Review } from '../models/Review.js';
+import { ReviewReport } from '../models/ReviewReport.js';
 import { Store } from '../models/Store.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { notFound } from '../utils/httpError.js';
@@ -32,6 +36,8 @@ export async function deleteBookCascade(bookId, actorId, session) {
 
   // Punto de extensión (US5 y US6): cancelar reservas activas y borrar favoritos del libro
   await deleteStoreBooks({ book_id: book._id }, actorId, () => book.title, session);
+  // M5: favoritos, reseñas y sus reportes (research V2-R15)
+  await deleteBookCommunity(book._id, session);
   await book.deleteOne({ session });
   await record(
     {
@@ -69,4 +75,14 @@ export async function deleteStoreCascade(storeId, actorId, session) {
     },
     session,
   );
+}
+
+/** Borra los favoritos, las reseñas y los reportes de esas reseñas de un libro que se retira. */
+async function deleteBookCommunity(bookId, session) {
+  const reviewIds = await Review.distinct('_id', { book_id: bookId }).session(session);
+  if (reviewIds.length > 0) {
+    await ReviewReport.deleteMany({ review_id: mongoose.trusted({ $in: reviewIds }) }, { session });
+  }
+  await Review.deleteMany({ book_id: bookId }, { session });
+  await Favorite.deleteMany({ book_id: bookId }, { session });
 }

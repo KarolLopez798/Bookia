@@ -6,6 +6,8 @@ vi.mock('../../../src/models/Book.js', () => ({
   Book: { create: vi.fn(), findById: vi.fn(), exists: vi.fn(), populate: vi.fn() },
 }));
 vi.mock('../../../src/models/StoreBook.js', () => ({ StoreBook: { countDocuments: vi.fn() } }));
+vi.mock('../../../src/models/Favorite.js', () => ({ Favorite: { countDocuments: vi.fn() } }));
+vi.mock('../../../src/models/Review.js', () => ({ Review: { countDocuments: vi.fn() } }));
 vi.mock('../../../src/services/duplicateService.js', () => ({ findDuplicates: vi.fn() }));
 vi.mock('../../../src/services/bookRefsService.js', () => ({
   resolveBookRefs: vi.fn(async () => ({ authorSearch: 'autor' })),
@@ -22,6 +24,8 @@ vi.mock('../../../src/controllers/booksController.js', () => ({
 const { Author } = await import('../../../src/models/Author.js');
 const { Book } = await import('../../../src/models/Book.js');
 const { StoreBook } = await import('../../../src/models/StoreBook.js');
+const { Favorite } = await import('../../../src/models/Favorite.js');
+const { Review } = await import('../../../src/models/Review.js');
 const { findDuplicates } = await import('../../../src/services/duplicateService.js');
 const { record } = await import('../../../src/services/auditService.js');
 const { createBook, getBookDeletionImpact, updateBook } =
@@ -92,11 +96,17 @@ describe('updateBook y getBookDeletionImpact', () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it('el impacto cuenta las tiendas del libro', async () => {
+  it('el impacto cuenta las tiendas, los favoritos y las reseñas del libro', async () => {
     Book.exists.mockResolvedValue({ _id: 'b1' });
     StoreBook.countDocuments.mockResolvedValue(2);
+    Favorite.countDocuments.mockResolvedValue(3);
+    Review.countDocuments.mockResolvedValue(4);
     const res = mockRes();
     await getBookDeletionImpact({ validated: { params: { id: 'b1' } } }, res);
-    expect(res.json).toHaveBeenCalledWith({ stores: 2, active_reservations: 0, favorites: 0 });
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({ stores: 2, favorites: 3, reviews: 4 }),
+    );
+    // Las reseñas borradas por su autor no cuentan (FR-044)
+    expect(Review.countDocuments.mock.calls[0][0].status).toMatchObject({ $ne: 'deleted' });
   });
 });
