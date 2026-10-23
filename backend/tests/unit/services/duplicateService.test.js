@@ -1,5 +1,6 @@
 // Detección de posibles duplicados (FR-016, research V2-R5; T023)
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Book } from '../../../src/models/Book.js';
 import { findDuplicates } from '../../../src/services/duplicateService.js';
 import { clearDb, startDb, stopDb } from '../../helpers/db.js';
 import { createAuthor, createBook, makeIsbn13 } from '../../helpers/factories.js';
@@ -76,5 +77,16 @@ describe('findDuplicates', () => {
 
   it('trata los caracteres especiales como texto literal', async () => {
     expect(await findDuplicates({ title: '.*(', authorNames: ['.*'] })).toEqual([]);
+  });
+  it('hace una sola consulta por autores aunque reciba muchos nombres repetidos', async () => {
+    const find = vi.spyOn(Book, 'find');
+    const candidates = await findDuplicates({
+      title: 'El amor',
+      authorNames: Array(400).fill('Gabriel García Márquez'),
+    });
+    // Mismo título, títulos que lo contienen y libros de los autores: tres consultas en total
+    expect(find).toHaveBeenCalledTimes(3);
+    expect(candidates.length).toBeGreaterThan(0);
+    find.mockRestore();
   });
 });

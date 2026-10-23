@@ -72,6 +72,20 @@ describe('GET /api/books/duplicates', () => {
     const res = await request(app).get('/api/books/duplicates').set('Cookie', cookie);
     expect(res.status).toBe(400);
   });
+
+  it('quita los autores repetidos y no admite más de 10 (revisión de seguridad de M3)', async () => {
+    const repeated = await request(app)
+      .get('/api/books/duplicates')
+      .query({ title: 'x', author_names: Array(300).fill('qx').join(',') })
+      .set('Cookie', cookie);
+    expect(repeated.status).toBe(200);
+    const tooMany = await request(app)
+      .get('/api/books/duplicates')
+      .query({ title: 'x', author_names: Array.from({ length: 11 }, (_, i) => `a${i}`).join(',') })
+      .set('Cookie', cookie);
+    expect(tooMany.status).toBe(400);
+    expect(tooMany.body.error.details[0].field).toBe('author_names');
+  });
 });
 
 describe('POST /api/books con posibles duplicados', () => {

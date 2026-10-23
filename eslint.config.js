@@ -5,7 +5,16 @@ import prettier from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/coverage/**', '**/dist/**', 'specs/**', '.specify/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/dist/**',
+      'specs/**',
+      '.specify/**',
+      '.claude/**',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.js'],

@@ -36,17 +36,22 @@ export const listBooksQuerySchema = paginationQuerySchema
 export const duplicatesQuerySchema = z.strictObject({
   isbn: z.string().trim().max(20).optional(),
   title: requiredText(300),
-  // Nombres de autores separados por comas, tal como los escribe la persona
+  // Nombres de autores separados por comas, tal como los escribe la persona. Sin repetidos y como
+  // mucho MAX_AUTHORS, igual que en un libro: cada nombre cuesta una búsqueda en el índice
+  // (revisión de seguridad de M3, hallazgo M1)
   author_names: z
     .string()
     .max(1000)
     .optional()
-    .transform((value) =>
-      (value ?? '')
-        .split(',')
-        .map((name) => name.trim())
-        .filter(Boolean),
-    ),
+    .transform((value) => [
+      ...new Set(
+        (value ?? '')
+          .split(',')
+          .map((name) => name.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(z.array(z.string()).max(MAX_AUTHORS, `Como máximo ${MAX_AUTHORS} autores`)),
 });
 
 const authorIdsSchema = z

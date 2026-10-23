@@ -1,7 +1,7 @@
 // Detección de posibles duplicados antes de dar de alta un libro (FR-016, research V2-R5).
 // Nunca fusiona: solo devuelve candidatos para que la persona decida.
 import mongoose from 'mongoose';
-import { Book } from '../models/Book.js';
+import { Book, MAX_AUTHORS } from '../models/Book.js';
 import { containsRegExp } from '../utils/escapeRegExp.js';
 import { normalizeIsbn } from '../utils/isbn.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
@@ -38,7 +38,11 @@ export async function findDuplicates({ isbn, title, authorNames = [], excludeId 
 
   const titleTerm = normalizeSearch(title);
   if (titleTerm) {
-    const authorTerms = authorNames.map(normalizeSearch).filter(Boolean);
+    // Sin repetidos ni más de MAX_AUTHORS nombres, aunque el llamante no los haya filtrado
+    const authorTerms = [...new Set(authorNames.map(normalizeSearch).filter(Boolean))].slice(
+      0,
+      MAX_AUTHORS,
+    );
     const sameTitle = await Book.find({ title_search: titleTerm, ...exclude })
       .limit(MAX_CANDIDATES)
       .lean();
@@ -52,9 +56,13 @@ export async function findDuplicates({ isbn, title, authorNames = [], excludeId 
     for (const book of containing) {
       if (authorTerms.length === 0 || sharesAuthor(book, authorTerms)) add(book, 'similar');
     }
-    // Y al revés: libros de los mismos autores cuyo título está contenido en el nuevo
-    for (const authorTerm of authorTerms) {
-      const byAuthor = await Book.find({ author_search: containsRegExp(authorTerm), ...exclude })
+    // Y al revés: libros de los mismos autores cuyo título está contenido en el nuevo. Una sola
+    // consulta para todos los autores, no una por nombre
+    if (authorTerms.length > 0) {
+      const byAuthor = await Book.find({
+        $or: authorTerms.map((term) => ({ author_search: containsRegExp(term) })),
+        ...exclude,
+      })
         .limit(50)
         .lean();
       for (const book of byAuthor) {

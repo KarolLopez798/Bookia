@@ -1,4 +1,6 @@
 node_modules/
+# Worktrees de los agentes de Claude Code (copias de trabajo temporales)
+.claude/worktrees/
 dist/
 build/
 coverage/
