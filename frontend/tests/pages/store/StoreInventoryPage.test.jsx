@@ -60,17 +60,15 @@ describe('StoreInventoryPage', () => {
     myStore.addMyBook.mockReset().mockResolvedValue(item());
     myStore.updateMyBook.mockReset();
     myStore.removeMyBook.mockReset().mockResolvedValue(null);
-    books.listBooks
-      .mockReset()
-      .mockResolvedValue(
-        page([
-          bookSummary({
-            id: 'b9',
-            title: 'Rayuela',
-            authors: [{ id: 'a3', name: 'Julio Cortázar' }],
-          }),
-        ]),
-      );
+    books.listBooks.mockReset().mockResolvedValue(
+      page([
+        bookSummary({
+          id: 'b9',
+          title: 'Rayuela',
+          authors: [{ id: 'a3', name: 'Julio Cortázar' }],
+        }),
+      ]),
+    );
     books.getBook.mockReset();
     config.getConfig.mockReset().mockResolvedValue({ currency: 'MXN' });
   });

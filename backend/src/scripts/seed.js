@@ -30,7 +30,8 @@ export const GENRES = [
   ['Viajes', 'viajes'],
 ];
 
-const PASSWORD_RULE = /^(?=.*\p{L})(?=.*\d).{8,}$/u;
+// Misma política que el registro (FR-002); la usan también las cuentas de demostración
+export const PASSWORD_RULE = /^(?=.*\p{L})(?=.*\d).{8,}$/u;
 
 export async function syncAllIndexes() {
   for (const model of Object.values(models)) await model.syncIndexes();

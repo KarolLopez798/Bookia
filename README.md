@@ -67,6 +67,7 @@ Abre <http://localhost:5173>. El catálogo es público; para gestionar libros y 
 
 - Los dos seeds son **idempotentes**: buscan cada registro por su clave natural (slug, ISBN, nombre…) y solo crean lo que falta, así que puedes repetirlos sin duplicar nada. Por eso `seed:demo` vuelve a crear los datos de demostración que hayas borrado.
 - `seed:demo` carga **datos de demostración**. `seed:demo` se niega a ejecutarse con `NODE_ENV=production`.
+- Si defines `DEMO_PASSWORD` en `backend/.env`, `seed:demo` crea además tres cuentas de demostración con esa contraseña: `lectora.demo@bookia.test` (lector), `libreria.demo@bookia.test` (librería propietaria de «Librería Demo Centro») y `solicitante.demo@bookia.test` (lector con una solicitud de librería pendiente). Sin `DEMO_PASSWORD` no se crea ninguna cuenta.
   - Las 4 tiendas son **ficticias**: tienen nombres y direcciones de ejemplo. Bórralas antes de cargar los establecimientos reales.
   - Los títulos, autores y años de los libros son reales, pero el ISBN de los 288 libros del catálogo ampliado (`backend/src/scripts/demoCatalog*.js`) **es de ejemplo**: usa el prefijo 979-0, reservado a partituras, para que no coincida con ninguna edición real. Los precios y el inventario también son de ejemplo.
 

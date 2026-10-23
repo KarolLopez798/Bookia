@@ -10,6 +10,7 @@ import { isMainModule } from '../utils/isMainModule.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
 import { CATALOG_AUTHORS, CATALOG_BOOKS, CATALOG_INVENTORY } from './demoCatalog.js';
 import { refreshBookOffers } from '../services/offerStatsService.js';
+import { seedDemoAccounts } from './demoAccounts.js';
 import {
   DEMO_AUTHORS,
   DEMO_BOOKS,
@@ -84,7 +85,11 @@ async function seedBooks(authors, publishers, counter) {
   return byKey;
 }
 
-export async function seedDemo() {
+/**
+ * Carga el catálogo de demostración. Con `demoPassword` (DEMO_PASSWORD) crea además las cuentas
+ * de M3; `report` recibe el resultado de ese paso.
+ */
+export async function seedDemo({ demoPassword, report = () => {} } = {}) {
   const counter = { created: 0 };
   const authors = await seedNamed(Author, ALL_DEMO_AUTHORS, counter);
   const publishers = await seedNamed(Publisher, DEMO_PUBLISHERS, counter);
@@ -107,6 +112,7 @@ export async function seedDemo() {
   }
   // Resúmenes de ofertas (derivados): se recalculan siempre y no cuentan como registros nuevos
   for (const book of books.values()) await refreshBookOffers(book._id);
+  report(await seedDemoAccounts(demoPassword, counter));
   return counter.created;
 }
 
@@ -116,7 +122,10 @@ async function main() {
   }
   await connectDb();
   console.info(`Conectado a ${describeConnection()}`);
-  const created = await seedDemo();
+  const created = await seedDemo({
+    demoPassword: process.env.DEMO_PASSWORD,
+    report: (message) => console.info(message),
+  });
   console.info(`Datos de demostración listos: ${created} registros nuevos`);
 }
 

@@ -4,6 +4,7 @@ import * as models from '../../src/models/index.js';
 import { GENRES, seedAdmin, seedGenres } from '../../src/scripts/seed.js';
 import { DEMO_STORES } from '../../src/scripts/demoData.js';
 import { ALL_DEMO_BOOKS, ALL_DEMO_INVENTORY, seedDemo } from '../../src/scripts/seedDemo.js';
+import { DEMO_ACCOUNTS, DEMO_OWNED_STORE } from '../../src/scripts/demoAccounts.js';
 import { isValidIsbn } from '../../src/utils/isbn.js';
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
 
@@ -76,5 +77,27 @@ describe('seeds', () => {
     expect(users).toHaveLength(1);
     expect(users[0].role).toBe('admin');
     expect(users[0].password_hash).not.toBe('Segura123');
+  });
+  it('seedDemo con DEMO_PASSWORD crea las cuentas de M3 una sola vez (T054)', async () => {
+    const messages = [];
+    const report = (message) => messages.push(message);
+    await seedDemo({ demoPassword: 'corta', report });
+    expect(messages[0]).toMatch(/8 caracteres/);
+    expect(await models.User.countDocuments({ email: /@bookia\.test$/ })).toBe(0);
+
+    expect(await seedDemo({ demoPassword: 'Demo2026', report })).toBe(4);
+    const before = await counts();
+    expect(await seedDemo({ demoPassword: 'Demo2026', report })).toBe(0);
+    expect(await counts()).toEqual(before);
+
+    const storeUser = await models.User.findOne({ email: DEMO_ACCOUNTS.store.email }).lean();
+    expect(storeUser.role).toBe('store');
+    const owned = await models.Store.findOne({ owner_user_id: storeUser._id }).lean();
+    expect(owned.name).toBe(DEMO_OWNED_STORE);
+    const applicant = await models.User.findOne({ email: DEMO_ACCOUNTS.applicant.email }).lean();
+    expect(
+      await models.StoreApplication.countDocuments({ user_id: applicant._id, status: 'pending' }),
+    ).toBe(1);
+    expect((await models.User.findOne({ email: DEMO_ACCOUNTS.reader.email })).role).toBe('user');
   });
 });
