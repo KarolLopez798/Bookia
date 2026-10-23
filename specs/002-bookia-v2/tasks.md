@@ -245,14 +245,14 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ### Pruebas
 
-- [ ] T055 [P] [US4] Escribe `backend/tests/integration/reservations.reader.test.js`:
+- [x] T055 [P] [US4] Escribe `backend/tests/integration/reservations.reader.test.js`:
   - Crear → `pending`, y `available` **no** cambia.
   - Librería suspendida o libro fuera de su inventario → `404`.
   - Una oferta con `available = 0` → `409 OUT_OF_STOCK`, sin crear la reserva ni cambiar `reserved_count` (FR-026).
   - `DUPLICATE_RESERVATION`; la 6.ª reserva activa → `RESERVATION_LIMIT`.
   - Cancelar una pendiente (sin efecto en el stock) y una aceptada (libera la unidad).
   - Cancelar la de otro → `404`; cancelar dos veces → `409 INVALID_TRANSITION`.
-- [ ] T056 [P] [US4] Escribe `backend/tests/integration/reservations.store.test.js`:
+- [x] T056 [P] [US4] Escribe `backend/tests/integration/reservations.store.test.js`:
   - `accept` → `accepted`, `reserved_count +1`, `pickup_deadline` según `pickup_window_days`, notificación y auditoría.
   - `accept` sin stock → `409 OUT_OF_STOCK` y la reserva sigue `pending`.
   - `reject`.
@@ -261,26 +261,26 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - `pickup` de una pendiente → `409`.
   - La librería B no puede actuar sobre las reservas de A (`404`).
   - Filtro por estado.
-- [ ] T057 [P] [US4] Escribe `backend/tests/integration/reservations.concurrency.test.js` (SC-005):
+- [x] T057 [P] [US4] Escribe `backend/tests/integration/reservations.concurrency.test.js` (SC-005):
   - Stock 1 y 20 pendientes de lectores distintos; 20 `accept` simultáneos con `Promise.all` → exactamente 1 `200` y 19 `409 OUT_OF_STOCK`, `reserved_count === 1` y 19 siguen `pending`.
   - Una cancelación del lector y un `pickup` simultáneos sobre una aceptada → un solo estado final y el contador coherente (sin doble liberación).
   - `runExpiration` y un `pickup` simultáneos sobre una aceptada con el plazo vencido → un solo estado final; la unidad se libera o se descuenta una sola vez.
-- [ ] T058 [P] [US4] Escribe `backend/tests/unit/services/reservationTransitions.test.js` (tabla completa de transiciones válidas e inválidas) y `backend/tests/unit/jobs/expireReservations.test.js`, con la base en memoria:
+- [x] T058 [P] [US4] Escribe `backend/tests/unit/services/reservationTransitions.test.js` (tabla completa de transiciones válidas e inválidas) y `backend/tests/unit/jobs/expireReservations.test.js`, con la base en memoria:
   - Una pendiente de más de 7 días → `expired` sin tocar el stock.
   - Una aceptada vencida → `expired` con la unidad liberada.
   - Ejecutado dos veces → una sola transición y una sola auditoría.
   - Vencimiento al leer en `GET /reservations/mine`.
-- [ ] T059 [P] [US4] Escribe `backend/tests/integration/notifications.test.js` (se crean en cada transición de [data-model.md](./data-model.md#transiciones-fr-028-a-fr-032), `unreadCount`, `read`, `readAll` y que nadie ve las de otro) y `backend/tests/integration/storeSuspension.test.js`:
+- [x] T059 [P] [US4] Escribe `backend/tests/integration/notifications.test.js` (se crean en cada transición de [data-model.md](./data-model.md#transiciones-fr-028-a-fr-032), `unreadCount`, `read`, `readAll` y que nadie ve las de otro) y `backend/tests/integration/storeSuspension.test.js`:
   - Suspender: las pendientes → `rejected` con `store_suspended` y aviso; las aceptadas siguen y `pickup` funciona; `accept` y las escrituras de inventario → `403 STORE_SUSPENDED`; la ficha pública ya no muestra la tienda; se audita.
   - Activar: todo se restablece y el historial está intacto.
-- [ ] T060 [P] [US4] Escribe `backend/tests/integration/reservations.cascade.test.js`: retirar un libro o una tienda con reservas activas → `cancelled` con `book_removed` o `store_removed`, aviso y contadores liberados; las reservas conservan las copias.
-- [ ] T061 [P] [US4] Escribe las pruebas unitarias de `reservationsController`, `myStoreReservationsController` y `notificationsController`, y `frontend/tests/components/ReserveButton.test.jsx`, `frontend/tests/pages/MyReservationsPage.test.jsx`, `frontend/tests/pages/store/StoreReservationsPage.test.jsx` y `frontend/tests/components/NotificationBell.test.jsx` (*polling* con temporizadores simulados que se detiene con la pestaña oculta).
+- [x] T060 [P] [US4] Escribe `backend/tests/integration/reservations.cascade.test.js`: retirar un libro o una tienda con reservas activas → `cancelled` con `book_removed` o `store_removed`, aviso y contadores liberados; las reservas conservan las copias.
+- [x] T061 [P] [US4] Escribe las pruebas unitarias de `reservationsController`, `myStoreReservationsController` y `notificationsController`, y `frontend/tests/components/ReserveButton.test.jsx`, `frontend/tests/pages/MyReservationsPage.test.jsx`, `frontend/tests/pages/store/StoreReservationsPage.test.jsx` y `frontend/tests/components/NotificationBell.test.jsx` (*polling* con temporizadores simulados que se detiene con la pestaña oculta).
 
 ### Implementación
 
-- [ ] T062 [P] [US4] Crea `backend/src/models/Reservation.js` y `backend/src/models/Notification.js` exactamente según [data-model.md](./data-model.md#reservation-reservations-nueva), con los enums `status` y `close_reason` y el `type` literales, `close_note` 1–500, `message` hasta 300 y todos los índices, incluido el único parcial `{is_active: true}`. Expórtalos en `models/index.js`.
-- [ ] T063 [US4] Crea `backend/src/services/notificationService.js` con `notify(userIds, {type, message, link, entityType, entityId}, session)`.
-- [ ] T064 [US4] Crea `backend/src/services/reservationTransitions.js` (la tabla de transiciones y los efectos de cada una) y `backend/src/services/reservationService.js`:
+- [x] T062 [P] [US4] Crea `backend/src/models/Reservation.js` y `backend/src/models/Notification.js` exactamente según [data-model.md](./data-model.md#reservation-reservations-nueva), con los enums `status` y `close_reason` y el `type` literales, `close_note` 1–500, `message` hasta 300 y todos los índices, incluido el único parcial `{is_active: true}`. Expórtalos en `models/index.js`.
+- [x] T063 [US4] Crea `backend/src/services/notificationService.js` con `notify(userIds, {type, message, link, entityType, entityId}, session)`.
+- [x] T064 [US4] Crea `backend/src/services/reservationTransitions.js` (la tabla de transiciones y los efectos de cada una) y `backend/src/services/reservationService.js`:
   - `createReservation`.
   - `transition(reservationId, to, {actor, storeId?, note?})` con actualización condicional y research V2-R7.
   - `expireOverdue(filter, session)`.
@@ -288,14 +288,14 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - `toPublic`.
 
   Cada archivo por debajo de 300 líneas.
-- [ ] T065 [US4] Crea `backend/src/jobs/expireReservations.js` (`runExpiration(now)` y `startExpirationJob()`, con lotes de 100). Arráncalo en `backend/src/server.js` después de conectar y páralo en el cierre. Añade `jobs` al `include` de la cobertura en `backend/vitest.config.js`.
-- [ ] T066 [US4] Crea `backend/src/validators/reservationValidators.js`, `backend/src/controllers/reservationsController.js` (lector), `backend/src/controllers/myStoreReservationsController.js` (librería: `pickup` sin `requireActiveStore`) y `backend/src/controllers/notificationsController.js`, y sus rutas en `backend/src/routes/reservationsRoutes.js`, en `myStoreRoutes.js` y en `backend/src/routes/notificationsRoutes.js`.
-- [ ] T067 [US4] Añade `suspendStore` y `activateStore` a `storeLifecycleService.js` (research V2-R14 y D7), y `suspend` y `activate` a `adminStoresController.js` y `storesRoutes.js`. Conecta las notificaciones pendientes de M3 (aprobación y rechazo).
-- [ ] T068 [US4] Extiende `backend/src/services/cascadeService.js` con `closeActiveFor` y actualiza los dos `getDeletionImpact` para que cuenten las reservas activas.
-- [ ] T069 [P] [US4] Crea `frontend/src/services/reservationsService.js`, `frontend/src/services/notificationsService.js`, `frontend/src/utils/reservationStatusLabel.js` (estados: Pendiente, Aceptada, Rechazada, Cancelada, Recogida y Vencida; y los motivos en español de `close_reason`) y `frontend/src/utils/formatDate.js` (T034 pendiente de V1).
-- [ ] T070 [US4] Crea `frontend/src/context/NotificationsContext.jsx` (contador y *polling* cada `NOTIFICATION_POLL_MS` solo con la pestaña visible), `frontend/src/components/NotificationBell.jsx` y `frontend/src/pages/NotificationsPage.jsx`.
-- [ ] T071 [US4] Crea `frontend/src/components/StatusBadge.jsx` y `frontend/src/components/ReserveButton.jsx` (un anónimo va a `/login?next=`; oculto si no hay stock; confirmación con el precio), intégralo en `OfferList.jsx`, y crea `frontend/src/pages/MyReservationsPage.jsx` y `frontend/src/pages/store/StoreReservationsPage.jsx` (acciones según el estado, el motivo obligatorio al cancelar y el aviso de suspensión).
-- [ ] T072 [US4] Añade a `frontend/src/pages/admin/AdminStoresPage.jsx` las acciones «Suspender» (con el motivo y el impacto de las reservas pendientes) y «Activar». Registra las rutas `/me/reservations`, `/store/reservations` y `/notifications` y sus enlaces en `NavBar`.
+- [x] T065 [US4] Crea `backend/src/jobs/expireReservations.js` (`runExpiration(now)` y `startExpirationJob()`, con lotes de 100). Arráncalo en `backend/src/server.js` después de conectar y páralo en el cierre. Añade `jobs` al `include` de la cobertura en `backend/vitest.config.js`.
+- [x] T066 [US4] Crea `backend/src/validators/reservationValidators.js`, `backend/src/controllers/reservationsController.js` (lector), `backend/src/controllers/myStoreReservationsController.js` (librería: `pickup` sin `requireActiveStore`) y `backend/src/controllers/notificationsController.js`, y sus rutas en `backend/src/routes/reservationsRoutes.js`, en `myStoreRoutes.js` y en `backend/src/routes/notificationsRoutes.js`.
+- [x] T067 [US4] Añade `suspendStore` y `activateStore` a `storeLifecycleService.js` (research V2-R14 y D7), y `suspend` y `activate` a `adminStoresController.js` y `storesRoutes.js`. Conecta las notificaciones pendientes de M3 (aprobación y rechazo). _(Incluye las correcciones B1 y B3 de la revisión de seguridad de M3: la tienda se comprueba dentro de la transacción de cada escritura de `/myStore`; ver research V2-R17.)_
+- [x] T068 [US4] Extiende `backend/src/services/cascadeService.js` con `closeActiveFor` y actualiza los dos `getDeletionImpact` para que cuenten las reservas activas.
+- [x] T069 [P] [US4] Crea `frontend/src/services/reservationsService.js`, `frontend/src/services/notificationsService.js`, `frontend/src/utils/reservationStatusLabel.js` (estados: Pendiente, Aceptada, Rechazada, Cancelada, Recogida y Vencida; y los motivos en español de `close_reason`) y `frontend/src/utils/formatDate.js` (T034 pendiente de V1). _(formatDate.js ya existía desde M3 y se reutiliza.)_
+- [x] T070 [US4] Crea `frontend/src/context/NotificationsContext.jsx` (contador y *polling* cada `NOTIFICATION_POLL_MS` solo con la pestaña visible), `frontend/src/components/NotificationBell.jsx` y `frontend/src/pages/NotificationsPage.jsx`.
+- [x] T071 [US4] Crea `frontend/src/components/StatusBadge.jsx` y `frontend/src/components/ReserveButton.jsx` (un anónimo va a `/login?next=`; oculto si no hay stock; confirmación con el precio), intégralo en `OfferList.jsx`, y crea `frontend/src/pages/MyReservationsPage.jsx` y `frontend/src/pages/store/StoreReservationsPage.jsx` (acciones según el estado, el motivo obligatorio al cancelar y el aviso de suspensión).
+- [x] T072 [US4] Añade a `frontend/src/pages/admin/AdminStoresPage.jsx` las acciones «Suspender» (con el motivo y el impacto de las reservas pendientes) y «Activar». Registra las rutas `/me/reservations`, `/store/reservations` y `/notifications` y sus enlaces en `NavBar`.
 
 **Checkpoint (fin de M4)**: historia 4 completa; concurrencia en verde; informe y propuesta de `security-review`.
 
