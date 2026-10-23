@@ -59,7 +59,11 @@ describe('NavBar', () => {
   it('el lector ve su perfil y ninguna opción de librería o administración', async () => {
     renderNav(userWith('user'));
     expect(await screen.findByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Perfil']);
+    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Favoritos', 'Perfil']);
+    expect(screen.getByRole('link', { name: 'Favoritos' })).toHaveAttribute(
+      'href',
+      '/me/favorites',
+    );
   });
 
   it('la librería y el administrador ven sus enlaces', async () => {

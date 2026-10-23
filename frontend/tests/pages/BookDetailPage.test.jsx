@@ -1,20 +1,32 @@
 import { render, screen, within } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../src/context/AuthContext.jsx';
 import { BookDetailPage } from '../../src/pages/BookDetailPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
-import { bookDetail, offer } from '../fixtures.js';
+import { bookDetail, offer, page } from '../fixtures.js';
 
 const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
 vi.mock('../../src/services/booksService.js', () => books);
 vi.mock('../../src/services/configService.js', () => config);
+// M5: la ficha incluye el favorito y las reseñas (sus casos están en BookDetailReviews.test.jsx)
+const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
+const reviews = vi.hoisted(() => ({ listBookReviews: vi.fn() }));
+vi.mock('../../src/services/authService.js', () => auth);
+vi.mock('../../src/services/reviewsService.js', () => reviews);
 
 function renderDetail(entry = '/books/b1') {
   const router = createMemoryRouter([{ path: '/books/:id', element: <BookDetailPage /> }], {
     initialEntries: [entry],
   });
-  render(<RouterProvider router={router} />);
+  auth.me.mockRejectedValue(new ApiError({ status: 401, code: 'UNAUTHENTICATED' }));
+  reviews.listBookReviews.mockResolvedValue(page([]));
+  render(
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>,
+  );
 }
 
 describe('BookDetailPage', () => {
@@ -48,7 +60,9 @@ describe('BookDetailPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Vintage Español')).toBeInTheDocument();
     expect(screen.getByText('9780307474728')).toBeInTheDocument();
-    const stores = screen.getAllByRole('listitem');
+    const stores = within(
+      screen.getByRole('heading', { name: 'Dónde conseguirlo' }).parentElement,
+    ).getAllByRole('listitem');
     expect(stores).toHaveLength(2);
     expect(within(stores[0]).getByText('5 disponibles')).toBeInTheDocument();
     expect(within(stores[1]).getByText('$379.00')).toBeInTheDocument();
