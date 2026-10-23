@@ -52,6 +52,14 @@ describe('ProfilePage', () => {
     expect(screen.getByText(/Favoritos/)).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('el acceso a las reservas del lector está activo (M4)', async () => {
+    renderProfile();
+    expect(await screen.findByRole('link', { name: 'Reservas' })).toHaveAttribute(
+      'href',
+      '/me/reservations',
+    );
+  });
+
   it('una librería ve su cuenta sin las secciones del lector', async () => {
     renderProfile({ ...READER, role: 'store' }, '/account');
     expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();

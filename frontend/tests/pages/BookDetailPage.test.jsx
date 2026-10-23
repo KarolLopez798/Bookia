@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../src/context/AuthContext.jsx';
 import { BookDetailPage } from '../../src/pages/BookDetailPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
 import { bookDetail, offer } from '../fixtures.js';
@@ -9,12 +10,23 @@ const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
 vi.mock('../../src/services/booksService.js', () => books);
 vi.mock('../../src/services/configService.js', () => config);
+// M4: el botón «Reservar» de cada oferta depende de la sesión (aquí, un visitante)
+vi.mock('../../src/services/authService.js', () => ({
+  me: vi.fn(async () => {
+    throw new ApiError({ status: 401, code: 'UNAUTHENTICATED' });
+  }),
+  logout: vi.fn(),
+}));
 
 function renderDetail(entry = '/books/b1') {
   const router = createMemoryRouter([{ path: '/books/:id', element: <BookDetailPage /> }], {
     initialEntries: [entry],
   });
-  render(<RouterProvider router={router} />);
+  render(
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>,
+  );
 }
 
 describe('BookDetailPage', () => {
@@ -64,6 +76,21 @@ describe('BookDetailPage', () => {
       screen.getByRole('img', { name: 'Portada genérica de Cien años de soledad' }),
     ).toBeInTheDocument();
     expect(books.getBook).toHaveBeenCalledWith('b1');
+  });
+
+  it('ofrece reservar en las librerías con existencias (FR-012, M4)', async () => {
+    books.getBook.mockResolvedValue(
+      bookDetail({
+        offers: [
+          offer(),
+          offer({ store_id: 's2', store_name: 'Sin stock', available: 0, can_reserve: false }),
+        ],
+      }),
+    );
+    renderDetail();
+    const reserve = await screen.findByRole('link', { name: 'Inicia sesión para reservar' });
+    expect(reserve).toHaveAttribute('href', '/login?next=%2Fbooks%2Fb1');
+    expect(screen.getAllByRole('link', { name: 'Inicia sesión para reservar' })).toHaveLength(1);
   });
 
   it('marca como agotado un establecimiento sin unidades', async () => {
