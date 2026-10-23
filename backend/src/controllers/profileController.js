@@ -1,6 +1,7 @@
 // Perfil propio: nombre visible y contraseña (FR-006). Siempre actúa sobre la cuenta de la sesión
 import bcrypt from 'bcrypt';
 import { ENV } from '../config/env.js';
+import { Review } from '../models/Review.js';
 import { User } from '../models/User.js';
 import { loadUserMe } from '../utils/userMe.js';
 import { record } from '../services/auditService.js';
@@ -10,11 +11,20 @@ import { setSessionCookie } from '../utils/sessionCookie.js';
 
 export async function updateProfile(req, res) {
   const { name } = req.validated.body;
-  const user = await User.findByIdAndUpdate(
-    req.user._id,
-    { $set: { name } },
-    { new: true, runValidators: true },
-  );
+  const user = await runInTransaction(async (session) => {
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { name } },
+      { new: true, runValidators: true, session },
+    );
+    // Las reseñas guardan una copia del nombre visible de su autor (data-model.md § Review)
+    await Review.updateMany(
+      { user_id: req.user._id },
+      { $set: { author_name: name } },
+      { session },
+    );
+    return updated;
+  });
   res.json(await loadUserMe(user));
 }
 

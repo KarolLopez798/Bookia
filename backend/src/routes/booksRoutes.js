@@ -8,7 +8,7 @@ import {
   updateBook,
 } from '../controllers/adminBooksController.js';
 import { getBook, listBooks } from '../controllers/booksController.js';
-import { authenticate } from '../middlewares/authenticate.js';
+import { authenticate, optionalAuthenticate } from '../middlewares/authenticate.js';
 import { forStoreRole, loadOwnStore } from '../middlewares/loadOwnStore.js';
 import { requireActiveStore } from '../middlewares/requireActiveStore.js';
 import { requireRole } from '../middlewares/requireRole.js';
@@ -28,7 +28,8 @@ const adminOnly = [authenticate, requireRole('admin')];
 const storeOrAdmin = [authenticate, requireRole('store', 'admin'), forStoreRole(loadOwnStore)];
 const activeStoreOrAdmin = [...storeOrAdmin, forStoreRole(requireActiveStore)];
 
-booksRoutes.get('/', validate({ query: listBooksQuerySchema }), listBooks);
+// Lectura pública; con sesión de lector, cada libro indica si es favorito (is_favorite)
+booksRoutes.get('/', optionalAuthenticate, validate({ query: listBooksQuerySchema }), listBooks);
 // Antes de /:id para que "duplicates" no se interprete como un id
 booksRoutes.get(
   '/duplicates',
@@ -36,7 +37,7 @@ booksRoutes.get(
   validate({ query: duplicatesQuerySchema }),
   getDuplicates,
 );
-booksRoutes.get('/:id', validate({ params: idParamSchema }), getBook);
+booksRoutes.get('/:id', optionalAuthenticate, validate({ params: idParamSchema }), getBook);
 booksRoutes.post('/', ...activeStoreOrAdmin, validate({ body: createBookSchema }), createBook);
 booksRoutes.patch(
   '/:id',

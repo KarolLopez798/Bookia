@@ -5,6 +5,9 @@ import { GENRES, seedAdmin, seedGenres } from '../../src/scripts/seed.js';
 import { DEMO_STORES } from '../../src/scripts/demoData.js';
 import { ALL_DEMO_BOOKS, ALL_DEMO_INVENTORY, seedDemo } from '../../src/scripts/seedDemo.js';
 import { DEMO_ACCOUNTS, DEMO_OWNED_STORE } from '../../src/scripts/demoAccounts.js';
+import { DEMO_FAVORITES, DEMO_REVIEWS } from '../../src/scripts/demoCommunity.js';
+import { deleteStoreCascade } from '../../src/services/cascadeService.js';
+import { runInTransaction } from '../../src/services/transaction.js';
 import { isValidIsbn } from '../../src/utils/isbn.js';
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
 
@@ -84,8 +87,14 @@ describe('seeds', () => {
     await seedDemo({ demoPassword: 'corta', report });
     expect(messages[0]).toMatch(/8 caracteres/);
     expect(await models.User.countDocuments({ email: /@bookia\.test$/ })).toBe(0);
+    // Sin cuentas de lector tampoco hay favoritos ni reseñas de demostración (T086)
+    expect(messages[1]).toMatch(/no se crean favoritos ni reseñas/);
+    expect(await models.Favorite.countDocuments()).toBe(0);
 
-    expect(await seedDemo({ demoPassword: 'Demo2026', report })).toBe(4);
+    // 3 cuentas y 1 solicitud (M3), más los favoritos y las reseñas de M5
+    expect(await seedDemo({ demoPassword: 'Demo2026', report })).toBe(
+      4 + DEMO_FAVORITES.length + DEMO_REVIEWS.length,
+    );
     const before = await counts();
     expect(await seedDemo({ demoPassword: 'Demo2026', report })).toBe(0);
     expect(await counts()).toEqual(before);
@@ -99,5 +108,57 @@ describe('seeds', () => {
       await models.StoreApplication.countDocuments({ user_id: applicant._id, status: 'pending' }),
     ).toBe(1);
     expect((await models.User.findOne({ email: DEMO_ACCOUNTS.reader.email })).role).toBe('user');
+  });
+
+  it('seedDemo crea favoritos y reseñas de ejemplo con los resúmenes coherentes (T086)', async () => {
+    const reader = await models.User.findOne({ email: DEMO_ACCOUNTS.reader.email }).lean();
+    expect(await models.Favorite.countDocuments()).toBe(DEMO_FAVORITES.length);
+    expect(await models.Review.countDocuments()).toBe(DEMO_REVIEWS.length);
+    expect(await models.Review.countDocuments({ author_name: reader.name })).toBe(3);
+
+    // «Cien años de soledad»: dos favoritos y la lectora con dos reseñas (3 y luego 5)
+    const cien = await models.Book.findOne({ isbn: '9780307474728' }).lean();
+    expect(cien).toMatchObject({ favorites_count: 2, rating_users: 2, reviews_count: 3 });
+    expect(cien.rating_avg).toBe(4.5);
+    // Driver nativo: sanitizeFilter neutralizaría $gt en Mongoose
+    const liked = await models.Book.collection.find({ favorites_count: { $gt: 0 } }).toArray();
+    expect(liked.length).toBeGreaterThan(0);
+    for (const book of liked) {
+      expect(book.favorites_count).toBe(
+        await models.Favorite.countDocuments({ book_id: book._id }),
+      );
+    }
+  });
+
+  it('B2: una cuenta demo con otro rol no se usa ni recibe la tienda (revisión de M3)', async () => {
+    const messages = [];
+    const report = (message) => messages.push(message);
+    const storeUser = await models.User.findOne({ email: DEMO_ACCOUNTS.store.email });
+    const owned = await models.Store.findOne({ owner_user_id: storeUser._id });
+    // El administrador retira «Librería Demo Centro»: su cuenta vuelve a ser de lector
+    await runInTransaction((session) => deleteStoreCascade(owned._id, null, session));
+    expect((await models.User.findById(storeUser._id)).role).toBe('user');
+
+    await seedDemo({ demoPassword: 'Demo2026', report });
+    // La tienda se vuelve a crear sin propietario y no se asigna a una cuenta de lector
+    const recreated = await models.Store.findOne({ name: DEMO_OWNED_STORE }).lean();
+    expect(recreated.owner_user_id).toBeNull();
+    expect((await models.User.findById(storeUser._id)).role).toBe('user');
+    expect(messages.join(' ')).toMatch(/libreria\.demo@bookia\.test ya existe con otro rol/);
+
+    // Si el correo de la lectora es de un administrador, no se toca ni se usa para la comunidad
+    const reader = await models.User.findOne({ email: DEMO_ACCOUNTS.reader.email });
+    await models.Favorite.collection.deleteMany({ user_id: reader._id });
+    await models.Review.collection.deleteMany({ user_id: reader._id });
+    await models.User.updateOne({ _id: reader._id }, { $set: { role: 'admin' } });
+    messages.length = 0;
+    await seedDemo({ demoPassword: 'Demo2026', report });
+    expect((await models.User.findById(reader._id)).role).toBe('admin');
+    expect(await models.Favorite.countDocuments({ user_id: reader._id })).toBe(0);
+    expect(await models.Review.countDocuments({ user_id: reader._id })).toBe(0);
+    expect(messages.join(' ')).toMatch(/lectora\.demo@bookia\.test ya existe con otro rol/);
+    // El solicitante sigue siendo un lector y conserva sus datos de ejemplo
+    const applicant = await models.User.findOne({ email: DEMO_ACCOUNTS.applicant.email });
+    expect(await models.Review.countDocuments({ user_id: applicant._id })).toBe(2);
   });
 });

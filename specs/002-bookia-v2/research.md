@@ -190,3 +190,23 @@ Las decisiones de [`001-book-catalog-stores/research.md`](../001-book-catalog-st
   - **Estado global**: `NotificationsContext` guarda el contador de no leídas y el *polling*.
   - **Estados vacíos**: se reutiliza `EmptyState` en todas las listas.
 - **Rationale**: FR-008 a FR-014, sin estilos en línea ni dependencias nuevas.
+
+## V2-R17. Favoritos, reseñas y reportes del lector (decisión de M5, pendiente de aprobación)
+
+Detalles que la spec, el contrato y V2-R10 y V2-R11 no fijan, resueltos al implementar M5:
+
+- **Reseña vigente con la misma fecha**: si dos reseñas de un lector sobre un libro tienen el mismo `created_at`, cuenta la creada después (`_id` mayor). La regla es la misma en `recomputeBookRating` y en `is_current`.
+- **`GET /reviews/mine`**: cada `Review` añade `status` (`visible` o `hidden`) y `book: {id, title}`, como ya hace `GET /reviewReports`. Sin ellos, «Mis reseñas» no puede marcar las reseñas «en revisión» ni decir de qué libro es cada una.
+- **`is_favorite` en la ficha**: `GET /books/:id` también lo incluye con sesión de lector, porque `BookDetail` amplía `BookSummary`. `GET /favorites` lo devuelve siempre a `true`, del favorito más reciente al más antiguo.
+- **Reseñas ocultas por moderación**: su autor puede editarlas y borrarlas, y siguen ocultas hasta que decida el administrador (M6). Una reseña borrada por su autor responde `404` a todo.
+- **Reportes**:
+  - Solo se reportan reseñas `visible`; una oculta, borrada o inexistente responde `404`.
+  - Reportar la propia responde `400 OWN_REVIEW`, un código nuevo.
+  - La descripción es opcional con los motivos distintos de «Otro»; vacía, se guarda como `null`.
+  - Si el autor borra una reseña con reportes pendientes, estos siguen pendientes: M6 decide cómo mostrarlos.
+- **Baja de un libro**: `deletionImpact.reviews` cuenta las reseñas `visible` y `hidden`. La cascada borra los favoritos, las reseñas y sus reportes sin una entrada de auditoría por documento: basta la entrada `book`/`delete`, cuyo `before` conserva `favorites_count` y `reviews_count`.
+- **Interfaz**:
+  - El botón de favorito de un visitante es un botón con `aria-pressed="false"` que lleva a `/login?next=`, no un enlace.
+  - En `BookCard`, el botón va fuera del enlace de la tarjeta para no anidar controles interactivos.
+  - En el menú, «Perfil» (`/me`) solo se marca como activo en su propia página, no en `/me/favorites` ni en `/me/reviews`.
+- **Datos de demostración (T086)**: los favoritos y las reseñas de ejemplo usan solo las cuentas de lector de T054 con el rol `user`. Si un correo de demostración pertenece a una cuenta con otro rol, `seed:demo` no la toca ni la usa, y lo dice en su informe. La tienda demo solo se asigna a una cuenta con el rol `store` (corrección B2 de la revisión de seguridad de M3).

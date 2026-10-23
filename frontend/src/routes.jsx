@@ -7,6 +7,8 @@ import { CatalogPage } from './pages/CatalogPage.jsx';
 import { CategoriesPage } from './pages/CategoriesPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { MyFavoritesPage } from './pages/MyFavoritesPage.jsx';
+import { MyReviewsPage } from './pages/MyReviewsPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
@@ -37,6 +39,8 @@ export const routes = [
         children: [
           { path: 'me', element: <ProfilePage /> },
           { path: 'me/storeApplication', element: <StoreApplicationPage /> },
+          { path: 'me/favorites', element: <MyFavoritesPage /> },
+          { path: 'me/reviews', element: <MyReviewsPage /> },
         ],
       },
       {

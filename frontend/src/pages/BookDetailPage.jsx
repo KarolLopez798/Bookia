@@ -1,10 +1,12 @@
-// Ficha de un libro (FR-012): portada, datos, calificación y ofertas de las librerías activas.
-// Las reseñas y los botones de favorito y reserva llegan en M4 y M5
+// Ficha de un libro (FR-012): portada, datos, calificación, ofertas de las librerías activas,
+// favorito y reseñas (M5). El botón de reserva llega en M4, dentro de OfferList
 import { ArrowLeftIcon, StarIcon } from '@phosphor-icons/react';
 import { Link, useLocation, useParams } from 'react-router';
 import { authorNames } from '../components/BookCard.jsx';
 import { BookCover } from '../components/BookCover.jsx';
+import { BookReviewsSection } from '../components/BookReviewsSection.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
+import { FavoriteButton } from '../components/FavoriteButton.jsx';
 import { OfferList } from '../components/OfferList.jsx';
 import { useBook } from '../hooks/useBook.js';
 import { useCurrency } from '../hooks/useCurrency.js';
@@ -47,7 +49,7 @@ export function RatingSummary({ book }) {
 export function BookDetailPage() {
   const { id } = useParams();
   const location = useLocation();
-  const { book, loading, error, notFound, reload } = useBook(id);
+  const { book, loading, error, notFound, reload, refresh } = useBook(id);
   const currency = useCurrency();
   // Vuelve al catálogo con la búsqueda y los filtros con los que se abrió el libro
   const backTo = `/books${location.state?.catalogSearch ?? ''}`;
@@ -80,7 +82,10 @@ export function BookDetailPage() {
           Cargando el libro…
         </p>
       ) : (
-        <BookDetail book={book} currency={currency} />
+        <>
+          <BookDetail book={book} currency={currency} />
+          <BookReviewsSection key={book.id} book={book} onChanged={refresh} />
+        </>
       )}
     </div>
   );
@@ -105,6 +110,9 @@ function BookDetail({ book, currency }) {
           </h1>
           <p className="text-lg font-semibold">{authorNames(book.authors)}</p>
           <RatingSummary book={book} />
+          <span className="self-start">
+            <FavoriteButton key={book.id} book={book} />
+          </span>
           {book.description && <p>{book.description}</p>}
           <BookFacts book={book} />
         </div>

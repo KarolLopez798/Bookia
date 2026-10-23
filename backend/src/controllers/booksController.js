@@ -4,6 +4,7 @@ import { Book } from '../models/Book.js';
 import { Genre } from '../models/Genre.js';
 import { Store } from '../models/Store.js';
 import { StoreBook } from '../models/StoreBook.js';
+import { markFavorites } from '../services/favoriteService.js';
 import { containsRegExp } from '../utils/escapeRegExp.js';
 import { notFound } from '../utils/httpError.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
@@ -52,7 +53,8 @@ export async function listBooks(req, res) {
     page,
     limit,
   });
-  res.json({ ...result, items: result.items.map(toBookSummary) });
+  // is_favorite solo con sesión de lector, con una sola consulta para la página (T079)
+  res.json({ ...result, items: await markFavorites(req.user, result.items.map(toBookSummary)) });
 }
 
 /** Carga el BookDetail del contrato: datos del libro y ofertas de las librerías activas. */
@@ -78,5 +80,6 @@ export async function loadBookDetail(bookId) {
 }
 
 export async function getBook(req, res) {
-  res.json(await loadBookDetail(req.validated.params.id));
+  const [detail] = await markFavorites(req.user, [await loadBookDetail(req.validated.params.id)]);
+  res.json(detail);
 }

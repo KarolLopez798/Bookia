@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminBooksPage } from '../../src/pages/admin/AdminBooksPage.jsx';
+import { AdminBooksPage, communityImpactText } from '../../src/pages/admin/AdminBooksPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
 import { bookSummary, page } from '../fixtures.js';
 
@@ -112,5 +112,18 @@ describe('AdminBooksPage', () => {
     await vi.waitFor(() =>
       expect(books.listBooks).toHaveBeenLastCalledWith({ q: 'rulfo', page: 1 }),
     );
+  });
+});
+
+describe('communityImpactText (M5)', () => {
+  it('avisa de los favoritos y las reseñas que se borran con el libro', () => {
+    expect(communityImpactText({ favorites: 0, reviews: 0 })).toBe('');
+    expect(communityImpactText({ favorites: 1, reviews: 0 })).toBe(
+      'También se borrarán 1 favorito.',
+    );
+    expect(communityImpactText({ favorites: 2, reviews: 1 })).toBe(
+      'También se borrarán 2 favoritos y 1 reseña.',
+    );
+    expect(communityImpactText({ reviews: 3 })).toBe('También se borrarán 3 reseñas.');
   });
 });

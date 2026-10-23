@@ -51,12 +51,20 @@ const ROUTES = [
   ['get', '/api/storeApplications', 'admin'],
   ['post', `/api/storeApplications/${ID}/approve`, 'admin'],
   ['post', `/api/storeApplications/${ID}/reject`, 'admin'],
+  // M5: favoritos, reseñas y reportes del lector
+  ['get', '/api/favorites', 'lector'],
+  ['put', `/api/favorites/${ID}`, 'lector'],
+  ['delete', `/api/favorites/${ID}`, 'lector'],
+  ['post', `/api/books/${ID}/reviews`, 'lector'],
+  ['get', '/api/reviews/mine', 'lector'],
+  ['patch', `/api/reviews/${ID}`, 'lector'],
+  ['delete', `/api/reviews/${ID}`, 'lector'],
+  ['post', `/api/reviews/${ID}/reports`, 'lector'],
 ];
 
 // Rutas de los módulos siguientes: se activan al implementarse
 const PENDING = [
   'M4: /api/reservations, /api/myStore/reservations, /api/notifications, suspend y activate',
-  'M5: /api/favorites, /api/books/:id/reviews, /api/reviews',
   'M6: /api/reviewReports, /api/reviews/:id/moderation, /api/admin/reviewStats, /api/auditLogs',
 ];
 

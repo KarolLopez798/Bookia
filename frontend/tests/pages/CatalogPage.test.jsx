@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../src/context/AuthContext.jsx';
 import { CatalogPage } from '../../src/pages/CatalogPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
 import { ENSAYO, NOVELA, bookSummary, page } from '../fixtures.js';
@@ -10,12 +11,20 @@ const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
 vi.mock('../../src/services/booksService.js', () => books);
 vi.mock('../../src/services/configService.js', () => config);
+// Sin sesión: las tarjetas muestran el favorito del visitante (M5)
+const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
+vi.mock('../../src/services/authService.js', () => auth);
 
 function renderCatalog(url = '/') {
   const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
     initialEntries: [url],
   });
-  render(<RouterProvider router={router} />);
+  auth.me.mockRejectedValue(new ApiError({ status: 401, code: 'UNAUTHENTICATED' }));
+  render(
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>,
+  );
   return router;
 }
 

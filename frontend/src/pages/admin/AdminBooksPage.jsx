@@ -24,6 +24,14 @@ function impactText(stores) {
   return `Se quitará de ${stores} ${stores === 1 ? 'establecimiento' : 'establecimientos'}.`;
 }
 
+/** Favoritos y reseñas que se borran con el libro (M5, research V2-R15). */
+export function communityImpactText({ favorites = 0, reviews = 0 }) {
+  const parts = [];
+  if (favorites) parts.push(`${favorites} ${favorites === 1 ? 'favorito' : 'favoritos'}`);
+  if (reviews) parts.push(`${reviews} ${reviews === 1 ? 'reseña' : 'reseñas'}`);
+  return parts.length ? `También se borrarán ${parts.join(' y ')}.` : '';
+}
+
 export function AdminBooksPage() {
   const { q, page, data, loading, error, setQuery, setPage, reload } = useAdminList(fetchBooks);
   const currency = useCurrency();
@@ -186,8 +194,9 @@ export function AdminBooksPage() {
       >
         {deletion?.impact ? (
           <p>
-            <strong>{impactText(deletion.impact.stores)}</strong> Esta acción no se puede deshacer,
-            aunque quedará registrada en la auditoría.
+            <strong>{impactText(deletion.impact.stores)}</strong>{' '}
+            {communityImpactText(deletion.impact)} Esta acción no se puede deshacer, aunque quedará
+            registrada en la auditoría.
           </p>
         ) : (
           !deletion?.error && <p className="text-muted">Comprobando dónde está el libro…</p>

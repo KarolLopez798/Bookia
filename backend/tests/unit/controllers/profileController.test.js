@@ -6,6 +6,7 @@ vi.mock('../../../src/models/User.js', () => ({
   User: { findById: vi.fn(), findByIdAndUpdate: vi.fn() },
   toUserMe: (user) => ({ id: String(user._id), name: user.name }),
 }));
+vi.mock('../../../src/models/Review.js', () => ({ Review: { updateMany: vi.fn() } }));
 vi.mock('../../../src/services/transaction.js', () => ({
   runInTransaction: (fn) => fn('session'),
 }));
@@ -14,6 +15,7 @@ vi.mock('../../../src/utils/sessionCookie.js', () => ({ setSessionCookie: vi.fn(
 
 const bcrypt = (await import('bcrypt')).default;
 const { User } = await import('../../../src/models/User.js');
+const { Review } = await import('../../../src/models/Review.js');
 const { record } = await import('../../../src/services/auditService.js');
 const { setSessionCookie } = await import('../../../src/utils/sessionCookie.js');
 const { changePassword, updateProfile } =
@@ -41,6 +43,17 @@ describe('updateProfile', () => {
     expect(User.findByIdAndUpdate.mock.calls[0][0]).toBe('u1');
     expect(User.findByIdAndUpdate.mock.calls[0][1]).toEqual({ $set: { name: 'Nuevo' } });
     expect(res.json).toHaveBeenCalledWith({ id: 'u1', name: 'Nuevo' });
+  });
+
+  it('actualiza el nombre de sus reseñas en la misma transacción (M5)', async () => {
+    User.findByIdAndUpdate.mockResolvedValue({ _id: 'u1', name: 'Nuevo' });
+    await updateProfile({ user: { _id: 'u1' }, validated: { body: { name: 'Nuevo' } } }, mockRes());
+    expect(User.findByIdAndUpdate.mock.calls[0][2]).toMatchObject({ session: 'session' });
+    expect(Review.updateMany).toHaveBeenCalledWith(
+      { user_id: 'u1' },
+      { $set: { author_name: 'Nuevo' } },
+      { session: 'session' },
+    );
   });
 });
 

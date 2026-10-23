@@ -25,6 +25,15 @@ export function useBook(id) {
   }, [id, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  // Vuelve a pedir el libro sin mostrar la carga (M5: el promedio tras publicar una reseña);
+  // si falla, se mantiene lo que ya se muestra
+  const refresh = useCallback(
+    () =>
+      getBook(id)
+        .then(setBook)
+        .catch(() => {}),
+    [id],
+  );
 
-  return { book, loading, error, notFound: isNotFound(error), reload };
+  return { book, loading, error, notFound: isNotFound(error), reload, refresh };
 }

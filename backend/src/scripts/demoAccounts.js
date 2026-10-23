@@ -1,6 +1,7 @@
 // Cuentas de DEMOSTRACIÓN de M3 (T054): un lector, una librería con propietario y un lector con
 // una solicitud pendiente. Solo se crean si existe DEMO_PASSWORD (nunca hay contraseñas en el
 // código) y son idempotentes: se buscan por correo y la tienda solo se asigna si no tiene dueño.
+// Una cuenta que ya exista con ese correo y otro rol no se toca ni se usa (revisión de M3, B2).
 import bcrypt from 'bcrypt';
 import { ENV } from '../config/env.js';
 import { Store } from '../models/Store.js';
@@ -10,9 +11,9 @@ import { PASSWORD_RULE } from './seed.js';
 
 // Dominio reservado .test: estos correos no pueden pertenecer a nadie
 export const DEMO_ACCOUNTS = {
-  reader: { name: 'Lectora Demo', email: 'lectora.demo@bookia.test' },
-  store: { name: 'Librería Demo (cuenta)', email: 'libreria.demo@bookia.test' },
-  applicant: { name: 'Solicitante Demo', email: 'solicitante.demo@bookia.test' },
+  reader: { name: 'Lectora Demo', email: 'lectora.demo@bookia.test', role: 'user' },
+  store: { name: 'Librería Demo (cuenta)', email: 'libreria.demo@bookia.test', role: 'store' },
+  applicant: { name: 'Solicitante Demo', email: 'solicitante.demo@bookia.test', role: 'user' },
 };
 export const DEMO_OWNED_STORE = 'Librería Demo Centro';
 
@@ -24,11 +25,43 @@ const DEMO_APPLICATION = {
   message: 'Solicitud de demostración',
 };
 
-async function findOrCreateUser({ name, email }, role, passwordHash, counter) {
-  const existing = await User.findOne({ email });
-  if (existing) return existing;
+export const wrongRoleNote = ({ email, role }) =>
+  `${email} ya existe con otro rol (se esperaba ${role}): no se usa`;
+
+/**
+ * Cuenta de demostración con su rol esperado: la existente o una nueva. Devuelve null si el correo
+ * ya es de una cuenta con otro rol (por ejemplo, la librería demo que volvió a ser lectora al
+ * retirarse su tienda, o un administrador).
+ */
+export async function findDemoAccount(account) {
+  const existing = await User.findOne({ email: account.email });
+  return existing?.role === account.role ? existing : null;
+}
+
+async function findOrCreateUser(account, passwordHash, counter, notes) {
+  const existing = await User.findOne({ email: account.email });
+  if (existing) {
+    if (existing.role === account.role) return existing;
+    notes.push(wrongRoleNote(account));
+    return null;
+  }
   counter.created += 1;
+  const { name, email, role } = account;
   return User.create({ name, email, role, password_hash: passwordHash });
+}
+
+/** Asigna la tienda demo a la cuenta de librería si aún no tiene ninguna. */
+async function assignDemoStore(storeUser, notes) {
+  if (await Store.exists({ owner_user_id: storeUser._id })) return;
+  const updated = await Store.updateOne(
+    { name: DEMO_OWNED_STORE, owner_user_id: null },
+    { $set: { owner_user_id: storeUser._id } },
+  );
+  if (updated.modifiedCount === 0) {
+    notes.push(
+      `«${DEMO_OWNED_STORE}» ya tiene otro propietario: la cuenta de librería queda sin tienda`,
+    );
+  }
 }
 
 /**
@@ -41,27 +74,21 @@ export async function seedDemoAccounts(password, counter) {
     return 'DEMO_PASSWORD necesita al menos 8 caracteres con letras y números: no se crean cuentas';
   }
   const hash = await bcrypt.hash(password, ENV.BCRYPT_ROUNDS);
+  const notes = [];
 
-  await findOrCreateUser(DEMO_ACCOUNTS.reader, 'user', hash, counter);
+  await findOrCreateUser(DEMO_ACCOUNTS.reader, hash, counter, notes);
 
-  const storeUser = await findOrCreateUser(DEMO_ACCOUNTS.store, 'store', hash, counter);
-  const owned = await Store.findOne({ owner_user_id: storeUser._id });
-  if (!owned) {
-    const updated = await Store.updateOne(
-      { name: DEMO_OWNED_STORE, owner_user_id: null },
-      { $set: { owner_user_id: storeUser._id } },
-    );
-    if (updated.modifiedCount === 0) {
-      return `«${DEMO_OWNED_STORE}» ya tiene otro propietario: la cuenta de librería queda sin tienda`;
-    }
-  }
+  // La tienda solo se asigna a una cuenta que sea de verdad de librería (B2)
+  const storeUser = await findOrCreateUser(DEMO_ACCOUNTS.store, hash, counter, notes);
+  if (storeUser) await assignDemoStore(storeUser, notes);
 
-  const applicant = await findOrCreateUser(DEMO_ACCOUNTS.applicant, 'user', hash, counter);
-  if (!(await StoreApplication.exists({ user_id: applicant._id }))) {
+  const applicant = await findOrCreateUser(DEMO_ACCOUNTS.applicant, hash, counter, notes);
+  if (applicant && !(await StoreApplication.exists({ user_id: applicant._id }))) {
     await StoreApplication.create({ ...DEMO_APPLICATION, user_id: applicant._id });
     counter.created += 1;
   }
-  return `Cuentas de demostración listas: ${Object.values(DEMO_ACCOUNTS)
+  const ready = `Cuentas de demostración listas: ${Object.values(DEMO_ACCOUNTS)
     .map((account) => account.email)
     .join(', ')}`;
+  return [ready, ...notes].join('. ');
 }

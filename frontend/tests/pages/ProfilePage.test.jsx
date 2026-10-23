@@ -49,7 +49,15 @@ describe('ProfilePage', () => {
     expect(await screen.findByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument();
     expect(screen.getByText('ana@ejemplo.com')).toBeInTheDocument();
     expect(screen.getByText('Lector')).toBeInTheDocument();
-    expect(screen.getByText(/Favoritos/)).toHaveAttribute('aria-disabled', 'true');
+    // M5: favoritos y reseñas ya tienen su página
+    expect(screen.getByRole('link', { name: 'Favoritos' })).toHaveAttribute(
+      'href',
+      '/me/favorites',
+    );
+    expect(screen.getByRole('link', { name: 'Reseñas publicadas' })).toHaveAttribute(
+      'href',
+      '/me/reviews',
+    );
   });
 
   it('una librería ve su cuenta sin las secciones del lector', async () => {
