@@ -1,55 +1,82 @@
 import { describe, expect, it } from 'vitest';
 import {
   PHONE_ERROR,
-  emptyStoreForm,
+  applicationFormToInput,
+  emptyApplicationForm,
   inventoryToForm,
+  localDetailsToForm,
   parseInventoryInput,
-  storeFormToInput,
-  storeToForm,
-  validateStoreForm,
+  parseLocalDetails,
+  parseSettingsForm,
+  settingsToForm,
+  validateApplicationForm,
 } from '../../src/utils/storeForm.js';
 
-const validStore = () => ({
-  name: ' Librería Demo Centro ',
+const validApplication = () => ({
+  store_name: ' Librería La Esquina ',
   address: 'Dirección de ejemplo 1, Centro, 73160 Huauchinango, Pue.',
   opening_hours: 'L–V 9:00–19:00',
-  phone: '',
+  phone: '776 000 0000',
+  message: '',
 });
 
-describe('validateStoreForm', () => {
-  it('exige nombre, dirección y horario', () => {
-    expect(validateStoreForm(emptyStoreForm())).toEqual({
-      name: 'Es obligatorio',
+describe('solicitud de librería', () => {
+  it('exige nombre, dirección, horario y teléfono', () => {
+    expect(validateApplicationForm(emptyApplicationForm())).toEqual({
+      store_name: 'Es obligatorio',
       address: 'Es obligatorio',
       opening_hours: 'Es obligatorio',
+      phone: 'Es obligatorio',
     });
-    expect(validateStoreForm(validStore())).toEqual({});
+    expect(validateApplicationForm(validApplication())).toEqual({});
   });
 
   it('valida el teléfono con el patrón de la API', () => {
-    expect(validateStoreForm({ ...validStore(), phone: '776 00 abc' })).toEqual({
+    expect(validateApplicationForm({ ...validApplication(), phone: '776 abc' })).toEqual({
       phone: PHONE_ERROR,
     });
-    expect(validateStoreForm({ ...validStore(), phone: '+52 (776) 000-0000' })).toEqual({});
+  });
+
+  it('recorta los textos y omite el mensaje vacío', () => {
+    expect(applicationFormToInput(validApplication())).toEqual({
+      store_name: 'Librería La Esquina',
+      address: 'Dirección de ejemplo 1, Centro, 73160 Huauchinango, Pue.',
+      opening_hours: 'L–V 9:00–19:00',
+      phone: '776 000 0000',
+    });
+    expect(applicationFormToInput({ ...validApplication(), message: ' Hola ' }).message).toBe(
+      'Hola',
+    );
   });
 });
 
-describe('storeFormToInput', () => {
-  it('al crear omite el teléfono vacío y recorta los textos', () => {
-    expect(storeFormToInput(validStore())).toEqual({
-      name: 'Librería Demo Centro',
-      address: 'Dirección de ejemplo 1, Centro, 73160 Huauchinango, Pue.',
-      opening_hours: 'L–V 9:00–19:00',
+describe('ajustes de la librería', () => {
+  const store = { opening_hours: 'L–V', phone: '776', pickup_window_days: 3 };
+
+  it('convierte la tienda en formulario y de vuelta', () => {
+    expect(parseSettingsForm(settingsToForm(store))).toEqual({
+      errors: {},
+      input: { opening_hours: 'L–V', phone: '776', pickup_window_days: 3 },
     });
   });
 
-  it('al editar el teléfono vacío lo quita y uno informado se envía', () => {
-    expect(storeFormToInput(validStore(), { isEdit: true }).phone).toBeNull();
-    expect(storeFormToInput({ ...validStore(), phone: ' 776 1 ' }).phone).toBe('776 1');
+  it('el plazo de recogida es un entero de 1 a 14 (FR-023)', () => {
+    for (const days of ['0', '15', '2.5', 'tres']) {
+      const { errors } = parseSettingsForm({ ...settingsToForm(store), pickup_window_days: days });
+      expect(errors.pickup_window_days).toBeDefined();
+    }
+    expect(
+      parseSettingsForm({ ...settingsToForm(store), pickup_window_days: '14' }).errors,
+    ).toEqual({});
   });
 
-  it('storeToForm convierte un teléfono nulo en texto vacío', () => {
-    expect(storeToForm({ ...validStore(), phone: null }).phone).toBe('');
+  it('exige horario y un teléfono válido', () => {
+    const { errors } = parseSettingsForm({
+      opening_hours: ' ',
+      phone: 'x',
+      pickup_window_days: '3',
+    });
+    expect(errors).toEqual({ opening_hours: 'Es obligatorio', phone: PHONE_ERROR });
   });
 });
 
@@ -70,11 +97,25 @@ describe('parseInventoryInput', () => {
     expect(parseInventoryInput({ stock: '2.5', price: '' }).errors.stock).toBeDefined();
   });
 
-  it('inventoryToForm muestra el precio propio en pesos o vacío', () => {
+  it('inventoryToForm muestra el precio de la tienda en pesos', () => {
     expect(inventoryToForm({ stock: 3, store_price_cents: 19900 })).toEqual({
       stock: '3',
       price: '199.00',
     });
-    expect(inventoryToForm({ stock: 5, store_price_cents: null }).price).toBe('');
+  });
+});
+
+describe('ficha local', () => {
+  it('los textos vacíos se envían como null y se limita la longitud', () => {
+    const form = localDetailsToForm({ local_description: null, item_condition: 'used' });
+    expect(form).toEqual({ local_description: '', edition_notes: '', item_condition: 'used' });
+    expect(parseLocalDetails({ ...form, edition_notes: ' Tapa dura ' }).input).toEqual({
+      local_description: null,
+      edition_notes: 'Tapa dura',
+      item_condition: 'used',
+    });
+    expect(
+      parseLocalDetails({ ...form, edition_notes: 'x'.repeat(301) }).errors.edition_notes,
+    ).toBeDefined();
   });
 });

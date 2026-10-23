@@ -1,11 +1,8 @@
-// Carga un establecimiento (formulario de edición e inventario)
+// Carga la librería de la sesión (GET /api/myStore) para el panel, el inventario y los ajustes
 import { useCallback, useEffect, useState } from 'react';
-import { getStore } from '../services/storesService.js';
+import { getMyStore } from '../services/myStoreService.js';
 
-// Un id inexistente da 404 y uno mal formado, 400: en ambos casos se muestra "no encontrado"
-const isNotFound = (error) => error?.status === 404 || error?.code === 'VALIDATION_ERROR';
-
-export function useStore(id) {
+export function useMyStore() {
   const [store, setStore] = useState(null);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -13,14 +10,14 @@ export function useStore(id) {
   useEffect(() => {
     let active = true;
     setError(null);
-    getStore(id)
+    getMyStore()
       .then((result) => active && setStore(result))
       .catch((loadError) => active && setError(loadError));
     return () => {
       active = false;
     };
-  }, [id, reloadKey]);
+  }, [reloadKey]);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
-  return { store, error, notFound: isNotFound(error), reload };
+  return { store, error, reload, setStore, suspended: store?.status === 'suspended' };
 }

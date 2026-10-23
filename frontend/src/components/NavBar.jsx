@@ -14,10 +14,12 @@ const COMMON_LINKS = [
 
 const ROLE_LINKS = {
   user: [{ to: '/me', label: 'Perfil' }],
-  store: [{ to: '/account', label: 'Cuenta' }],
+  store: [
+    { to: '/store', label: 'Mi librería' },
+    { to: '/account', label: 'Cuenta' },
+  ],
   admin: [
-    { to: '/admin/books', label: 'Libros' },
-    { to: '/admin/stores', label: 'Establecimientos' },
+    { to: '/admin', label: 'Administración' },
     { to: '/account', label: 'Cuenta' },
   ],
 };

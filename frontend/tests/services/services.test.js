@@ -9,35 +9,61 @@ const booksService = await import('../../src/services/booksService.js');
 const authorsService = await import('../../src/services/authorsService.js');
 const publishersService = await import('../../src/services/publishersService.js');
 const storesService = await import('../../src/services/storesService.js');
+const myStoreService = await import('../../src/services/myStoreService.js');
+const applicationsService = await import('../../src/services/storeApplicationsService.js');
 
-describe('storesService', () => {
+describe('servicios de librerías (M3)', () => {
   beforeEach(() => {
     apiRequest.mockReset();
   });
 
-  it('usa las rutas de establecimientos e inventario del contrato', async () => {
-    await storesService.listStores({ page: 2 });
+  it('storesService usa las rutas de administración de V2', async () => {
+    await storesService.listStores({ page: 2, owner: 'none' });
     await storesService.getStore('s1');
-    await storesService.createStore({ name: 'T' });
-    await storesService.updateStore('s1', { phone: null });
+    await storesService.assignStoreOwner('s1', 'u1');
     await storesService.getStoreDeletionImpact('s1');
     await storesService.deleteStore('s1');
-    await storesService.listStoreBooks('s1', { page: 1 });
-    await storesService.addStoreBook('s1', { book_id: 'b1', stock: 2 });
-    await storesService.updateStoreBook('s1', 'b1', { stock: 3 });
-    await storesService.removeStoreBook('s1', 'b1');
-
     expect(apiRequest.mock.calls).toEqual([
-      ['/stores', { query: { page: 2 } }],
+      ['/stores', { query: { page: 2, status: undefined, owner: 'none' } }],
       ['/stores/s1'],
-      ['/stores', { method: 'POST', body: { name: 'T' } }],
-      ['/stores/s1', { method: 'PATCH', body: { phone: null } }],
+      ['/stores/s1/assignOwner', { method: 'POST', body: { user_id: 'u1' } }],
       ['/stores/s1/deletionImpact'],
       ['/stores/s1', { method: 'DELETE' }],
-      ['/stores/s1/books', { query: { page: 1 } }],
-      ['/stores/s1/books', { method: 'POST', body: { book_id: 'b1', stock: 2 } }],
-      ['/stores/s1/books/b1', { method: 'PATCH', body: { stock: 3 } }],
-      ['/stores/s1/books/b1', { method: 'DELETE' }],
+    ]);
+  });
+
+  it('myStoreService trabaja siempre sobre /myStore, sin ids de tienda', async () => {
+    await myStoreService.getMyStore();
+    await myStoreService.updateMyStore({ pickup_window_days: 5 });
+    await myStoreService.listMyBooks({ q: 'rulfo', page: 1 });
+    await myStoreService.addMyBook({ book_id: 'b1', stock: 2, store_price_cents: 100 });
+    await myStoreService.updateMyBook('b1', { stock: 3 });
+    await myStoreService.removeMyBook('b1');
+    expect(apiRequest.mock.calls).toEqual([
+      ['/myStore'],
+      ['/myStore', { method: 'PATCH', body: { pickup_window_days: 5 } }],
+      ['/myStore/books', { query: { q: 'rulfo', page: 1 } }],
+      [
+        '/myStore/books',
+        { method: 'POST', body: { book_id: 'b1', stock: 2, store_price_cents: 100 } },
+      ],
+      ['/myStore/books/b1', { method: 'PATCH', body: { stock: 3 } }],
+      ['/myStore/books/b1', { method: 'DELETE' }],
+    ]);
+  });
+
+  it('storeApplicationsService usa las rutas de solicitudes', async () => {
+    await applicationsService.createApplication({ store_name: 'X' });
+    await applicationsService.listMyApplications();
+    await applicationsService.listApplications({ status: 'pending', page: 1 });
+    await applicationsService.approveApplication('a1');
+    await applicationsService.rejectApplication('a1', 'Falta el teléfono');
+    expect(apiRequest.mock.calls).toEqual([
+      ['/storeApplications', { method: 'POST', body: { store_name: 'X' } }],
+      ['/storeApplications/mine'],
+      ['/storeApplications', { query: { status: 'pending', page: 1 } }],
+      ['/storeApplications/a1/approve', { method: 'POST' }],
+      ['/storeApplications/a1/reject', { method: 'POST', body: { reason: 'Falta el teléfono' } }],
     ]);
   });
 });

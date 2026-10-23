@@ -10,11 +10,16 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { StoreApplicationPage } from './pages/StoreApplicationPage.jsx';
 import { AdminBooksPage } from './pages/admin/AdminBooksPage.jsx';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
 import { AdminStoresPage } from './pages/admin/AdminStoresPage.jsx';
+import { ApplicationsPage } from './pages/admin/ApplicationsPage.jsx';
 import { BookFormPage } from './pages/admin/BookFormPage.jsx';
-import { StoreFormPage } from './pages/admin/StoreFormPage.jsx';
-import { StoreInventoryPage } from './pages/admin/StoreInventoryPage.jsx';
+import { ProposeBookPage } from './pages/store/ProposeBookPage.jsx';
+import { StoreDashboardPage } from './pages/store/StoreDashboardPage.jsx';
+import { StoreInventoryPage } from './pages/store/StoreInventoryPage.jsx';
+import { StoreSettingsPage } from './pages/store/StoreSettingsPage.jsx';
 
 export const routes = [
   {
@@ -29,7 +34,20 @@ export const routes = [
       { path: 'register', element: <RegisterPage /> },
       {
         element: <RequireRole roles={['user']} />,
-        children: [{ path: 'me', element: <ProfilePage /> }],
+        children: [
+          { path: 'me', element: <ProfilePage /> },
+          { path: 'me/storeApplication', element: <StoreApplicationPage /> },
+        ],
+      },
+      {
+        path: 'store',
+        element: <RequireRole roles={['store']} />,
+        children: [
+          { index: true, element: <StoreDashboardPage /> },
+          { path: 'inventory', element: <StoreInventoryPage /> },
+          { path: 'inventory/propose', element: <ProposeBookPage /> },
+          { path: 'settings', element: <StoreSettingsPage /> },
+        ],
       },
       {
         element: <RequireRole roles={['store', 'admin']} />,
@@ -39,14 +57,12 @@ export const routes = [
         path: 'admin',
         element: <RequireAdmin />,
         children: [
-          { index: true, element: <NotFoundPage /> },
+          { index: true, element: <AdminDashboardPage /> },
           { path: 'books', element: <AdminBooksPage /> },
           { path: 'books/new', element: <BookFormPage /> },
           { path: 'books/:id/edit', element: <BookFormPage /> },
           { path: 'stores', element: <AdminStoresPage /> },
-          { path: 'stores/new', element: <StoreFormPage /> },
-          { path: 'stores/:id/edit', element: <StoreFormPage /> },
-          { path: 'stores/:id/books', element: <StoreInventoryPage /> },
+          { path: 'applications', element: <ApplicationsPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

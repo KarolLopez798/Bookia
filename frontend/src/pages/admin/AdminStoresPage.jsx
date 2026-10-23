@@ -1,7 +1,10 @@
-// Gestión de establecimientos (historia 3): tarjetas paginadas, alta, edición, inventario y baja
-import { useState } from 'react';
-import { ClockIcon, MapPinIcon, PhoneIcon, PlusIcon } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+// Administración de librerías (/admin/stores; FR-025): estado, propietario, número de libros,
+// asignar las tiendas de V1 sin propietario y retirarlas. En V2 las tiendas nacen al aprobar una
+// solicitud y su inventario lo gestiona la propia librería. Suspender y activar llegan en M4
+import { useCallback, useState } from 'react';
+import { BooksIcon, ClockIcon, MapPinIcon, PhoneIcon, UserIcon } from '@phosphor-icons/react';
+import { useSearchParams } from 'react-router';
+import { AssignOwnerDialog } from '../../components/AssignOwnerDialog.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
@@ -11,11 +14,11 @@ import { useAdminList } from '../../hooks/useAdminList.js';
 import { useToast } from '../../hooks/useToast.js';
 import { deleteStore, getStoreDeletionImpact, listStores } from '../../services/storesService.js';
 
-const fetchStores = ({ page }) => listStores({ page });
+const STATUS_LABELS = { active: 'Activa', suspended: 'Suspendida' };
 
 function impactText(books) {
-  if (books === 0) return 'No tiene libros asociados.';
-  return `Se quitarán ${books} ${books === 1 ? 'libro' : 'libros'} de este establecimiento.`;
+  if (books === 0) return 'No tiene libros en su inventario.';
+  return `Se retirarán ${books} ${books === 1 ? 'oferta' : 'ofertas'} de este establecimiento.`;
 }
 
 function InfoLine({ icon: Icon, children }) {
@@ -28,9 +31,16 @@ function InfoLine({ icon: Icon, children }) {
 }
 
 export function AdminStoresPage() {
-  const { page, data, loading, error, setPage, reload } = useAdminList(fetchStores);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onlyWithoutOwner = searchParams.get('owner') === 'none';
+  const fetchPage = useCallback(
+    ({ page }) => listStores({ page, owner: onlyWithoutOwner ? 'none' : undefined }),
+    [onlyWithoutOwner],
+  );
+  const { page, data, loading, error, setPage, reload } = useAdminList(fetchPage);
   const toast = useToast();
   const [deletion, setDeletion] = useState(null);
+  const [assigning, setAssigning] = useState(null);
 
   async function askDelete(store) {
     setDeletion({ store, impact: null, error: null, busy: false });
@@ -47,7 +57,7 @@ export function AdminStoresPage() {
     try {
       await deleteStore(deletion.store.id);
       setDeletion(null);
-      toast.show('Establecimiento eliminado');
+      toast.show('Establecimiento retirado');
       if (data.items.length === 1 && page > 1) setPage(page - 1);
       else reload();
     } catch (deleteError) {
@@ -57,16 +67,16 @@ export function AdminStoresPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-[40px] leading-tight font-semibold">Establecimientos</h1>
-        <Link
-          to="/admin/stores/new"
-          className="inline-flex min-h-11.5 items-center gap-2 rounded-full bg-accent px-5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white"
-        >
-          <PlusIcon weight="duotone" size={18} aria-hidden="true" />
-          Nuevo establecimiento
-        </Link>
-      </div>
+      <h1 className="font-display text-[40px] leading-tight font-semibold">Librerías</h1>
+      <label className="flex items-center gap-2.5 self-start font-bold">
+        <input
+          type="checkbox"
+          checked={onlyWithoutOwner}
+          onChange={(event) => setSearchParams(event.target.checked ? { owner: 'none' } : {})}
+          className="size-5"
+        />
+        Solo las tiendas sin propietario
+      </label>
 
       {error ? (
         <ErrorMessage
@@ -78,12 +88,17 @@ export function AdminStoresPage() {
         >
           {error.message}
         </ErrorMessage>
-      ) : loading ? (
+      ) : loading && !data ? (
         <p role="status" className="text-muted">
-          Cargando establecimientos…
+          Cargando librerías…
         </p>
       ) : data.items.length === 0 ? (
-        <EmptyState title="Todavía no hay establecimientos" />
+        <EmptyState
+          title={
+            onlyWithoutOwner ? 'Todas las tiendas tienen propietario' : 'Todavía no hay librerías'
+          }
+          description="Las librerías se crean al aprobar una solicitud."
+        />
       ) : (
         <>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
@@ -92,34 +107,49 @@ export function AdminStoresPage() {
                 key={store.id}
                 className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5.5 shadow-[0_2px_0_var(--color-line-strong)]"
               >
-                <h2 className="font-display text-[22px] leading-tight font-semibold">
-                  {store.name}
-                </h2>
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="font-display text-[22px] leading-tight font-semibold">
+                    {store.name}
+                  </h2>
+                  <span
+                    className={`rounded-full px-3 py-1 text-sm font-bold ${
+                      store.status === 'active'
+                        ? 'bg-ok-bg text-ok-fg'
+                        : 'bg-danger-bg text-danger-fg'
+                    }`}
+                  >
+                    {STATUS_LABELS[store.status]}
+                  </span>
+                </div>
+                <InfoLine icon={UserIcon}>
+                  {store.owner
+                    ? `${store.owner.name} · ${store.owner.email}`
+                    : 'Sin propietario (tienda de V1)'}
+                </InfoLine>
                 <InfoLine icon={MapPinIcon}>{store.address}</InfoLine>
                 <InfoLine icon={ClockIcon}>{store.opening_hours}</InfoLine>
                 <InfoLine icon={PhoneIcon}>{store.phone ?? 'Sin teléfono'}</InfoLine>
+                <InfoLine icon={BooksIcon}>
+                  {store.books} {store.books === 1 ? 'libro' : 'libros'} en inventario
+                </InfoLine>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  <Link
-                    to={`/admin/stores/${store.id}/books`}
-                    aria-label={`Inventario de ${store.name}`}
-                    className="inline-flex min-h-10.5 items-center rounded-full bg-navy px-4 font-bold text-white no-underline hover:bg-navy/90 hover:text-white"
-                  >
-                    Inventario
-                  </Link>
-                  <Link
-                    to={`/admin/stores/${store.id}/edit`}
-                    aria-label={`Editar ${store.name}`}
-                    className="inline-flex min-h-10.5 items-center rounded-full border-2 border-navy px-4 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
-                  >
-                    Editar
-                  </Link>
+                  {!store.owner && (
+                    <button
+                      type="button"
+                      onClick={() => setAssigning(store)}
+                      aria-label={`Asignar propietario a ${store.name}`}
+                      className="min-h-10.5 rounded-full bg-navy px-4 font-bold text-white hover:bg-navy/90"
+                    >
+                      Asignar propietario
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => askDelete(store)}
-                    aria-label={`Eliminar ${store.name}`}
+                    aria-label={`Retirar ${store.name}`}
                     className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
                   >
-                    Eliminar
+                    Retirar
                   </button>
                 </div>
               </li>
@@ -129,10 +159,20 @@ export function AdminStoresPage() {
         </>
       )}
 
+      <AssignOwnerDialog
+        store={assigning}
+        onClose={() => setAssigning(null)}
+        onAssigned={() => {
+          setAssigning(null);
+          toast.show('Propietario asignado');
+          reload();
+        }}
+      />
       <ConfirmDialog
         open={Boolean(deletion)}
-        title={deletion ? `¿Eliminar «${deletion.store.name}»?` : ''}
-        confirmLabel="Eliminar establecimiento"
+        title={deletion ? `¿Retirar «${deletion.store.name}»?` : ''}
+        confirmLabel="Retirar establecimiento"
+        busyLabel="Retirando…"
         onConfirm={confirmDelete}
         onCancel={() => setDeletion(null)}
         busy={deletion?.busy}
@@ -141,11 +181,12 @@ export function AdminStoresPage() {
       >
         {deletion?.impact ? (
           <p>
-            <strong>{impactText(deletion.impact.books)}</strong> Los libros siguen en el catálogo.
-            Esta acción no se puede deshacer, aunque quedará registrada en la auditoría.
+            <strong>{impactText(deletion.impact.books)}</strong> Los libros siguen en el catálogo
+            {deletion.store.owner ? ' y la cuenta propietaria vuelve a ser de lector' : ''}. Esta
+            acción no se puede deshacer, aunque quedará registrada en la auditoría.
           </p>
         ) : (
-          !deletion?.error && <p className="text-muted">Comprobando sus libros…</p>
+          !deletion?.error && <p className="text-muted">Comprobando su inventario…</p>
         )}
       </ConfirmDialog>
       <Toast message={toast.message} onDismiss={toast.dismiss} />

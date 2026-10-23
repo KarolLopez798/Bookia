@@ -4,7 +4,14 @@ import { useEffect, useId, useRef } from 'react';
 import { ErrorMessage } from './ErrorMessage.jsx';
 
 const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), ' +
+  'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// danger para bajas y rechazos; primary para confirmar algo que no destruye datos
+const TONES = {
+  danger: 'bg-danger hover:bg-red-800',
+  primary: 'bg-accent hover:bg-accent-dark',
+};
 
 export function ConfirmDialog({
   open,
@@ -17,6 +24,7 @@ export function ConfirmDialog({
   busy = false,
   confirmDisabled = false,
   error = null,
+  tone = 'danger',
 }) {
   const titleId = useId();
   const bodyId = useId();
@@ -61,7 +69,7 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={bodyId}
         onKeyDown={handleKeyDown}
-        className="flex w-full max-w-115 flex-col gap-3.5 rounded-3xl bg-white p-7 shadow-[0_20px_40px_rgba(15,23,42,0.25)]"
+        className="flex max-h-[78vh] w-full max-w-115 flex-col gap-3.5 overflow-y-auto rounded-3xl bg-white p-7 shadow-[0_20px_40px_rgba(15,23,42,0.25)]"
       >
         <h2 id={titleId} className="font-display text-[26px] leading-tight font-semibold">
           {title}
@@ -82,7 +90,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy || confirmDisabled}
-            className="min-h-11.5 rounded-full bg-danger px-5 font-bold text-white hover:bg-red-800 disabled:opacity-60"
+            className={`min-h-11.5 rounded-full px-5 font-bold text-white disabled:opacity-60 ${TONES[tone]}`}
           >
             {busy ? busyLabel : confirmLabel}
           </button>

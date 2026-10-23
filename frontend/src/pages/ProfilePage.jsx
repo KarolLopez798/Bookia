@@ -1,6 +1,7 @@
 // Perfil de la cuenta (FR-006, US1 escenarios 4 y 5): datos, nombre visible y contraseña.
 // Lo usan /me (lector, con sus accesos) y /account (librería y administración).
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { FormField } from '../components/FormField.jsx';
 import { Toast } from '../components/Toast.jsx';
@@ -18,12 +19,12 @@ const CARD = 'flex flex-col gap-4 rounded-3xl border border-line bg-white p-6 sm
 const SUBMIT =
   'min-h-11.5 self-start rounded-full bg-accent px-6 font-bold text-white hover:bg-accent-dark disabled:opacity-70';
 
-// Secciones del lector que llegan en los módulos siguientes
+// Secciones del lector: con `to` ya existen; las demás llegan en los módulos siguientes
 const READER_SECTIONS = [
-  'Favoritos',
-  'Reservas',
-  'Reseñas publicadas',
-  'Solicitar cuenta de librería',
+  { label: 'Favoritos' },
+  { label: 'Reservas' },
+  { label: 'Reseñas publicadas' },
+  { label: 'Solicitar cuenta de librería', to: '/me/storeApplication' },
 ];
 
 function NameForm({ user, onSaved }) {
@@ -169,15 +170,26 @@ export function ProfilePage() {
             Mi actividad
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {READER_SECTIONS.map((label) => (
-              <li
-                key={label}
-                aria-disabled="true"
-                className="rounded-[14px] border-2 border-dashed border-line px-4 py-3 text-muted"
-              >
-                {label} <span className="text-sm">(próximamente)</span>
-              </li>
-            ))}
+            {READER_SECTIONS.map(({ label, to }) =>
+              to ? (
+                <li key={label}>
+                  <Link
+                    to={to}
+                    className="block rounded-[14px] border-2 border-navy px-4 py-3 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ) : (
+                <li
+                  key={label}
+                  aria-disabled="true"
+                  className="rounded-[14px] border-2 border-dashed border-line px-4 py-3 text-muted"
+                >
+                  {label} <span className="text-sm">(próximamente)</span>
+                </li>
+              ),
+            )}
           </ul>
         </section>
       )}

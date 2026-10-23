@@ -64,21 +64,16 @@ describe('NavBar', () => {
 
   it('la librería y el administrador ven sus enlaces', async () => {
     renderNav(userWith('admin'));
-    expect(await screen.findByRole('link', { name: 'Libros' })).toBeInTheDocument();
-    expect(navLabels()).toEqual([
-      'Inicio',
-      'Categorías',
-      'Catálogo',
-      'Libros',
-      'Establecimientos',
-      'Cuenta',
-    ]);
+    expect(await screen.findByRole('link', { name: 'Administración' })).toBeInTheDocument();
+    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Administración', 'Cuenta']);
     expect(linksFor('store').map(({ label }) => label)).toEqual([
       'Inicio',
       'Categorías',
       'Catálogo',
+      'Mi librería',
       'Cuenta',
     ]);
+    expect(linksFor('store').find(({ label }) => label === 'Mi librería').to).toBe('/store');
   });
 
   it('el menú móvil indica su estado y se cierra con Esc', async () => {

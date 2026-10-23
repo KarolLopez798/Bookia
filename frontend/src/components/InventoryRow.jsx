@@ -1,15 +1,15 @@
-// Fila editable del inventario: stock y precio de la tienda en línea (T076). En V2 el precio es
-// obligatorio (FR-021)
+// Fila editable del inventario de la librería: stock y precio de la tienda en línea, y acceso a la
+// ficha local (FR-021). En V2 el precio es obligatorio. readOnly: librería suspendida (FR-037)
 import { useState } from 'react';
 import { formatPrice } from '../utils/formatPrice.js';
-import { inventoryToForm, parseInventoryInput } from '../utils/storeForm.js';
+import { ITEM_CONDITION_LABELS, inventoryToForm, parseInventoryInput } from '../utils/storeForm.js';
 import { AvailabilityBadge } from './AvailabilityBadge.jsx';
 import { authorNames } from './BookCard.jsx';
 
 const CELL = 'px-4.5 py-3 align-top';
 const INPUT = 'min-h-10.5 rounded-xl border-2 px-2.5 text-ink';
 
-export function InventoryRow({ item, currency, onSave, onRemove }) {
+export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, readOnly = false }) {
   const [form, setForm] = useState(inventoryToForm(item));
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
@@ -41,6 +41,10 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
           {authorNames(item.authors)}
           {item.isbn && ` · ISBN ${item.isbn}`}
         </span>
+        <span className="block text-sm text-muted">
+          {ITEM_CONDITION_LABELS[item.item_condition] ?? 'Nuevo'}
+          {item.edition_notes && ` · ${item.edition_notes}`}
+        </span>
         {rowError && (
           <span role="alert" className="mt-1 block text-sm font-semibold text-danger-fg">
             {rowError}
@@ -52,6 +56,7 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
           type="text"
           inputMode="numeric"
           value={form.stock}
+          readOnly={readOnly}
           onChange={(event) => setForm({ ...form, stock: event.target.value })}
           aria-label={`Stock de ${item.title}`}
           aria-invalid={errors.stock ? true : undefined}
@@ -63,6 +68,7 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
           type="text"
           inputMode="decimal"
           value={form.price}
+          readOnly={readOnly}
           onChange={(event) => setForm({ ...form, price: event.target.value })}
           aria-label={`Precio de ${item.title}`}
           aria-invalid={errors.store_price_cents ? true : undefined}
@@ -76,23 +82,35 @@ export function InventoryRow({ item, currency, onSave, onRemove }) {
         <AvailabilityBadge available={item.available} />
       </td>
       <td className="px-4.5 py-2 text-right whitespace-nowrap">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          aria-label={`Guardar ${item.title}`}
-          className="min-h-10 rounded-full border-2 border-navy bg-white px-3.5 font-bold text-navy hover:bg-navy/5 disabled:opacity-60"
-        >
-          {saving ? 'Guardando…' : 'Guardar'}
-        </button>
-        <button
-          type="button"
-          onClick={() => onRemove(item)}
-          aria-label={`Quitar ${item.title}`}
-          className="min-h-10 rounded-full px-3 font-bold text-danger hover:bg-danger-bg"
-        >
-          Quitar
-        </button>
+        {!readOnly && (
+          <>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              aria-label={`Guardar ${item.title}`}
+              className="min-h-10 rounded-full border-2 border-navy bg-white px-3.5 font-bold text-navy hover:bg-navy/5 disabled:opacity-60"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onRemove(item)}
+              aria-label={`Quitar ${item.title}`}
+              className="min-h-10 rounded-full px-3 font-bold text-danger hover:bg-danger-bg"
+            >
+              Quitar
+            </button>
+            <button
+              type="button"
+              onClick={() => onEditLocal(item)}
+              aria-label={`Ficha local de ${item.title}`}
+              className="min-h-10 rounded-full px-3 font-bold text-navy hover:bg-navy/5"
+            >
+              Ficha local
+            </button>
+          </>
+        )}
       </td>
     </tr>
   );
