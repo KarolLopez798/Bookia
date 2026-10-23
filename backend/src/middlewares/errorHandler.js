@@ -18,6 +18,12 @@ const DUPLICATE_KEY_CODES = [
     code: 'ALREADY_ASSOCIATED',
     message: 'El libro ya está asociado a ese establecimiento',
   },
+  // Índice único parcial de reservations: una activa por libro, librería y lector (FR-027)
+  {
+    fields: ['user_id', 'book_id', 'store_id'],
+    code: 'DUPLICATE_RESERVATION',
+    message: 'Ya tienes una reserva activa de este libro en esta librería',
+  },
 ];
 
 // details es una lista de errores por campo en los 400, o un objeto con datos del conflicto en
@@ -49,6 +55,10 @@ export function errorHandler(error, _req, res, _next) {
       message: item instanceof mongoose.Error.CastError ? 'Valor no válido' : item.message,
     }));
     return sendError(res, 400, 'VALIDATION_ERROR', 'Datos no válidos', details);
+  }
+  // El documento desapareció entre la lectura y el guardado, por ejemplo por una baja simultánea
+  if (error instanceof mongoose.Error.DocumentNotFoundError) {
+    return sendError(res, 404, 'NOT_FOUND', 'El registro ya no existe');
   }
   if (error instanceof mongoose.Error.CastError) {
     return sendError(res, 400, 'VALIDATION_ERROR', 'Datos no válidos', [

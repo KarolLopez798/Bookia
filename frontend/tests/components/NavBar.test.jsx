@@ -9,6 +9,13 @@ import { ApiError } from '../../src/services/apiClient.js';
 
 const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
 vi.mock('../../src/services/authService.js', () => auth);
+// La campana de M4 consulta el contador de no leídas y la configuración del polling
+vi.mock('../../src/services/notificationsService.js', () => ({
+  getUnreadCount: vi.fn(async () => ({ count: 0 })),
+}));
+vi.mock('../../src/services/configService.js', () => ({
+  getConfig: vi.fn(async () => ({ currency: 'MXN' })),
+}));
 
 const userWith = (role) => ({ id: '1', name: 'Ana', email: 'ana@ejemplo.com', role, store: null });
 
@@ -56,20 +63,44 @@ describe('NavBar', () => {
     ]);
   });
 
-  it('el lector ve su perfil y ninguna opción de librería o administración', async () => {
+  it('el lector ve sus reservas, su perfil y la campana, y nada de librería o administración', async () => {
     renderNav(userWith('user'));
     expect(await screen.findByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Favoritos', 'Perfil']);
+    expect(navLabels()).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Favoritos',
+      'Reservas',
+      'Perfil',
+      'Notificaciones',
+    ]);
     expect(screen.getByRole('link', { name: 'Favoritos' })).toHaveAttribute(
       'href',
       '/me/favorites',
+    );
+    expect(screen.getByRole('link', { name: 'Reservas' })).toHaveAttribute(
+      'href',
+      '/me/reservations',
+    );
+    expect(screen.getByRole('link', { name: 'Notificaciones' })).toHaveAttribute(
+      'href',
+      '/notifications',
     );
   });
 
   it('la librería y el administrador ven sus enlaces', async () => {
     renderNav(userWith('admin'));
     expect(await screen.findByRole('link', { name: 'Administración' })).toBeInTheDocument();
-    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Administración', 'Cuenta']);
+    // La campana va antes de «Cuenta» (contracts/ui-routes.md § Navegación por rol)
+    expect(navLabels()).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Administración',
+      'Notificaciones',
+      'Cuenta',
+    ]);
     expect(linksFor('store').map(({ label }) => label)).toEqual([
       'Inicio',
       'Categorías',

@@ -34,7 +34,7 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 
 | Método y ruta | Acceso | Respuesta |
 |---|---|---|
-| `GET /config` | público | `{"currency", "max_active_reservations", "pending_ttl_days", "pickup_window": {"min": 1, "max": 14, "default": 3}, "report_reasons": [{"code", "label"}], "min_top_rated_users": 5}` |
+| `GET /config` | público | `{"currency", "max_active_reservations", "pending_ttl_days", "pickup_window": {"min": 1, "max": 14, "default": 3}, "report_reasons": [{"code", "label"}], "min_top_rated_users": 5, "notification_poll_ms": 60000}` (`notification_poll_ms`: decisión de M4, V2-R18) |
 | `GET /genres` | público | Sin cambios: son las categorías. |
 
 ## Autenticación y perfil (M1)
@@ -100,8 +100,8 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 | `DELETE /myStore/books/:bookId` | librería **activa** | — | `204`. `409 HAS_ACTIVE_RESERVATIONS`. Auditado. |
 | `GET /myStore/reservations` | librería | `status?`, `page?`, `limit?` | Página de `Reservation` con `reader: {name}` (sin correo) |
 | `POST /myStore/reservations/:id/accept` | librería **activa** | — | `200`. `409 OUT_OF_STOCK` o `INVALID_TRANSITION`. |
-| `POST /myStore/reservations/:id/reject` | librería | `{"note"?}` | `200`. |
-| `POST /myStore/reservations/:id/cancel` | librería | `{"note"}` (obligatorio) | `200` (solo si está aceptada). |
+| `POST /myStore/reservations/:id/reject` | librería **activa** (D7, V2-R18) | `{"note"?}` | `200`. |
+| `POST /myStore/reservations/:id/cancel` | librería **activa** (D7, V2-R18) | `{"note"}` (obligatorio) | `200` (solo si está aceptada). |
 | `POST /myStore/reservations/:id/pickup` | librería (también suspendida) | — | `200`. |
 
 ## Reservas del lector (M4)
@@ -132,7 +132,7 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 | `POST /stores/:id/suspend` | admin | `{"reason"}` | `200`. Efectos de V2-R14. Auditado. |
 | `POST /stores/:id/activate` | admin | — | `200`. Auditado. |
 | `POST /stores/:id/assignOwner` | admin | `{"user_id"}` | `200`. `409 STORE_HAS_OWNER`. Auditado. |
-| `GET /stores/:id/deletionImpact` | admin | — | `{"books", "active_reservations"}` |
+| `GET /stores/:id/deletionImpact` | admin | — | `{"books", "active_reservations", "pending_reservations"}` (`pending_reservations`, las que rechazaría una suspensión: decisión de M4, V2-R18) |
 | `DELETE /stores/:id` | admin | — | `204`. Cascada de V2-R15. Auditado. |
 
 En V2 desaparecen de `/stores` las rutas de V1 para crear y editar tiendas y gestionar inventario: las tiendas se crean al aprobar una solicitud y su inventario lo gestiona la propia librería.

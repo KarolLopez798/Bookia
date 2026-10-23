@@ -24,6 +24,14 @@ function impactText(stores) {
   return `Se quitará de ${stores} ${stores === 1 ? 'establecimiento' : 'establecimientos'}.`;
 }
 
+/** Reservas activas que se cancelan con el libro, avisando a los lectores (M4, research V2-R15). */
+export function reservationsImpactText({ active_reservations: reservations = 0 }) {
+  if (!reservations) return '';
+  return reservations === 1
+    ? 'Se cancelará 1 reserva activa y se avisará al lector.'
+    : `Se cancelarán ${reservations} reservas activas y se avisará a los lectores.`;
+}
+
 /** Favoritos y reseñas que se borran con el libro (M5, research V2-R15). */
 export function communityImpactText({ favorites = 0, reviews = 0 }) {
   const parts = [];
@@ -195,8 +203,8 @@ export function AdminBooksPage() {
         {deletion?.impact ? (
           <p>
             <strong>{impactText(deletion.impact.stores)}</strong>{' '}
-            {communityImpactText(deletion.impact)} Esta acción no se puede deshacer, aunque quedará
-            registrada en la auditoría.
+            {reservationsImpactText(deletion.impact)} {communityImpactText(deletion.impact)} Esta
+            acción no se puede deshacer, aunque quedará registrada en la auditoría.
           </p>
         ) : (
           !deletion?.error && <p className="text-muted">Comprobando dónde está el libro…</p>

@@ -10,7 +10,7 @@ const books = vi.hoisted(() => ({ listBooks: vi.fn(), getBook: vi.fn() }));
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
 vi.mock('../../src/services/booksService.js', () => books);
 vi.mock('../../src/services/configService.js', () => config);
-// M5: la ficha incluye el favorito y las reseñas (sus casos están en BookDetailReviews.test.jsx)
+// M4 y M5: la ficha incluye «Reservar», el favorito y las reseñas (sus casos están en BookDetailReviews.test.jsx)
 const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
 const reviews = vi.hoisted(() => ({ listBookReviews: vi.fn() }));
 vi.mock('../../src/services/authService.js', () => auth);
@@ -78,6 +78,21 @@ describe('BookDetailPage', () => {
       screen.getByRole('img', { name: 'Portada genérica de Cien años de soledad' }),
     ).toBeInTheDocument();
     expect(books.getBook).toHaveBeenCalledWith('b1');
+  });
+
+  it('ofrece reservar en las librerías con existencias (FR-012, M4)', async () => {
+    books.getBook.mockResolvedValue(
+      bookDetail({
+        offers: [
+          offer(),
+          offer({ store_id: 's2', store_name: 'Sin stock', available: 0, can_reserve: false }),
+        ],
+      }),
+    );
+    renderDetail();
+    const reserve = await screen.findByRole('link', { name: 'Inicia sesión para reservar' });
+    expect(reserve).toHaveAttribute('href', '/login?next=%2Fbooks%2Fb1');
+    expect(screen.getAllByRole('link', { name: 'Inicia sesión para reservar' })).toHaveLength(1);
   });
 
   it('marca como agotado un establecimiento sin unidades', async () => {

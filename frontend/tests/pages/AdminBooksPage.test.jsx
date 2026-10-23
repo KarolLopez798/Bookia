@@ -2,7 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminBooksPage, communityImpactText } from '../../src/pages/admin/AdminBooksPage.jsx';
+import {
+  AdminBooksPage,
+  communityImpactText,
+  reservationsImpactText,
+} from '../../src/pages/admin/AdminBooksPage.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
 import { bookSummary, page } from '../fixtures.js';
 
@@ -125,5 +129,18 @@ describe('communityImpactText (M5)', () => {
       'También se borrarán 2 favoritos y 1 reseña.',
     );
     expect(communityImpactText({ reviews: 3 })).toBe('También se borrarán 3 reseñas.');
+  });
+});
+
+describe('reservationsImpactText (M4)', () => {
+  it('avisa de las reservas activas que se cancelarán', () => {
+    expect(reservationsImpactText({ active_reservations: 0 })).toBe('');
+    expect(reservationsImpactText({})).toBe('');
+    expect(reservationsImpactText({ active_reservations: 1 })).toBe(
+      'Se cancelará 1 reserva activa y se avisará al lector.',
+    );
+    expect(reservationsImpactText({ active_reservations: 3 })).toBe(
+      'Se cancelarán 3 reservas activas y se avisará a los lectores.',
+    );
   });
 });

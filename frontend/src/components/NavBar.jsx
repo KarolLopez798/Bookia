@@ -4,26 +4,29 @@ import { BookOpenIcon, ListIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
+import { NotificationBell } from './NotificationBell.jsx';
 
-// Mejor calificados y Populares se añaden en M6 y Reservas en M4
+// Mejor calificados y Populares se añaden en M6
 const COMMON_LINKS = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/categories', label: 'Categorías' },
   { to: '/books', label: 'Catálogo' },
 ];
 
+// `account`: el enlace va después de la campana (contracts/ui-routes.md § Navegación por rol)
 const ROLE_LINKS = {
   user: [
     { to: '/me/favorites', label: 'Favoritos' },
+    { to: '/me/reservations', label: 'Reservas' },
     { to: '/me', label: 'Perfil', end: true },
   ],
   store: [
     { to: '/store', label: 'Mi librería' },
-    { to: '/account', label: 'Cuenta' },
+    { to: '/account', label: 'Cuenta', account: true },
   ],
   admin: [
     { to: '/admin', label: 'Administración' },
-    { to: '/account', label: 'Cuenta' },
+    { to: '/account', label: 'Cuenta', account: true },
   ],
 };
 
@@ -45,6 +48,7 @@ export function NavBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const links = linksFor(user?.role);
 
   // El menú móvil se cierra al navegar y con la tecla Esc
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -88,11 +92,21 @@ export function NavBar() {
           aria-label="Principal"
           className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-1 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-x-4.5 md:gap-y-1.5`}
         >
-          {linksFor(user?.role).map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end} className={linkClass}>
-              {label}
-            </NavLink>
-          ))}
+          {links
+            .filter((link) => !link.account)
+            .map(({ to, label, end }) => (
+              <NavLink key={to} to={to} end={end} className={linkClass}>
+                {label}
+              </NavLink>
+            ))}
+          {user && <NotificationBell />}
+          {links
+            .filter((link) => link.account)
+            .map(({ to, label }) => (
+              <NavLink key={to} to={to} className={linkClass}>
+                {label}
+              </NavLink>
+            ))}
           {user && <span className="py-2 text-[15px] text-navy-soft md:py-0">{user.name}</span>}
           {user && (
             <button

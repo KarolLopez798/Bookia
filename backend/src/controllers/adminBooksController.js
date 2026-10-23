@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { Author } from '../models/Author.js';
 import { Book } from '../models/Book.js';
 import { Favorite } from '../models/Favorite.js';
+import { Reservation } from '../models/Reservation.js';
 import { Review } from '../models/Review.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
@@ -117,14 +118,14 @@ export async function updateBook(req, res) {
 export async function getBookDeletionImpact(req, res) {
   const { id } = req.validated.params;
   if (!(await Book.exists({ _id: id }))) throw notFound('Libro no encontrado');
-  const [stores, favorites, reviews] = await Promise.all([
+  const [stores, activeReservations, favorites, reviews] = await Promise.all([
     StoreBook.countDocuments({ book_id: id }),
+    Reservation.countDocuments({ book_id: id, is_active: true }),
     Favorite.countDocuments({ book_id: id }),
     // Las reseñas borradas por su autor ya no existen para nadie (FR-044)
     Review.countDocuments({ book_id: id, status: mongoose.trusted({ $ne: 'deleted' }) }),
   ]);
-  // Las reservas activas llegan con M4
-  res.json({ stores, active_reservations: 0, favorites, reviews });
+  res.json({ stores, active_reservations: activeReservations, favorites, reviews });
 }
 
 export async function deleteBook(req, res) {

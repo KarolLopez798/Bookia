@@ -1,21 +1,30 @@
 // adminStoresController con modelos y servicios mockeados (principio VI; T042 e incluye T068 de V1)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../src/models/Store.js', () => ({ Store: { exists: vi.fn() } }));
+vi.mock('../../../src/models/Store.js', () => ({ Store: { exists: vi.fn(), findById: vi.fn() } }));
 vi.mock('../../../src/models/StoreBook.js', () => ({
   StoreBook: { countDocuments: vi.fn(), aggregate: vi.fn() },
+}));
+vi.mock('../../../src/models/Reservation.js', () => ({
+  Reservation: { countDocuments: vi.fn() },
 }));
 vi.mock('../../../src/utils/pagination.js', () => ({ paginate: vi.fn() }));
 vi.mock('../../../src/services/transaction.js', () => ({
   runInTransaction: (fn) => fn('session'),
 }));
 vi.mock('../../../src/services/cascadeService.js', () => ({ deleteStoreCascade: vi.fn() }));
-vi.mock('../../../src/services/storeLifecycleService.js', () => ({ assignOwner: vi.fn() }));
+vi.mock('../../../src/services/storeLifecycleService.js', () => ({
+  assignOwner: vi.fn(),
+  suspendStore: vi.fn(),
+  activateStore: vi.fn(),
+}));
 
 const { Store } = await import('../../../src/models/Store.js');
 const { StoreBook } = await import('../../../src/models/StoreBook.js');
+const { Reservation } = await import('../../../src/models/Reservation.js');
 const { paginate } = await import('../../../src/utils/pagination.js');
 const { deleteStoreCascade } = await import('../../../src/services/cascadeService.js');
+const lifecycle = await import('../../../src/services/storeLifecycleService.js');
 const controller = await import('../../../src/controllers/adminStoresController.js');
 
 const mockRes = () => {
@@ -60,9 +69,18 @@ describe('getStoreDeletionImpact y deleteStore', () => {
   it('informa del impacto y borra con la cascada en una transacción', async () => {
     Store.exists.mockResolvedValue({ _id: ID });
     StoreBook.countDocuments.mockResolvedValue(2);
+    Reservation.countDocuments.mockResolvedValueOnce(3).mockResolvedValueOnce(1);
     const res = mockRes();
     await controller.getStoreDeletionImpact({ validated: { params: { id: ID } } }, res);
-    expect(res.json).toHaveBeenCalledWith({ books: 2, active_reservations: 0 });
+    expect(Reservation.countDocuments.mock.calls).toEqual([
+      [{ store_id: ID, is_active: true }],
+      [{ store_id: ID, status: 'pending' }],
+    ]);
+    expect(res.json).toHaveBeenCalledWith({
+      books: 2,
+      active_reservations: 3,
+      pending_reservations: 1,
+    });
 
     await controller.deleteStore(
       { user: { _id: 'admin' }, validated: { params: { id: ID } } },
@@ -70,5 +88,54 @@ describe('getStoreDeletionImpact y deleteStore', () => {
     );
     expect(deleteStoreCascade).toHaveBeenCalledWith(ID, 'admin', 'session');
     expect(res.status).toHaveBeenCalledWith(204);
+  });
+});
+
+describe('suspendStore y activateStore (FR-036)', () => {
+  const adminStore = (status) => ({
+    _id: ID,
+    name: 'La Esquina',
+    status,
+    suspension_reason: status === 'suspended' ? 'Revisión' : null,
+    pickup_window_days: 3,
+    owner_user_id: null,
+  });
+  const findChain = (value) => ({ populate: () => ({ lean: async () => value }) });
+
+  it('delegan en el servicio con el motivo y el administrador, y responden la tienda', async () => {
+    StoreBook.aggregate.mockResolvedValue([]);
+    Store.findById.mockReturnValueOnce(findChain(adminStore('suspended')));
+    const res = mockRes();
+    await controller.suspendStore(
+      { user: { _id: 'admin' }, validated: { params: { id: ID }, body: { reason: 'Revisión' } } },
+      res,
+    );
+    expect(lifecycle.suspendStore).toHaveBeenCalledWith(ID, 'Revisión', 'admin', 'session');
+    expect(res.json.mock.calls[0][0]).toMatchObject({
+      status: 'suspended',
+      suspension_reason: 'Revisión',
+      books: 0,
+    });
+
+    Store.findById.mockReturnValueOnce(findChain(adminStore('active')));
+    await controller.activateStore(
+      { user: { _id: 'admin' }, validated: { params: { id: ID } } },
+      res,
+    );
+    expect(lifecycle.activateStore).toHaveBeenCalledWith(ID, 'admin', 'session');
+    expect(res.json.mock.calls[1][0]).toMatchObject({ status: 'active', suspension_reason: null });
+  });
+
+  it('propagan los conflictos del servicio sin consultar la tienda', async () => {
+    lifecycle.suspendStore.mockRejectedValueOnce(
+      Object.assign(new Error('Ya suspendida'), { status: 409 }),
+    );
+    await expect(
+      controller.suspendStore(
+        { user: { _id: 'admin' }, validated: { params: { id: ID }, body: { reason: 'X' } } },
+        mockRes(),
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(Store.findById).not.toHaveBeenCalled();
   });
 });

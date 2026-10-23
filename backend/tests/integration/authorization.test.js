@@ -40,12 +40,26 @@ const ROUTES = [
   ['post', `/api/stores/${ID}/assignOwner`, 'admin'],
   ['get', `/api/stores/${ID}/deletionImpact`, 'admin'],
   ['delete', `/api/stores/${ID}`, 'admin'],
+  ['post', `/api/stores/${ID}/suspend`, 'admin'],
+  ['post', `/api/stores/${ID}/activate`, 'admin'],
   ['get', '/api/myStore', 'libreria'],
   ['patch', '/api/myStore', 'libreria'],
   ['get', '/api/myStore/books', 'libreria'],
   ['post', '/api/myStore/books', 'libreria'],
   ['patch', `/api/myStore/books/${ID}`, 'libreria'],
   ['delete', `/api/myStore/books/${ID}`, 'libreria'],
+  ['get', '/api/myStore/reservations', 'libreria'],
+  ['post', `/api/myStore/reservations/${ID}/accept`, 'libreria'],
+  ['post', `/api/myStore/reservations/${ID}/reject`, 'libreria'],
+  ['post', `/api/myStore/reservations/${ID}/cancel`, 'libreria'],
+  ['post', `/api/myStore/reservations/${ID}/pickup`, 'libreria'],
+  ['post', '/api/reservations', 'lector'],
+  ['get', '/api/reservations/mine', 'lector'],
+  ['post', `/api/reservations/${ID}/cancel`, 'lector'],
+  ['get', '/api/notifications', 'cuenta'],
+  ['get', '/api/notifications/unreadCount', 'cuenta'],
+  ['post', `/api/notifications/${ID}/read`, 'cuenta'],
+  ['post', '/api/notifications/readAll', 'cuenta'],
   ['post', '/api/storeApplications', 'lector'],
   ['get', '/api/storeApplications/mine', 'lectorLibreria'],
   ['get', '/api/storeApplications', 'admin'],
@@ -64,7 +78,6 @@ const ROUTES = [
 
 // Rutas de los módulos siguientes: se activan al implementarse
 const PENDING = [
-  'M4: /api/reservations, /api/myStore/reservations, /api/notifications, suspend y activate',
   'M6: /api/reviewReports, /api/reviews/:id/moderation, /api/admin/reviewStats, /api/auditLogs',
 ];
 

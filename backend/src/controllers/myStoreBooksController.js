@@ -3,9 +3,11 @@
 // aunque el libro exista en otra (FR-024)
 import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
+import { Reservation } from '../models/Reservation.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
 import { refreshBookOffers } from '../services/offerStatsService.js';
+import { lockActiveOwnStore } from '../services/storeGuardService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { containsRegExp } from '../utils/escapeRegExp.js';
 import { HttpError, notFound } from '../utils/httpError.js';
@@ -14,6 +16,9 @@ import { paginate } from '../utils/pagination.js';
 import { toStoreBookItem } from '../utils/serializers.js';
 
 const AUTHORS_POPULATE = { path: 'author_ids', select: 'name' };
+
+// B1: cada escritura comprueba y «bloquea» la tienda activa dentro de su transacción
+const lockStore = (req, session) => lockActiveOwnStore(req.store._id, req.user._id, session);
 
 async function findOwnOfferOr404(req, session) {
   const offer = await StoreBook.findOne({
@@ -68,6 +73,7 @@ export async function listMyBooks(req, res) {
 export async function addMyBook(req, res) {
   const { book_id, ...fields } = req.validated.body;
   const offer = await runInTransaction(async (session) => {
+    await lockStore(req, session);
     const book = await Book.findById(book_id, { title: 1 }).session(session);
     if (!book) throw notFound('Libro no encontrado');
     const [created] = await StoreBook.create(
@@ -84,6 +90,7 @@ export async function addMyBook(req, res) {
 export async function updateMyBook(req, res) {
   const changes = req.validated.body;
   const offer = await runInTransaction(async (session) => {
+    await lockStore(req, session);
     const current = await findOwnOfferOr404(req, session);
     // FR-022: el stock nunca queda por debajo de las unidades retenidas por reservas aceptadas
     if (changes.stock !== undefined && changes.stock < current.reserved_count) {
@@ -120,6 +127,7 @@ export async function updateMyBook(req, res) {
 
 export async function removeMyBook(req, res) {
   await runInTransaction(async (session) => {
+    await lockStore(req, session);
     const current = await findOwnOfferOr404(req, session);
     if (current.reserved_count > 0) {
       throw new HttpError(
@@ -128,7 +136,19 @@ export async function removeMyBook(req, res) {
         `No se puede retirar: hay ${current.reserved_count} unidades reservadas`,
       );
     }
-    // Punto de extensión (M4): también se bloquea con reservas pendientes de este libro
+    // FR-022: tampoco con reservas pendientes de este libro en esta tienda
+    const active = await Reservation.countDocuments({
+      store_id: req.store._id,
+      book_id: current.book_id,
+      is_active: true,
+    }).session(session);
+    if (active > 0) {
+      throw new HttpError(
+        409,
+        'HAS_ACTIVE_RESERVATIONS',
+        `No se puede retirar: hay ${active} ${active === 1 ? 'reserva activa' : 'reservas activas'}`,
+      );
+    }
     await current.deleteOne({ session });
     await refreshBookOffers(current.book_id, session);
     await auditOffer(req, 'delete', current, current, session);

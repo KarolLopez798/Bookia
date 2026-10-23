@@ -1,0 +1,30 @@
+// Notificaciones internas (FR-034 y FR-035, research V2-R9). Se crean dentro de la transacción que
+// provoca el aviso, así que desaparecen si la operación se revierte
+import { MAX_MESSAGE_LENGTH, Notification } from '../models/Notification.js';
+
+const truncate = (text) =>
+  text.length <= MAX_MESSAGE_LENGTH ? text : `${text.slice(0, MAX_MESSAGE_LENGTH - 1)}…`;
+
+/**
+ * Crea un aviso para cada destinatario (un id o una lista; los vacíos se ignoran, por ejemplo una
+ * tienda de V1 sin propietario). Devuelve las notificaciones creadas.
+ */
+export async function notify(
+  userIds,
+  { type, message, link = null, entityType = null, entityId = null },
+  session,
+) {
+  const recipients = [...new Set([userIds].flat().filter(Boolean).map(String))];
+  if (recipients.length === 0) return [];
+  return Notification.insertMany(
+    recipients.map((userId) => ({
+      user_id: userId,
+      type,
+      message: truncate(message),
+      link,
+      entity_type: entityType,
+      entity_id: entityId,
+    })),
+    { session },
+  );
+}

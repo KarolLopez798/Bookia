@@ -9,6 +9,7 @@ import { StoreBook } from '../models/StoreBook.js';
 import { notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
 import { refreshBookOffers } from './offerStatsService.js';
+import { closeActiveFor } from './reservationService.js';
 import { releaseStoreOwner } from './storeLifecycleService.js';
 
 async function deleteStoreBooks(filter, actorId, labelOf, session) {
@@ -34,6 +35,8 @@ export async function deleteBookCascade(bookId, actorId, session) {
   const book = await Book.findById(bookId).session(session);
   if (!book) throw notFound('Libro no encontrado');
 
+  // M4: sus reservas activas se cancelan con aviso y liberan lo retenido (research V2-R15)
+  await closeActiveFor({ book_id: book._id }, 'book_removed', actorId, session);
   // Punto de extensión (US5 y US6): cancelar reservas activas y borrar favoritos del libro
   await deleteStoreBooks({ book_id: book._id }, actorId, () => book.title, session);
   // M5: favoritos, reseñas y sus reportes (research V2-R15)
@@ -56,7 +59,8 @@ export async function deleteStoreCascade(storeId, actorId, session) {
   const store = await Store.findById(storeId).session(session);
   if (!store) throw notFound('Establecimiento no encontrado');
 
-  // Punto de extensión (M4): cancelar las reservas activas del establecimiento
+  // Sus reservas activas se cancelan con aviso; el historial se conserva (research V2-R15)
+  await closeActiveFor({ store_id: store._id }, 'store_removed', actorId, session);
   const bookIds = await StoreBook.distinct('book_id', { store_id: store._id }).session(session);
   await deleteStoreBooks({ store_id: store._id }, actorId, () => store.name, session);
   await store.deleteOne({ session });

@@ -1,7 +1,16 @@
 // Fábricas de datos de prueba y utilidades de sesión
 import bcrypt from 'bcrypt';
 import request from 'supertest';
-import { Author, Book, Genre, Publisher, Store, StoreBook, User } from '../../src/models/index.js';
+import {
+  Author,
+  Book,
+  Genre,
+  Publisher,
+  Reservation,
+  Store,
+  StoreBook,
+  User,
+} from '../../src/models/index.js';
 import { buildAuthorSearch } from '../../src/services/bookRefsService.js';
 import { refreshBookOffers } from '../../src/services/offerStatsService.js';
 
@@ -103,4 +112,42 @@ export async function createOffer({ store, book, stock = 3, price = 10000, ...ov
   });
   await refreshBookOffers(book._id);
   return offer;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Reserva insertada directamente (sin la API) con los contadores coherentes: una activa suma una
+ * a active_reservations del lector y una aceptada retiene una unidad de la oferta (research V2-R7).
+ * La oferta del libro en la tienda debe existir si la reserva está aceptada.
+ */
+export async function createReservation({ reader, store, book, status = 'pending', ...overrides }) {
+  const now = new Date();
+  const active = status === 'pending' || status === 'accepted';
+  const accepted = status === 'accepted';
+  const deadline = new Date(now.getTime() + (store.pickup_window_days ?? 3) * DAY_MS);
+  const reservation = await Reservation.create({
+    user_id: reader._id,
+    book_id: book._id,
+    store_id: store._id,
+    book_title: book.title,
+    store_name: store.name,
+    store_address: store.address,
+    price_cents: 10000,
+    status,
+    is_active: active,
+    expires_at: !active ? null : accepted ? deadline : new Date(now.getTime() + 7 * DAY_MS),
+    accepted_at: accepted ? now : null,
+    pickup_deadline: accepted ? deadline : null,
+    ...overrides,
+  });
+  if (active) await User.updateOne({ _id: reader._id }, { $inc: { active_reservations: 1 } });
+  if (accepted) {
+    await StoreBook.updateOne(
+      { store_id: store._id, book_id: book._id },
+      { $inc: { reserved_count: 1 } },
+    );
+    await refreshBookOffers(book._id);
+  }
+  return reservation;
 }

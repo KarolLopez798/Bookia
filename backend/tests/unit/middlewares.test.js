@@ -49,7 +49,18 @@ describe('errorHandler', () => {
       'ALREADY_ASSOCIATED',
     );
     expect(handle(duplicate({ name_search: 1 })).body.error.code).toBe('NAME_TAKEN');
+    expect(handle(duplicate({ user_id: 1, book_id: 1, store_id: 1 })).body.error.code).toBe(
+      'DUPLICATE_RESERVATION',
+    );
     expect(handle(duplicate({ otro: 1 })).body.error.code).toBe('CONFLICT');
+  });
+
+  it('un documento que desapareció al guardarlo responde 404 y no 500 (B3)', () => {
+    const missing = new mongoose.Error.DocumentNotFoundError({ _id: 'x' }, 'Store', 1, {});
+    expect(handle(missing)).toEqual({
+      status: 404,
+      body: { error: { code: 'NOT_FOUND', message: 'El registro ya no existe' } },
+    });
   });
 
   it('no expone la traza de los errores inesperados', () => {

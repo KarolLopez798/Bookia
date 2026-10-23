@@ -120,7 +120,7 @@ function BookDetail({ book, currency }) {
 
       <section className="flex flex-[1_1_420px] flex-col gap-3">
         <h2 className="font-display text-[26px] font-semibold">Dónde conseguirlo</h2>
-        <OfferList offers={book.offers} currency={currency} />
+        <OfferList offers={book.offers} currency={currency} book={book} />
       </section>
     </article>
   );

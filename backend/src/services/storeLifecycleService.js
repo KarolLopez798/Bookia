@@ -1,12 +1,15 @@
 // Ciclo de vida de la librería (research V2-R14): aprobar o rechazar solicitudes, asignar y liberar
-// propietarios. Cada función se ejecuta dentro de la transacción del llamante y audita sus cambios.
-// La suspensión y la reactivación llegan en M4.
+// propietarios, y suspender o reactivar (M4). Cada función se ejecuta dentro de la transacción del
+// llamante, audita sus cambios y notifica a los afectados.
 import { ENV } from '../config/env.js';
 import { Store } from '../models/Store.js';
 import { StoreApplication } from '../models/StoreApplication.js';
 import { User } from '../models/User.js';
 import { HttpError, fieldError, notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
+import { notify } from './notificationService.js';
+import { refreshStoreOffers } from './offerStatsService.js';
+import { closeActiveFor } from './reservationService.js';
 
 export const ASSIGNED_REJECTION_REASON = 'Se te asignó un establecimiento existente';
 
@@ -110,19 +113,48 @@ export async function approveApplication(applicationId, actorId, session) {
     },
     session,
   );
-  // Punto de extensión (M4): notificar al solicitante (application_approved)
+  await notify(
+    user._id,
+    {
+      type: 'application_approved',
+      message: `Se aprobó tu solicitud: «${store.name}» ya es tu librería en Bookia.`,
+      link: '/store',
+      entityType: 'store_application',
+      entityId: application._id,
+    },
+    session,
+  );
   return application;
 }
 
-/** Rechaza una solicitud con motivo obligatorio. El lector puede enviar otra después. */
-export async function rejectApplication(applicationId, reason, actorId, session) {
+/**
+ * Rechaza una solicitud con motivo obligatorio y avisa al solicitante, que puede enviar otra
+ * después. `link` es la ruta del aviso (al asignar una tienda, la cuenta ya es de librería).
+ */
+export async function rejectApplication(
+  applicationId,
+  reason,
+  actorId,
+  session,
+  { link = '/me/storeApplication' } = {},
+) {
   const closed = await closeApplication(
     applicationId,
     { status: 'rejected', rejection_reason: reason, decided_by: actorId },
     session,
   );
   await auditApplication(actorId, 'reject', closed, session);
-  // Punto de extensión (M4): notificar al solicitante (application_rejected)
+  await notify(
+    closed.updated.user_id,
+    {
+      type: 'application_rejected',
+      message: `Se rechazó tu solicitud de librería «${closed.updated.store_name}». Motivo: ${reason}`,
+      link,
+      entityType: 'store_application',
+      entityId: closed.updated._id,
+    },
+    session,
+  );
   return closed.updated;
 }
 
@@ -166,7 +198,11 @@ export async function assignOwner(storeId, userId, actorId, session) {
   const pending = await StoreApplication.findOne({ user_id: user._id, status: 'pending' }).session(
     session,
   );
-  if (pending) await rejectApplication(pending._id, ASSIGNED_REJECTION_REASON, actorId, session);
+  if (pending) {
+    await rejectApplication(pending._id, ASSIGNED_REJECTION_REASON, actorId, session, {
+      link: '/store',
+    });
+  }
   return store;
 }
 
@@ -178,4 +214,82 @@ export async function releaseStoreOwner(store, actorId, session) {
   if (!store.owner_user_id) return;
   const owner = await User.findById(store.owner_user_id).session(session);
   if (owner?.role === 'store') await setRole(owner, 'user', actorId, session);
+}
+
+const auditStore = (actorId, action, before, after, session) =>
+  record(
+    {
+      userId: actorId,
+      action,
+      entityType: 'store',
+      entityId: after._id,
+      entityLabel: after.name,
+      before,
+      after,
+    },
+    session,
+  );
+
+/** Cambia el estado con una actualización condicional; 404 si no existe y 409 si ya lo tiene. */
+async function setStoreStatus(storeId, from, changes, session) {
+  const before = await Store.findById(storeId).session(session);
+  if (!before) throw notFound('Establecimiento no encontrado');
+  const after = await Store.findOneAndUpdate(
+    { _id: before._id, status: from },
+    { $set: changes },
+    { new: true, runValidators: true, session },
+  );
+  if (!after) {
+    const message =
+      from === 'active' ? 'La librería ya está suspendida' : 'La librería ya está activa';
+    throw new HttpError(409, 'INVALID_TRANSITION', message);
+  }
+  return { before, after };
+}
+
+/**
+ * Suspende una librería (FR-036 y FR-037, D7): sus reservas pendientes pasan a rechazadas con aviso
+ * a los lectores, las aceptadas siguen vigentes hasta su recogida o vencimiento y sus ofertas dejan
+ * de contar en los resúmenes del catálogo. Avisa también a la librería.
+ */
+export async function suspendStore(storeId, reason, actorId, session) {
+  const { before, after: store } = await setStoreStatus(
+    storeId,
+    'active',
+    { status: 'suspended', suspended_at: new Date(), suspension_reason: reason },
+    session,
+  );
+  await auditStore(actorId, 'suspend', before, store, session);
+  const rejected = await closeActiveFor(
+    { store_id: store._id, status: 'pending' },
+    'store_suspended',
+    actorId,
+    session,
+  );
+  await refreshStoreOffers(store._id, session);
+  await notify(
+    store.owner_user_id,
+    {
+      type: 'store_suspended',
+      message: `Tu librería «${store.name}» está suspendida. Motivo: ${reason}`,
+      link: '/store',
+      entityType: 'store',
+      entityId: store._id,
+    },
+    session,
+  );
+  return { store, rejected };
+}
+
+/** Reactiva una librería suspendida: recupera la gestión y vuelve a la ficha pública (FR-036). */
+export async function activateStore(storeId, actorId, session) {
+  const { before, after: store } = await setStoreStatus(
+    storeId,
+    'suspended',
+    { status: 'active', suspended_at: null, suspension_reason: null },
+    session,
+  );
+  await auditStore(actorId, 'activate', before, store, session);
+  await refreshStoreOffers(store._id, session);
+  return store;
 }

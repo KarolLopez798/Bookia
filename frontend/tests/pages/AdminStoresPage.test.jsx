@@ -11,6 +11,8 @@ const stores = vi.hoisted(() => ({
   getStoreDeletionImpact: vi.fn(),
   deleteStore: vi.fn(),
   assignStoreOwner: vi.fn(),
+  suspendStore: vi.fn(),
+  activateStore: vi.fn(),
 }));
 const applications = vi.hoisted(() => ({ listApplications: vi.fn() }));
 vi.mock('../../src/services/storesService.js', () => stores);
@@ -117,6 +119,63 @@ describe('AdminStoresPage', () => {
     expect(stores.deleteStore).toHaveBeenCalledWith('s2');
     expect(await screen.findByText('Establecimiento retirado')).toBeInTheDocument();
     expect(stores.listStores).toHaveBeenCalledTimes(2);
+  });
+
+  it('suspende con un motivo y avisa de las reservas pendientes que se rechazarán (M4)', async () => {
+    stores.getStoreDeletionImpact.mockResolvedValue({
+      books: 4,
+      active_reservations: 3,
+      pending_reservations: 2,
+    });
+    stores.suspendStore.mockResolvedValue({ ...CENTRO, status: 'suspended' });
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Suspender Librería Demo Centro' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Suspender «Librería Demo Centro»?' });
+    expect(
+      await within(dialog).findByText(
+        'Se rechazarán 2 reservas pendientes y se avisará a los lectores.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/Las reservas aceptadas siguen vigentes/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Suspender librería' }));
+    expect(stores.suspendStore).not.toHaveBeenCalled();
+    expect(within(dialog).getByText('Indica el motivo de la suspensión')).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Motivo de la suspensión *'), 'Revisión');
+    await user.click(within(dialog).getByRole('button', { name: 'Suspender librería' }));
+    expect(stores.suspendStore).toHaveBeenCalledWith('s1', 'Revisión');
+    expect(await screen.findByText('Librería suspendida')).toBeInTheDocument();
+    expect(stores.listStores).toHaveBeenCalledTimes(2);
+  });
+
+  it('activa una librería suspendida tras confirmarlo (M4)', async () => {
+    stores.activateStore.mockResolvedValue({ ...ESQUINA, status: 'active' });
+    renderPage();
+    const user = userEvent.setup();
+    expect(
+      await screen.findByRole('button', { name: 'Suspender Librería Demo Centro' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Activar Librería Demo Centro' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Activar La Esquina' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Activar «La Esquina»?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Activar librería' }));
+    expect(stores.activateStore).toHaveBeenCalledWith('s2');
+    expect(await screen.findByText('Librería activada')).toBeInTheDocument();
+  });
+
+  it('el impacto de retirar incluye las reservas activas que se cancelarán (M4)', async () => {
+    stores.getStoreDeletionImpact.mockResolvedValue({
+      books: 1,
+      active_reservations: 1,
+      pending_reservations: 0,
+    });
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Retirar La Esquina' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Retirar «La Esquina»?' });
+    expect(
+      await within(dialog).findByText('Se cancelará 1 reserva activa y se avisará al lector.'),
+    ).toBeInTheDocument();
   });
 
   it('muestra un estado vacío sin librerías', async () => {
