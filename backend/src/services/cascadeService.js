@@ -5,6 +5,7 @@ import { StoreBook } from '../models/StoreBook.js';
 import { notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
 import { refreshBookOffers } from './offerStatsService.js';
+import { releaseStoreOwner } from './storeLifecycleService.js';
 
 async function deleteStoreBooks(filter, actorId, labelOf, session) {
   const storeBooks = await StoreBook.find(filter).session(session);
@@ -53,6 +54,8 @@ export async function deleteStoreCascade(storeId, actorId, session) {
   const bookIds = await StoreBook.distinct('book_id', { store_id: store._id }).session(session);
   await deleteStoreBooks({ store_id: store._id }, actorId, () => store.name, session);
   await store.deleteOne({ session });
+  // El propietario vuelve a ser lector y puede solicitar otra librería (decisión de M3)
+  await releaseStoreOwner(store, actorId, session);
   // Los libros pierden esta oferta: se recalculan sus resúmenes (research V2-R6)
   for (const bookId of bookIds) await refreshBookOffers(bookId, session);
   await record(

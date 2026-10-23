@@ -7,6 +7,12 @@ const DUPLICATE_KEY_CODES = [
   { fields: ['email'], code: 'EMAIL_TAKEN', message: 'Ya existe una cuenta con ese correo' },
   { fields: ['isbn'], code: 'ISBN_TAKEN', message: 'Ya existe un libro con ese ISBN' },
   { fields: ['name_search'], code: 'NAME_TAKEN', message: 'Ya existe un registro con ese nombre' },
+  // Índice único parcial de store_applications: una sola solicitud pendiente por lector
+  {
+    fields: ['user_id'],
+    code: 'APPLICATION_PENDING',
+    message: 'Ya tienes una solicitud pendiente',
+  },
   {
     fields: ['store_id', 'book_id'],
     code: 'ALREADY_ASSOCIATED',

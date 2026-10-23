@@ -43,11 +43,14 @@ userSchema.index({ role: 1, status: 1 });
 
 export const User = mongoose.model('User', userSchema, 'users');
 
-/** Representación pública de la sesión: UserMe del contrato. `store` se rellena en M3. */
-export const toUserMe = (user) => ({
+/**
+ * Representación pública de la sesión: UserMe del contrato. `store` solo existe en las cuentas
+ * de librería con establecimiento (utils/userMe.js lo resuelve).
+ */
+export const toUserMe = (user, store = null) => ({
   id: String(user._id),
   name: user.name,
   email: user.email,
   role: user.role,
-  store: null,
+  store: store ? { id: String(store._id), name: store.name, status: store.status } : null,
 });

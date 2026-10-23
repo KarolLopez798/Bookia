@@ -6,7 +6,9 @@ import { authRoutes } from './authRoutes.js';
 import { booksRoutes } from './booksRoutes.js';
 import { configRoutes } from './configRoutes.js';
 import { createNamedResourceRoutes } from './namedResourceRoutes.js';
+import { myStoreRoutes } from './myStoreRoutes.js';
 import { profileRoutes } from './profileRoutes.js';
+import { storeApplicationsRoutes } from './storeApplicationsRoutes.js';
 import { storesRoutes } from './storesRoutes.js';
 
 export const apiRoutes = Router();
@@ -17,4 +19,6 @@ apiRoutes.use('/me', profileRoutes);
 apiRoutes.use('/books', booksRoutes);
 apiRoutes.use('/authors', createNamedResourceRoutes(authorsController));
 apiRoutes.use('/publishers', createNamedResourceRoutes(publishersController));
+apiRoutes.use('/myStore', myStoreRoutes);
 apiRoutes.use('/stores', storesRoutes);
+apiRoutes.use('/storeApplications', storeApplicationsRoutes);

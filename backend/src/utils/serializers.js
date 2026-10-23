@@ -63,16 +63,31 @@ export function toOffer(store, storeBook) {
   };
 }
 
-export function toStoreJson(store) {
+/** MyStore del contrato: datos de la librería tal como los ve su propietario. */
+export function toMyStore(store) {
   return {
     id: String(store._id),
     name: store.name,
     address: store.address,
     opening_hours: store.opening_hours,
     phone: store.phone ?? null,
+    status: store.status,
+    suspension_reason: store.suspension_reason ?? null,
+    pickup_window_days: store.pickup_window_days,
   };
 }
 
+/** AdminStore = MyStore + propietario (o null en las tiendas de V1) + número de libros. */
+export function toAdminStore(store, books = 0) {
+  const owner = store.owner_user_id;
+  return {
+    ...toMyStore(store),
+    owner: owner?._id ? { id: String(owner._id), name: owner.name, email: owner.email } : null,
+    books,
+  };
+}
+
+/** StoreBookItem: la oferta de una librería con su ficha local (FR-021). */
 export function toStoreBookItem(storeBook, book) {
   return {
     book_id: String(book._id),
@@ -84,7 +99,34 @@ export function toStoreBookItem(storeBook, book) {
     available: availableOf(storeBook),
     store_price_cents: storeBook.store_price_cents ?? null,
     effective_price_cents: effectivePriceOf(storeBook, book),
+    local_description: storeBook.local_description ?? null,
+    edition_notes: storeBook.edition_notes ?? null,
+    item_condition: storeBook.item_condition ?? 'new',
   };
 }
 
 export const toNamedEntity = (doc) => ({ id: String(doc._id), name: doc.name });
+
+const idOrNull = (value) => (value ? String(value._id ?? value) : null);
+
+/** StoreApplication del contrato; con withUser incluye al solicitante (listado del admin). */
+export function toStoreApplication(application, { withUser = false } = {}) {
+  const json = {
+    id: String(application._id),
+    store_name: application.store_name,
+    address: application.address,
+    opening_hours: application.opening_hours,
+    phone: application.phone,
+    message: application.message ?? null,
+    status: application.status,
+    rejection_reason: application.rejection_reason ?? null,
+    store_id: idOrNull(application.store_id),
+    decided_at: application.decided_at ?? null,
+    created_at: application.created_at,
+  };
+  if (withUser) {
+    const user = application.user_id;
+    json.user = user?._id ? { id: String(user._id), name: user.name, email: user.email } : null;
+  }
+  return json;
+}

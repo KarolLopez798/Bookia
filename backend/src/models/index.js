@@ -5,5 +5,6 @@ export { Book } from './Book.js';
 export { Genre } from './Genre.js';
 export { Publisher } from './Publisher.js';
 export { Store } from './Store.js';
+export { StoreApplication } from './StoreApplication.js';
 export { StoreBook } from './StoreBook.js';
 export { User } from './User.js';

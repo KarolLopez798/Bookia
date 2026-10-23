@@ -9,6 +9,8 @@ import {
 } from '../controllers/adminBooksController.js';
 import { getBook, listBooks } from '../controllers/booksController.js';
 import { authenticate } from '../middlewares/authenticate.js';
+import { forStoreRole, loadOwnStore } from '../middlewares/loadOwnStore.js';
+import { requireActiveStore } from '../middlewares/requireActiveStore.js';
 import { requireRole } from '../middlewares/requireRole.js';
 import { validate } from '../middlewares/validate.js';
 import {
@@ -20,19 +22,22 @@ import {
 import { idParamSchema } from '../validators/common.js';
 
 export const booksRoutes = Router();
-// M3 abre POST / y GET /duplicates a las librerías activas
 const adminOnly = [authenticate, requireRole('admin')];
+// Las librerías consultan duplicados y, si están activas, añaden títulos al catálogo (FR-017);
+// la ficha global solo la edita el administrador
+const storeOrAdmin = [authenticate, requireRole('store', 'admin'), forStoreRole(loadOwnStore)];
+const activeStoreOrAdmin = [...storeOrAdmin, forStoreRole(requireActiveStore)];
 
 booksRoutes.get('/', validate({ query: listBooksQuerySchema }), listBooks);
 // Antes de /:id para que "duplicates" no se interprete como un id
 booksRoutes.get(
   '/duplicates',
-  ...adminOnly,
+  ...storeOrAdmin,
   validate({ query: duplicatesQuerySchema }),
   getDuplicates,
 );
 booksRoutes.get('/:id', validate({ params: idParamSchema }), getBook);
-booksRoutes.post('/', ...adminOnly, validate({ body: createBookSchema }), createBook);
+booksRoutes.post('/', ...activeStoreOrAdmin, validate({ body: createBookSchema }), createBook);
 booksRoutes.patch(
   '/:id',
   ...adminOnly,

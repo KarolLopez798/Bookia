@@ -1,43 +1,29 @@
-// Rutas de puntos de venta e inventario: /api/stores (solo admin)
+// Administración de librerías: /api/stores (solo admin). El inventario de cada tienda lo gestiona
+// su propietario en /api/myStore; suspender y activar llegan en M4
 import { Router } from 'express';
 import {
-  addStoreBook,
-  listStoreBooks,
-  removeStoreBook,
-  updateStoreBook,
-} from '../controllers/storeBooksController.js';
-import {
-  createStore,
+  assignOwner,
   deleteStore,
   getStore,
   getStoreDeletionImpact,
   listStores,
-  updateStore,
-} from '../controllers/storesController.js';
+} from '../controllers/adminStoresController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireRole } from '../middlewares/requireRole.js';
 import { validate } from '../middlewares/validate.js';
-import { idParamSchema, paginationQuerySchema } from '../validators/common.js';
-import {
-  createStoreSchema,
-  storeBookCreateSchema,
-  storeBookParamsSchema,
-  storeBookUpdateSchema,
-  updateStoreSchema,
-} from '../validators/storeValidators.js';
+import { idParamSchema } from '../validators/common.js';
+import { assignOwnerSchema, listStoresQuerySchema } from '../validators/storeValidators.js';
 
 export const storesRoutes = Router();
 
-// Todas las rutas de establecimientos son de administración (contracts/rest-api.md)
 storesRoutes.use(authenticate, requireRole('admin'));
 
-storesRoutes.get('/', validate({ query: paginationQuerySchema }), listStores);
-storesRoutes.post('/', validate({ body: createStoreSchema }), createStore);
+storesRoutes.get('/', validate({ query: listStoresQuerySchema }), listStores);
 storesRoutes.get('/:id', validate({ params: idParamSchema }), getStore);
-storesRoutes.patch(
-  '/:id',
-  validate({ params: idParamSchema, body: updateStoreSchema }),
-  updateStore,
+storesRoutes.post(
+  '/:id/assignOwner',
+  validate({ params: idParamSchema, body: assignOwnerSchema }),
+  assignOwner,
 );
 storesRoutes.get(
   '/:id/deletionImpact',
@@ -45,24 +31,3 @@ storesRoutes.get(
   getStoreDeletionImpact,
 );
 storesRoutes.delete('/:id', validate({ params: idParamSchema }), deleteStore);
-
-storesRoutes.get(
-  '/:id/books',
-  validate({ params: idParamSchema, query: paginationQuerySchema }),
-  listStoreBooks,
-);
-storesRoutes.post(
-  '/:id/books',
-  validate({ params: idParamSchema, body: storeBookCreateSchema }),
-  addStoreBook,
-);
-storesRoutes.patch(
-  '/:id/books/:bookId',
-  validate({ params: storeBookParamsSchema, body: storeBookUpdateSchema }),
-  updateStoreBook,
-);
-storesRoutes.delete(
-  '/:id/books/:bookId',
-  validate({ params: storeBookParamsSchema }),
-  removeStoreBook,
-);

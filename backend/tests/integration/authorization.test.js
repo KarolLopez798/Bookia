@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { User } from '../../src/models/User.js';
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
-import { createAdmin, createReader, createStoreAccount, loginAs } from '../helpers/factories.js';
+import { createAdmin, createReader, createStoreOwner, loginAs } from '../helpers/factories.js';
 
 const app = createApp();
 const ID = '0123456789abcdef01234567';
@@ -12,6 +12,10 @@ const ROLES = ['user', 'store', 'admin'];
 
 // Acceso de cada ruta según contracts/rest-api.md (V2): roles que NO reciben 403
 const ACCESS = {
+  lector: ['user'],
+  libreria: ['store'],
+  libreriaAdmin: ['store', 'admin'],
+  lectorLibreria: ['user', 'store'],
   cuenta: ['user', 'store', 'admin'],
   admin: ['admin'],
 };
@@ -20,8 +24,8 @@ const ROUTES = [
   ['get', '/api/auth/me', 'cuenta'],
   ['patch', '/api/me', 'cuenta'],
   ['post', '/api/me/password', 'cuenta'],
-  ['post', '/api/books', 'admin'], // M3 la abre a librerías activas
-  ['get', '/api/books/duplicates?title=x', 'admin'], // M3 la abre a librerías activas
+  ['post', '/api/books', 'libreriaAdmin'],
+  ['get', '/api/books/duplicates?title=x', 'libreriaAdmin'],
   ['patch', `/api/books/${ID}`, 'admin'],
   ['get', `/api/books/${ID}/deletionImpact`, 'admin'],
   ['delete', `/api/books/${ID}`, 'admin'],
@@ -32,20 +36,25 @@ const ROUTES = [
   ['patch', `/api/publishers/${ID}`, 'admin'],
   ['delete', `/api/publishers/${ID}`, 'admin'],
   ['get', '/api/stores', 'admin'],
-  ['post', '/api/stores', 'admin'],
   ['get', `/api/stores/${ID}`, 'admin'],
-  ['patch', `/api/stores/${ID}`, 'admin'],
+  ['post', `/api/stores/${ID}/assignOwner`, 'admin'],
   ['get', `/api/stores/${ID}/deletionImpact`, 'admin'],
   ['delete', `/api/stores/${ID}`, 'admin'],
-  ['get', `/api/stores/${ID}/books`, 'admin'],
-  ['post', `/api/stores/${ID}/books`, 'admin'],
-  ['patch', `/api/stores/${ID}/books/${ID}`, 'admin'],
-  ['delete', `/api/stores/${ID}/books/${ID}`, 'admin'],
+  ['get', '/api/myStore', 'libreria'],
+  ['patch', '/api/myStore', 'libreria'],
+  ['get', '/api/myStore/books', 'libreria'],
+  ['post', '/api/myStore/books', 'libreria'],
+  ['patch', `/api/myStore/books/${ID}`, 'libreria'],
+  ['delete', `/api/myStore/books/${ID}`, 'libreria'],
+  ['post', '/api/storeApplications', 'lector'],
+  ['get', '/api/storeApplications/mine', 'lectorLibreria'],
+  ['get', '/api/storeApplications', 'admin'],
+  ['post', `/api/storeApplications/${ID}/approve`, 'admin'],
+  ['post', `/api/storeApplications/${ID}/reject`, 'admin'],
 ];
 
 // Rutas de los módulos siguientes: se activan al implementarse
 const PENDING = [
-  'M3: /api/storeApplications, /api/myStore, /api/stores/:id/assignOwner',
   'M4: /api/reservations, /api/myStore/reservations, /api/notifications, suspend y activate',
   'M5: /api/favorites, /api/books/:id/reviews, /api/reviews',
   'M6: /api/reviewReports, /api/reviews/:id/moderation, /api/admin/reviewStats, /api/auditLogs',
@@ -57,7 +66,7 @@ beforeAll(async () => {
   await startDb();
   await clearDb();
   cookies.user = await loginAs(app, await createReader());
-  cookies.store = await loginAs(app, await createStoreAccount());
+  cookies.store = await loginAs(app, (await createStoreOwner()).user);
   cookies.admin = await loginAs(app, await createAdmin());
 });
 afterAll(stopDb);

@@ -32,8 +32,15 @@ export const createAdmin = (overrides = {}) => createUser({ role: 'admin', ...ov
 /** Lector: el rol por defecto de las cuentas registradas (FR-001). */
 export const createReader = (overrides = {}) => createUser({ role: 'user', ...overrides });
 
-/** Cuenta de librería. Su establecimiento se asocia a partir de M3 (owner_user_id). */
+/** Cuenta de librería sin establecimiento (sus rutas de librería responden 403 NO_STORE). */
 export const createStoreAccount = (overrides = {}) => createUser({ role: 'store', ...overrides });
+
+/** Cuenta de librería con su establecimiento (owner_user_id). Devuelve {user, store}. */
+export async function createStoreOwner({ store: storeOverrides = {}, ...overrides } = {}) {
+  const user = await createStoreAccount(overrides);
+  const store = await createStore({ owner_user_id: user._id, ...storeOverrides });
+  return { user, store };
+}
 
 /** Inicia sesión y devuelve la cabecera Cookie (supertest no reenvía cookies Secure por HTTP). */
 export async function loginAs(app, user, password = PASSWORD) {

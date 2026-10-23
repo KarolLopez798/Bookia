@@ -166,8 +166,8 @@ Las decisiones de [`001-book-catalog-stores/research.md`](../001-book-catalog-st
   - **Rechazar**: la solicitud pasa a `rejected` con `rejection_reason` obligatorio. Se notifica.
   - **Suspender**: `status: 'suspended'`; las reservas `pending` pasan a `rejected` con `close_reason: 'store_suspended'` (se libera `active_reservations` y se avisa a los lectores); se hace `refreshBookOffers` de todos sus libros.
   - **Activar**: `status: 'active'` y `refreshBookOffers`.
-  - **Asignar propietario** (solo tiendas sin propietario): el usuario debe ser lector o librería sin tienda; pasa a `store`.
-  - **Retirar tienda**: la cascada de V1 ampliada (V2-R15).
+  - **Asignar propietario** (solo tiendas sin propietario): el usuario debe ser lector o librería sin tienda; pasa a `store`. Si tenía una solicitud pendiente, se rechaza sola con el motivo «Se te asignó un establecimiento existente» (decisión de M3, 2026-10-22).
+  - **Retirar tienda**: la cascada de V1 ampliada (V2-R15). Si la tienda tenía propietario, la cuenta vuelve a ser de lector (`role_change` auditado) y puede solicitar otra librería (decisión de M3, 2026-10-22).
 
   Un índice único parcial `{user_id}` con `status: 'pending'` impide tener dos solicitudes pendientes.
 - **Rationale**: FR-019, FR-020, FR-025 y FR-036 a FR-038, con la decisión D7.

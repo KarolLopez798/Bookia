@@ -47,7 +47,7 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 
 | Ruta | Página |
 |---|---|
-| `/admin` | `AdminDashboardPage`: contadores de solicitudes y reportes pendientes, y accesos |
+| `/admin` | `AdminDashboardPage`: contadores de solicitudes y reportes pendientes, y accesos. En M3 es una versión mínima con los accesos a Libros, Librerías y Solicitudes; M6 añade los contadores y el resto de secciones (decisión de M3, 2026-10-22). |
 | `/admin/applications` | `ApplicationsPage` |
 | `/admin/stores` | `AdminStoresPage`: suspender, activar, asignar propietario y retirar |
 | `/admin/books`, `/admin/books/new`, `/admin/books/:id/edit` | Las de V1, adaptadas (ISBN opcional, portada, duplicados) |

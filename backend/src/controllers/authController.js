@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { ENV } from '../config/env.js';
 import { User, toUserMe } from '../models/User.js';
+import { loadUserMe } from '../utils/userMe.js';
 import { HttpError } from '../utils/httpError.js';
 import { clearSessionCookie, setSessionCookie } from '../utils/sessionCookie.js';
 
@@ -64,7 +65,7 @@ export async function login(req, res) {
     );
   }
   setSessionCookie(res, user);
-  res.json(toUserMe(user));
+  res.json(await loadUserMe(user));
 }
 
 export function logout(_req, res) {
@@ -72,6 +73,6 @@ export function logout(_req, res) {
   res.status(204).end();
 }
 
-export function me(req, res) {
-  res.json(toUserMe(req.user));
+export async function me(req, res) {
+  res.json(await loadUserMe(req.user));
 }

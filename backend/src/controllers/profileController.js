@@ -1,7 +1,8 @@
 // Perfil propio: nombre visible y contraseña (FR-006). Siempre actúa sobre la cuenta de la sesión
 import bcrypt from 'bcrypt';
 import { ENV } from '../config/env.js';
-import { User, toUserMe } from '../models/User.js';
+import { User } from '../models/User.js';
+import { loadUserMe } from '../utils/userMe.js';
 import { record } from '../services/auditService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { HttpError } from '../utils/httpError.js';
@@ -14,7 +15,7 @@ export async function updateProfile(req, res) {
     { $set: { name } },
     { new: true, runValidators: true },
   );
-  res.json(toUserMe(user));
+  res.json(await loadUserMe(user));
 }
 
 export async function changePassword(req, res) {
