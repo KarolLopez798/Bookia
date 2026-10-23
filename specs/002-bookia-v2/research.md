@@ -191,7 +191,7 @@ Las decisiones de [`001-book-catalog-stores/research.md`](../001-book-catalog-st
   - **Estados vacíos**: se reutiliza `EmptyState` en todas las listas.
 - **Rationale**: FR-008 a FR-014, sin estilos en línea ni dependencias nuevas.
 
-## V2-R17. Favoritos, reseñas y reportes del lector (decisión de M5, pendiente de aprobación)
+## V2-R17. Favoritos, reseñas y reportes del lector (decisiones de M5, aprobadas por el usuario el 2026-10-23)
 
 Detalles que la spec, el contrato y V2-R10 y V2-R11 no fijan, resueltos al implementar M5:
 
@@ -211,7 +211,7 @@ Detalles que la spec, el contrato y V2-R10 y V2-R11 no fijan, resueltos al imple
   - En el menú, «Perfil» (`/me`) solo se marca como activo en su propia página, no en `/me/favorites` ni en `/me/reviews`.
 - **Datos de demostración (T086)**: los favoritos y las reseñas de ejemplo usan solo las cuentas de lector de T054 con el rol `user`. Si un correo de demostración pertenece a una cuenta con otro rol, `seed:demo` no la toca ni la usa, y lo dice en su informe. La tienda demo solo se asigna a una cuenta con el rol `store` (corrección B2 de la revisión de seguridad de M3).
 
-## V2-R18. Detalles de M4: reservas, notificaciones y suspensión (decisión de M4, pendiente de aprobación)
+## V2-R18. Detalles de M4: reservas, notificaciones y suspensión (decisiones de M4, aprobadas por el usuario el 2026-10-23)
 
 - **Decision**:
   - **Librería suspendida**: solo confirma recogidas. Aceptar, rechazar y cancelar llevan `requireActiveStore` (`403 STORE_SUSPENDED`). El contrato marcaba como **activa** solo `accept`, pero la clarificación D7 («la librería solo puede confirmar recogidas») y la convención de las escrituras de librería mandan; el contrato se ha corregido.

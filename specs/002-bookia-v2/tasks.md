@@ -343,6 +343,30 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ---
 
+## Phase 7b: Ajustes aprobados antes de M6 (pedidos por el usuario el 2026-10-23)
+
+**Goal**: cambios que el usuario pidió tras revisar M4, M5 y la revisión de seguridad de M3. Se implementan **antes de M6**, cuando el usuario lo indique. Cada tarea lleva pruebas, como el resto.
+
+**Dudas que hay que resolver con el usuario antes de empezar** (no se decide nada sin su respuesta):
+
+- **T111**: ¿la revisión de precios mayores de $3,000 se aplica al precio de la oferta de una librería (`store_price_cents`), al precio de referencia del libro, o a los dos? ¿Y también cuando una librería sube el precio de una oferta que ya existe? Mientras está en revisión, ¿la oferta no se muestra al público o se muestra con el precio anterior?
+- **T112**: al asignar una tienda a un lector con su solicitud pendiente, ¿la solicitud pasa a «aprobada» con esa tienda (lo natural si ahora es obligatoria), en lugar de «rechazada» como decidimos en M3?
+- **T108**: ¿de qué dominios se admiten portadas? Por ejemplo, solo `covers.openlibrary.org`, o una lista que mantiene el administrador.
+
+### Tareas
+
+- [ ] T106 [US4] **Panel de notificaciones desplegable**: la campana va junto al enlace del perfil. Al pulsarla se despliega un panel con tarjetas pequeñas, en la misma página y sin abrir otra ventana ni navegar. El panel muestra todas las notificaciones del sistema guardadas en `notifications` (de la más reciente a la más antigua, paginadas o con «Cargar más»), permite marcar una o todas como leídas y enlaza a su destino. Es accesible: botón con `aria-expanded`, cierre con Esc y con un clic fuera, y foco gestionado. La página `/notifications` de M4 se mantiene como «Ver todas».
+- [ ] T107 [US3] **`POST /books` de una librería**: dentro de la transacción del alta, comprobar que la tienda sigue activa con `lockActiveOwnStore` (amplía la corrección B1 de la revisión de seguridad de M3). Si ya no lo está, responder `403 STORE_SUSPENDED` o `403 NO_STORE`.
+- [ ] T108 [US2] **CSP para las portadas**: añadir una *Content Security Policy* a la SPA (y a la API con `helmet`) con `img-src` limitado a `'self'`, `data:` y los dominios de portadas que se aprueben. Validar `cover_url` contra esa misma lista en la API, para que no se guarden portadas que luego la CSP bloquearía. Hallazgo informativo I3 de la revisión de seguridad de M3.
+- [ ] T109 [US3] **Tope de stock**: como mucho 50 unidades por oferta (`StoreBook.stock`), en el modelo, en los validadores zod de `/myStore/books` y en la validación del cliente (`parseInventoryInput`). Hallazgo informativo I4.
+- [ ] T110 [US3] **Tope de precio**: ningún precio puede superar $10,000.00 (1 000 000 centavos), ni el de las ofertas (`store_price_cents`) ni el de referencia del libro (`price_cents`). Va en el modelo, en los validadores y en el cliente. Hallazgo informativo I4.
+- [ ] T111 [US3, US8] **Revisión de precios altos**: un alta con un precio mayor de $3,000.00 (300 000 centavos) queda pendiente de revisión del administrador. El administrador la aprueba, y se publica con ese precio, o la rechaza con un mensaje que explica el motivo y los detalles; ese mensaje le llega a la librería como notificación (T106). Necesita un estado de revisión en el modelo, la cola de revisión en el panel de administración, la auditoría de la decisión y las pruebas. Ver las dudas de arriba.
+- [ ] T112 [US3, US8] **Solicitud obligatoria para asignar una tienda**: `POST /stores/:id/assignOwner` solo acepta un lector con una solicitud de librería **pendiente** (hasta ahora aceptaba cualquier lector activo). Si no la tiene, responde `400` en `user_id`. Hallazgo informativo I5. Ver la duda de arriba sobre el estado final de esa solicitud.
+
+**Checkpoint**: lint, pruebas y build en verde; `research.md` y los contratos actualizados con las decisiones; informe para el usuario antes de empezar M6.
+
+---
+
 ## Phase 8: M6. Rankings, moderación y panel de administración (US5, US6, US7 y US8, Priority: P2)
 
 **Goal**: FR-040, FR-046 y FR-048 a FR-053.
