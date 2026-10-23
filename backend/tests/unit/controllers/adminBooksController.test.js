@@ -6,6 +6,9 @@ vi.mock('../../../src/models/Book.js', () => ({
   Book: { create: vi.fn(), findById: vi.fn(), exists: vi.fn(), populate: vi.fn() },
 }));
 vi.mock('../../../src/models/StoreBook.js', () => ({ StoreBook: { countDocuments: vi.fn() } }));
+vi.mock('../../../src/models/Reservation.js', () => ({
+  Reservation: { countDocuments: vi.fn() },
+}));
 vi.mock('../../../src/services/duplicateService.js', () => ({ findDuplicates: vi.fn() }));
 vi.mock('../../../src/services/bookRefsService.js', () => ({
   resolveBookRefs: vi.fn(async () => ({ authorSearch: 'autor' })),
@@ -22,6 +25,7 @@ vi.mock('../../../src/controllers/booksController.js', () => ({
 const { Author } = await import('../../../src/models/Author.js');
 const { Book } = await import('../../../src/models/Book.js');
 const { StoreBook } = await import('../../../src/models/StoreBook.js');
+const { Reservation } = await import('../../../src/models/Reservation.js');
 const { findDuplicates } = await import('../../../src/services/duplicateService.js');
 const { record } = await import('../../../src/services/auditService.js');
 const { createBook, getBookDeletionImpact, updateBook } =
@@ -92,11 +96,13 @@ describe('updateBook y getBookDeletionImpact', () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it('el impacto cuenta las tiendas del libro', async () => {
+  it('el impacto cuenta las tiendas y las reservas activas del libro', async () => {
     Book.exists.mockResolvedValue({ _id: 'b1' });
     StoreBook.countDocuments.mockResolvedValue(2);
+    Reservation.countDocuments.mockResolvedValue(4);
     const res = mockRes();
     await getBookDeletionImpact({ validated: { params: { id: 'b1' } } }, res);
-    expect(res.json).toHaveBeenCalledWith({ stores: 2, active_reservations: 0, favorites: 0 });
+    expect(Reservation.countDocuments).toHaveBeenCalledWith({ book_id: 'b1', is_active: true });
+    expect(res.json).toHaveBeenCalledWith({ stores: 2, active_reservations: 4, favorites: 0 });
   });
 });

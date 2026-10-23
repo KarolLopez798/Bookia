@@ -1,5 +1,6 @@
 // Vencimiento automático de las reservas (T058; FR-032, SC-006, research V2-R8), con la base en
 // memoria: el job, su idempotencia y el vencimiento al leer
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../src/app.js';
@@ -87,21 +88,24 @@ describe('runExpiration', () => {
 
   it('procesa más de un lote de 100', async () => {
     const past = new Date(Date.now() - 1000);
+    // Libros distintos para respetar el índice único de reservas activas; las pendientes no
+    // tocan el stock, así que no hace falta que existan
     const docs = Array.from({ length: 105 }, (_, index) => ({
       user_id: reader._id,
-      book_id: book._id,
+      book_id: new mongoose.Types.ObjectId(),
       store_id: owner.store._id,
       book_title: `Libro ${index}`,
       store_name: owner.store.name,
       store_address: owner.store.address,
       price_cents: 100,
-      status: 'expired',
-      is_active: false,
+      expires_at: past,
     }));
     await Reservation.insertMany(docs);
-    await Reservation.updateMany({}, { status: 'pending', is_active: true, expires_at: past });
+    await User.updateOne({ _id: reader._id }, { active_reservations: 5 });
     expect(await runExpiration()).toBe(105);
     expect(await Reservation.countDocuments({ status: 'expired' })).toBe(105);
+    // El contador del lector nunca baja de 0 (decremento condicional)
+    expect((await User.findById(reader._id)).active_reservations).toBe(0);
   }, 60000);
 });
 

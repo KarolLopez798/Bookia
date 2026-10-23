@@ -190,3 +190,16 @@ Las decisiones de [`001-book-catalog-stores/research.md`](../001-book-catalog-st
   - **Estado global**: `NotificationsContext` guarda el contador de no leídas y el *polling*.
   - **Estados vacíos**: se reutiliza `EmptyState` en todas las listas.
 - **Rationale**: FR-008 a FR-014, sin estilos en línea ni dependencias nuevas.
+
+## V2-R17. Detalles de M4: reservas, notificaciones y suspensión (decisión de M4, pendiente de aprobación)
+
+- **Decision**:
+  - **Librería suspendida**: solo confirma recogidas. Aceptar, rechazar y cancelar llevan `requireActiveStore` (`403 STORE_SUSPENDED`). El contrato marcaba como **activa** solo `accept`, pero la clarificación D7 («la librería solo puede confirmar recogidas») y la convención de las escrituras de librería mandan; el contrato se ha corregido.
+  - **Estado de la tienda dentro de la transacción** (correcciones B1 y B3 de la revisión de seguridad de M3): toda escritura de `/myStore` (inventario, datos y reservas, salvo `pickup`) «bloquea» la tienda con `Store.updateOne({_id, owner_user_id, status: 'active'}, {$set: {updated_at}})` dentro de su transacción (`storeGuardService.lockActiveOwnStore`). La suspensión y la retirada escriben el mismo documento, así que una de las dos transacciones aborta y `withTransaction` la reintenta con el estado nuevo; si la tienda ya no está activa responde `403 STORE_SUSPENDED`, o `403 NO_STORE` si ya no existe. `updateMyStore` vuelve a leer la tienda en la transacción (`findActiveOwnStore`) y `errorHandler` traduce `DocumentNotFoundError` a `404 NOT_FOUND`.
+  - **Vencimiento antes de actuar**: cada acción sobre una reserva vence primero, en su propia transacción, la reserva si ya pasó su plazo (V2-R8) y después aplica la acción en otra transacción. Si se hiciera en la misma, el `409` de la acción revertiría también el vencimiento. Una recogida después de la fecha límite responde `409 INVALID_TRANSITION` porque la reserva ya está vencida.
+  - **Acciones y avisos**: la tabla vive en `reservationTransitions.js`; el nombre de cada acción de cierre es su `close_reason`. La recogida no avisa a nadie (la tabla de data-model.md no lo pide; el tipo `reservation_picked_up` queda sin uso). La librería recibe `store_suspended` al suspenderla; la reactivación no avisa (no hay tipo para ello). Las tiendas de V1 sin propietario no reciben avisos.
+  - **Auditoría**: se auditan como `status_change` las transiciones de la librería, del sistema (`user_id: null`) y las del administrador al suspender o retirar (con el administrador como actor). Las del lector no (FR-052).
+  - **Impacto de la suspensión**: `GET /stores/:id/deletionImpact` añade `pending_reservations` (las que se rechazarían al suspender), que el diálogo «Suspender» muestra. No hace falta un endpoint nuevo.
+  - **`GET /config`**: añade `pickup_window` (ya en el contrato) y `notification_poll_ms` (`NOTIFICATION_POLL_MS`), que la SPA usa para el *polling* de la campana (60 000 ms si no llega).
+  - **Rechazo automático al asignar una tienda** (decisión de M3): el aviso `application_rejected` enlaza a `/store`, porque la cuenta ya es de librería.
+- **Rationale**: FR-026 a FR-038 y D7 sin endpoints nuevos; las correcciones B1 y B3 cierran la ventana entre `loadOwnStore` y la transacción.

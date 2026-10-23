@@ -1,4 +1,5 @@
-// Rutas de la librería de la sesión: /api/myStore (research V2-R1). Las reservas llegan en M4
+// Rutas de la librería de la sesión: /api/myStore (research V2-R1), con su inventario y sus
+// reservas (M4)
 import { Router } from 'express';
 import { getMyStore, updateMyStore } from '../controllers/myStoreController.js';
 import {
@@ -7,6 +8,13 @@ import {
   removeMyBook,
   updateMyBook,
 } from '../controllers/myStoreBooksController.js';
+import {
+  acceptReservation,
+  cancelReservation,
+  listStoreReservations,
+  pickupReservation,
+  rejectReservation,
+} from '../controllers/myStoreReservationsController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { loadOwnStore } from '../middlewares/loadOwnStore.js';
 import { requireActiveStore } from '../middlewares/requireActiveStore.js';
@@ -19,6 +27,12 @@ import {
   myStoreBookUpdateSchema,
   updateMyStoreSchema,
 } from '../validators/myStoreValidators.js';
+import { idParamSchema } from '../validators/common.js';
+import {
+  cancelReservationSchema,
+  listReservationsQuerySchema,
+  rejectReservationSchema,
+} from '../validators/reservationValidators.js';
 
 export const myStoreRoutes = Router();
 
@@ -51,4 +65,35 @@ myStoreRoutes.delete(
   requireActiveStore,
   validate({ params: bookIdParamSchema }),
   removeMyBook,
+);
+
+myStoreRoutes.get(
+  '/reservations',
+  validate({ query: listReservationsQuerySchema }),
+  listStoreReservations,
+);
+myStoreRoutes.post(
+  '/reservations/:id/accept',
+  requireActiveStore,
+  validate({ params: idParamSchema }),
+  acceptReservation,
+);
+// D7: una librería suspendida solo puede confirmar recogidas; rechazar y cancelar exigen la
+// tienda activa igual que aceptar (decisión de M4)
+myStoreRoutes.post(
+  '/reservations/:id/reject',
+  requireActiveStore,
+  validate({ params: idParamSchema, body: rejectReservationSchema }),
+  rejectReservation,
+);
+myStoreRoutes.post(
+  '/reservations/:id/cancel',
+  requireActiveStore,
+  validate({ params: idParamSchema, body: cancelReservationSchema }),
+  cancelReservation,
+);
+myStoreRoutes.post(
+  '/reservations/:id/pickup',
+  validate({ params: idParamSchema }),
+  pickupReservation,
 );

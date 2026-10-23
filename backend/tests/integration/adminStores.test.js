@@ -98,6 +98,7 @@ describe('DELETE /api/stores/:id', () => {
     expect((await api('get', `/${store._id}/deletionImpact`)).body).toEqual({
       books: 1,
       active_reservations: 0,
+      pending_reservations: 0,
     });
     expect((await api('delete', `/${store._id}`)).status).toBe(204);
     expect(await StoreBook.countDocuments()).toBe(0);

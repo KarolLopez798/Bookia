@@ -7,7 +7,9 @@ import { booksRoutes } from './booksRoutes.js';
 import { configRoutes } from './configRoutes.js';
 import { createNamedResourceRoutes } from './namedResourceRoutes.js';
 import { myStoreRoutes } from './myStoreRoutes.js';
+import { notificationsRoutes } from './notificationsRoutes.js';
 import { profileRoutes } from './profileRoutes.js';
+import { reservationsRoutes } from './reservationsRoutes.js';
 import { storeApplicationsRoutes } from './storeApplicationsRoutes.js';
 import { storesRoutes } from './storesRoutes.js';
 
@@ -22,3 +24,5 @@ apiRoutes.use('/publishers', createNamedResourceRoutes(publishersController));
 apiRoutes.use('/myStore', myStoreRoutes);
 apiRoutes.use('/stores', storesRoutes);
 apiRoutes.use('/storeApplications', storeApplicationsRoutes);
+apiRoutes.use('/reservations', reservationsRoutes);
+apiRoutes.use('/notifications', notificationsRoutes);

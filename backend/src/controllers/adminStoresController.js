@@ -1,9 +1,14 @@
-// Administración de librerías (FR-025; suspender y activar llegan en M4)
+// Administración de librerías (FR-025 y, desde M4, FR-036 a FR-038: suspender y activar)
 import mongoose from 'mongoose';
+import { Reservation } from '../models/Reservation.js';
 import { Store } from '../models/Store.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { deleteStoreCascade } from '../services/cascadeService.js';
-import { assignOwner as assignStoreOwner } from '../services/storeLifecycleService.js';
+import {
+  activateStore as activateLifecycle,
+  assignOwner as assignStoreOwner,
+  suspendStore as suspendLifecycle,
+} from '../services/storeLifecycleService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { notFound } from '../utils/httpError.js';
 import { paginate } from '../utils/pagination.js';
@@ -61,12 +66,37 @@ export async function assignOwner(req, res) {
   res.json(await loadAdminStore(id));
 }
 
+export async function suspendStore(req, res) {
+  const { id } = req.validated.params;
+  await runInTransaction((session) =>
+    suspendLifecycle(id, req.validated.body.reason, req.user._id, session),
+  );
+  res.json(await loadAdminStore(id));
+}
+
+export async function activateStore(req, res) {
+  const { id } = req.validated.params;
+  await runInTransaction((session) => activateLifecycle(id, req.user._id, session));
+  res.json(await loadAdminStore(id));
+}
+
+/**
+ * Impacto de retirar la tienda. pending_reservations (decisión de M4) son las que se rechazarían
+ * al suspenderla: lo muestra el diálogo de suspensión.
+ */
 export async function getStoreDeletionImpact(req, res) {
   const { id } = req.validated.params;
   if (!(await Store.exists({ _id: id }))) throw notFound(STORE_NOT_FOUND);
-  const books = await StoreBook.countDocuments({ store_id: id });
-  // Las reservas activas llegan con M4
-  res.json({ books, active_reservations: 0 });
+  const [books, activeReservations, pendingReservations] = await Promise.all([
+    StoreBook.countDocuments({ store_id: id }),
+    Reservation.countDocuments({ store_id: id, is_active: true }),
+    Reservation.countDocuments({ store_id: id, status: 'pending' }),
+  ]);
+  res.json({
+    books,
+    active_reservations: activeReservations,
+    pending_reservations: pendingReservations,
+  });
 }
 
 export async function deleteStore(req, res) {

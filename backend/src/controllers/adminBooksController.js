@@ -3,6 +3,7 @@
 import mongoose from 'mongoose';
 import { Author } from '../models/Author.js';
 import { Book } from '../models/Book.js';
+import { Reservation } from '../models/Reservation.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
 import { resolveBookRefs } from '../services/bookRefsService.js';
@@ -116,8 +117,9 @@ export async function getBookDeletionImpact(req, res) {
   const { id } = req.validated.params;
   if (!(await Book.exists({ _id: id }))) throw notFound('Libro no encontrado');
   const stores = await StoreBook.countDocuments({ book_id: id });
-  // Reservas, favoritos y reseñas llegan con M4 y M5
-  res.json({ stores, active_reservations: 0, favorites: 0 });
+  const activeReservations = await Reservation.countDocuments({ book_id: id, is_active: true });
+  // Favoritos y reseñas llegan con M5
+  res.json({ stores, active_reservations: activeReservations, favorites: 0 });
 }
 
 export async function deleteBook(req, res) {

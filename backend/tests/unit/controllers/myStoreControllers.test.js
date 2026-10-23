@@ -12,8 +12,17 @@ vi.mock('../../../src/services/transaction.js', () => ({
 }));
 vi.mock('../../../src/services/auditService.js', () => ({ record: vi.fn() }));
 vi.mock('../../../src/services/offerStatsService.js', () => ({ refreshBookOffers: vi.fn() }));
+vi.mock('../../../src/models/Reservation.js', () => ({
+  Reservation: { countDocuments: vi.fn(() => ({ session: async () => 0 })) },
+}));
+vi.mock('../../../src/services/storeGuardService.js', () => ({
+  lockActiveOwnStore: vi.fn(),
+  findActiveOwnStore: vi.fn(),
+}));
 
 const { StoreBook } = await import('../../../src/models/StoreBook.js');
+const { Reservation } = await import('../../../src/models/Reservation.js');
+const guard = await import('../../../src/services/storeGuardService.js');
 const { record } = await import('../../../src/services/auditService.js');
 const { refreshBookOffers } = await import('../../../src/services/offerStatsService.js');
 const { getMyStore, updateMyStore } = await import('../../../src/controllers/myStoreController.js');
@@ -59,16 +68,30 @@ describe('myStoreController', () => {
     });
   });
 
-  it('updateMyStore guarda y audita sobre req.store', async () => {
+  it('updateMyStore relee la tienda en la transacción, la guarda y la audita (B3)', async () => {
+    const current = store();
+    guard.findActiveOwnStore.mockResolvedValue(current);
     const request = req({ pickup_window_days: 5 });
     const res = mockRes();
     await updateMyStore(request, res);
-    expect(request.store.set).toHaveBeenCalledWith({ pickup_window_days: 5 });
-    expect(request.store.save).toHaveBeenCalledWith({ session: 'session' });
+    expect(guard.findActiveOwnStore).toHaveBeenCalledWith('s1', 'u1', 'session');
+    expect(current.set).toHaveBeenCalledWith({ pickup_window_days: 5 });
+    expect(current.save).toHaveBeenCalledWith({ session: 'session' });
+    expect(request.store.save).not.toHaveBeenCalled();
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'update', entityType: 'store', entityId: 's1' }),
       'session',
     );
+  });
+
+  it('updateMyStore no guarda nada si la tienda ya no está activa', async () => {
+    guard.findActiveOwnStore.mockRejectedValue(
+      Object.assign(new Error('suspendida'), { status: 403, code: 'STORE_SUSPENDED' }),
+    );
+    await expect(updateMyStore(req({ phone: '1' }), mockRes())).rejects.toMatchObject({
+      code: 'STORE_SUSPENDED',
+    });
+    expect(record).not.toHaveBeenCalled();
   });
 });
 
@@ -103,6 +126,33 @@ describe('myStoreBooksController', () => {
     await expect(removeMyBook(req(), mockRes())).rejects.toMatchObject({
       code: 'HAS_ACTIVE_RESERVATIONS',
     });
+  });
+
+  it('impide retirar también con reservas pendientes (FR-022)', async () => {
+    const offer = { _id: 'sb1', book_id: 'b1', reserved_count: 0, deleteOne: vi.fn() };
+    StoreBook.findOne.mockReturnValue(chain(offer));
+    Reservation.countDocuments.mockReturnValueOnce(chain(2));
+    await expect(removeMyBook(req(), mockRes())).rejects.toMatchObject({
+      code: 'HAS_ACTIVE_RESERVATIONS',
+      message: 'No se puede retirar: hay 2 reservas activas',
+    });
+    expect(Reservation.countDocuments).toHaveBeenCalledWith({
+      store_id: 's1',
+      book_id: 'b1',
+      is_active: true,
+    });
+    expect(offer.deleteOne).not.toHaveBeenCalled();
+  });
+
+  it('cada escritura bloquea la tienda activa en su transacción y se detiene si no lo está (B1)', async () => {
+    guard.lockActiveOwnStore.mockRejectedValueOnce(
+      Object.assign(new Error('suspendida'), { status: 403, code: 'STORE_SUSPENDED' }),
+    );
+    await expect(updateMyBook(req({ stock: 1 }), mockRes())).rejects.toMatchObject({
+      code: 'STORE_SUSPENDED',
+    });
+    expect(guard.lockActiveOwnStore).toHaveBeenCalledWith('s1', 'u1', 'session');
+    expect(StoreBook.findOne).not.toHaveBeenCalled();
   });
 
   it('retira, recalcula los resúmenes y audita cuando no hay reservas', async () => {

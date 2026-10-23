@@ -178,6 +178,23 @@ describe('POST /api/myStore/reservations/:id/pickup', () => {
   });
 });
 
+describe('inventario con reservas (FR-022)', () => {
+  it('no se puede retirar un libro con reservas pendientes; sí cuando se cierran', async () => {
+    const reservation = await pending();
+    const remove = () =>
+      request(app).delete(`/api/myStore/books/${book._id}`).set('Cookie', cookie);
+    const blocked = await remove();
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.error).toMatchObject({
+      code: 'HAS_ACTIVE_RESERVATIONS',
+      message: 'No se puede retirar: hay 1 reserva activa',
+    });
+    expect(await StoreBook.countDocuments()).toBe(1);
+    await api('post', `/${reservation._id}/reject`);
+    expect((await remove()).status).toBe(204);
+  });
+});
+
 describe('aislamiento entre librerías (FR-024)', () => {
   it('la librería B no ve ni puede actuar sobre las reservas de A (404)', async () => {
     const reservation = await pending();
