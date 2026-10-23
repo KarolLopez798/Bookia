@@ -11,6 +11,7 @@ import { normalizeSearch } from '../utils/normalizeSearch.js';
 import { CATALOG_AUTHORS, CATALOG_BOOKS, CATALOG_INVENTORY } from './demoCatalog.js';
 import { refreshBookOffers } from '../services/offerStatsService.js';
 import { seedDemoAccounts } from './demoAccounts.js';
+import { seedDemoCommunity } from './demoCommunity.js';
 import {
   DEMO_AUTHORS,
   DEMO_BOOKS,
@@ -87,7 +88,8 @@ async function seedBooks(authors, publishers, counter) {
 
 /**
  * Carga el catálogo de demostración. Con `demoPassword` (DEMO_PASSWORD) crea además las cuentas
- * de M3; `report` recibe el resultado de ese paso.
+ * de M3 y, si existen las de lector, favoritos y reseñas de M5; `report` recibe el resultado de
+ * esos pasos.
  */
 export async function seedDemo({ demoPassword, report = () => {} } = {}) {
   const counter = { created: 0 };
@@ -113,6 +115,7 @@ export async function seedDemo({ demoPassword, report = () => {} } = {}) {
   // Resúmenes de ofertas (derivados): se recalculan siempre y no cuentan como registros nuevos
   for (const book of books.values()) await refreshBookOffers(book._id);
   report(await seedDemoAccounts(demoPassword, counter));
+  report(await seedDemoCommunity(books, counter));
   return counter.created;
 }
 

@@ -309,13 +309,13 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ### Pruebas
 
-- [ ] T073 [P] [US5] Escribe `backend/tests/integration/favorites.test.js`:
+- [x] T073 [P] [US5] Escribe `backend/tests/integration/favorites.test.js`:
   - `PUT` dos veces → un documento y `favorites_count === 1`; `DELETE` dos veces → 0.
   - Un libro inexistente → `404`.
   - Cada lector ve solo los suyos; una librería o un admin → `403`.
   - Retirar el libro borra los favoritos.
   - `is_favorite` aparece en `GET /books` con sesión de lector.
-- [ ] T074 [P] [US6] Escribe `backend/tests/integration/reviews.test.js`:
+- [x] T074 [P] [US6] Escribe `backend/tests/integration/reviews.test.js`:
   - Calificación 0 o 6, o comentario vacío o de 2001 caracteres → `400`.
   - Dos reseñas del mismo usuario (2 y luego 5) → `rating_avg 5`, `rating_users 1`, `reviews_count 2` y la primera con `is_current: false`.
   - Editar la vigente recalcula; editar la anterior no cambia el promedio.
@@ -323,21 +323,21 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Editar o borrar la de otro → `404`.
   - `GET /books/:id/reviews` no muestra las borradas.
   - Una librería → `403` al publicar.
-- [ ] T075 [P] [US6] Escribe `backend/tests/integration/ratingConsistency.test.js` (SC-007): 200 operaciones aleatorias de crear, editar, borrar y ocultar sobre 3 libros y 8 usuarios con semilla fija, y al final `rating_avg`, `rating_users`, `reviews_count` y `favorites_count` iguales al recálculo independiente en la prueba.
-- [ ] T076 [P] [US7] Escribe `backend/tests/integration/reviewReports.test.js`: cada motivo válido; `other` sin `description` → `400`; reportar la propia → `400`; dos veces → `409 ALREADY_REPORTED`; un anónimo → `401`.
-- [ ] T077 [P] [US6] Escribe las pruebas unitarias de `ratingService`, `favoriteService`, `favoritesController`, `reviewsController` y `reviewReportsController`, y las del frontend `frontend/tests/hooks/useFavorites.test.jsx` (*toggle* optimista que se revierte si falla), `frontend/tests/components/ReviewForm.test.jsx`, `frontend/tests/components/ReportDialog.test.jsx` y `frontend/tests/pages/MyReviewsPage.test.jsx`.
+- [x] T075 [P] [US6] Escribe `backend/tests/integration/ratingConsistency.test.js` (SC-007): 200 operaciones aleatorias de crear, editar, borrar y ocultar sobre 3 libros y 8 usuarios con semilla fija, y al final `rating_avg`, `rating_users`, `reviews_count` y `favorites_count` iguales al recálculo independiente en la prueba.
+- [x] T076 [P] [US7] Escribe `backend/tests/integration/reviewReports.test.js`: cada motivo válido; `other` sin `description` → `400`; reportar la propia → `400`; dos veces → `409 ALREADY_REPORTED`; un anónimo → `401`.
+- [x] T077 [P] [US6] Escribe las pruebas unitarias de `ratingService`, `favoriteService`, `favoritesController`, `reviewsController` y `reviewReportsController`, y las del frontend `frontend/tests/hooks/useFavorites.test.jsx` (*toggle* optimista que se revierte si falla), `frontend/tests/components/ReviewForm.test.jsx`, `frontend/tests/components/ReportDialog.test.jsx` y `frontend/tests/pages/MyReviewsPage.test.jsx`.
 
 ### Implementación
 
-- [ ] T078 [P] [US5] Crea `backend/src/models/Favorite.js`, `backend/src/models/Review.js` y `backend/src/models/ReviewReport.js` según [data-model.md](./data-model.md#review-reviews-nueva): `rating` «Entero de 1 a 5», `comment` «De 1 a 2000 caracteres», `status` `visible`, `hidden` o `deleted`, `reason` `harassment`, `spam`, `offensive`, `false_information`, `off_topic` u `other`, `description` «Obligatorio si `reason = other`; 1–500», `resolution` `hidden`, `unhidden`, `deleted` o `dismissed`, y todos los índices.
-- [ ] T079 [US5] Crea `backend/src/services/favoriteService.js` (`addFavorite` y `removeFavorite` con `$inc` condicional, research V2-R11), `backend/src/controllers/favoritesController.js` y `backend/src/routes/favoritesRoutes.js`. En `booksController.js`, aplica `optionalAuthenticate` y calcula `is_favorite` con una sola consulta por página (T112 de V1).
-- [ ] T080 [US6] Crea `backend/src/services/ratingService.js` (`recomputeBookRating`, research V2-R10), `backend/src/validators/reviewValidators.js`, `backend/src/controllers/reviewsController.js` (`listForBook` con `is_current`, `create`, `listMine`, `update` y `remove`) y `backend/src/routes/reviewsRoutes.js` (`/books/:id/reviews` y `/reviews`). En `profileController.updateProfile`, actualiza `author_name`.
-- [ ] T081 [US7] Crea `backend/src/controllers/reviewReportsController.js` (`create`) y su ruta `POST /reviews/:id/reports`. Añade `report_reasons` y `min_top_rated_users` a `configController.getConfig`.
-- [ ] T082 [US5] Extiende `cascadeService.deleteBookCascade` para que borre los `Favorite`, las `Review` y los `ReviewReport` del libro, y `getDeletionImpact` para que cuente `favorites` y `reviews`.
-- [ ] T083 [P] [US5] Crea `frontend/src/services/favoritesService.js`, `frontend/src/services/reviewsService.js` y `frontend/src/hooks/useFavorites.js` y `frontend/src/hooks/useReviews.js`.
-- [ ] T084 [US5] Crea `frontend/src/components/FavoriteButton.jsx` (`aria-pressed`; un anónimo va a `/login?next=`), intégralo en `BookCard.jsx` y `BookDetailPage.jsx`, y crea `frontend/src/pages/MyFavoritesPage.jsx` con su estado vacío «Explorar el catálogo».
-- [ ] T085 [US6] Crea `frontend/src/components/RatingStars.jsx` (lectura y entrada accesible con `radiogroup`), `ReviewList.jsx` (marca «Historial» en las no vigentes), `ReviewForm.jsx` y `ReportDialog.jsx` (motivos de `GET /config`; «Otro» exige descripción). Intégralos en `BookDetailPage.jsx`, dividiéndola si se acerca a 300 líneas, y crea `frontend/src/pages/MyReviewsPage.jsx`.
-- [ ] T086 [US5] Activa en `ProfilePage` los enlaces a favoritos, reservas y reseñas. Registra `/me/favorites` y `/me/reviews` y los enlaces de `NavBar`. Amplía `seedDemo.js` con favoritos y reseñas de ejemplo solo si existen cuentas demo (T054).
+- [x] T078 [P] [US5] Crea `backend/src/models/Favorite.js`, `backend/src/models/Review.js` y `backend/src/models/ReviewReport.js` según [data-model.md](./data-model.md#review-reviews-nueva): `rating` «Entero de 1 a 5», `comment` «De 1 a 2000 caracteres», `status` `visible`, `hidden` o `deleted`, `reason` `harassment`, `spam`, `offensive`, `false_information`, `off_topic` u `other`, `description` «Obligatorio si `reason = other`; 1–500», `resolution` `hidden`, `unhidden`, `deleted` o `dismissed`, y todos los índices.
+- [x] T079 [US5] Crea `backend/src/services/favoriteService.js` (`addFavorite` y `removeFavorite` con `$inc` condicional, research V2-R11), `backend/src/controllers/favoritesController.js` y `backend/src/routes/favoritesRoutes.js`. En `booksController.js`, aplica `optionalAuthenticate` y calcula `is_favorite` con una sola consulta por página (T112 de V1).
+- [x] T080 [US6] Crea `backend/src/services/ratingService.js` (`recomputeBookRating`, research V2-R10), `backend/src/validators/reviewValidators.js`, `backend/src/controllers/reviewsController.js` (`listForBook` con `is_current`, `create`, `listMine`, `update` y `remove`) y `backend/src/routes/reviewsRoutes.js` (`/books/:id/reviews` y `/reviews`). En `profileController.updateProfile`, actualiza `author_name`.
+- [x] T081 [US7] Crea `backend/src/controllers/reviewReportsController.js` (`create`) y su ruta `POST /reviews/:id/reports`. Añade `report_reasons` y `min_top_rated_users` a `configController.getConfig`.
+- [x] T082 [US5] Extiende `cascadeService.deleteBookCascade` para que borre los `Favorite`, las `Review` y los `ReviewReport` del libro, y `getDeletionImpact` para que cuente `favorites` y `reviews`.
+- [x] T083 [P] [US5] Crea `frontend/src/services/favoritesService.js`, `frontend/src/services/reviewsService.js` y `frontend/src/hooks/useFavorites.js` y `frontend/src/hooks/useReviews.js`.
+- [x] T084 [US5] Crea `frontend/src/components/FavoriteButton.jsx` (`aria-pressed`; un anónimo va a `/login?next=`), intégralo en `BookCard.jsx` y `BookDetailPage.jsx`, y crea `frontend/src/pages/MyFavoritesPage.jsx` con su estado vacío «Explorar el catálogo».
+- [x] T085 [US6] Crea `frontend/src/components/RatingStars.jsx` (lectura y entrada accesible con `radiogroup`), `ReviewList.jsx` (marca «Historial» en las no vigentes), `ReviewForm.jsx` y `ReportDialog.jsx` (motivos de `GET /config`; «Otro» exige descripción). Intégralos en `BookDetailPage.jsx`, dividiéndola si se acerca a 300 líneas, y crea `frontend/src/pages/MyReviewsPage.jsx`.
+- [x] T086 [US5] Activa en `ProfilePage` los enlaces a favoritos, reservas y reseñas. Registra `/me/favorites` y `/me/reviews` y los enlaces de `NavBar`. Amplía `seedDemo.js` con favoritos y reseñas de ejemplo solo si existen cuentas demo (T054).
 
 **Checkpoint (fin de M5)**: favoritos, reseñas y reportes completos; consistencia en verde; informe del módulo.
 
