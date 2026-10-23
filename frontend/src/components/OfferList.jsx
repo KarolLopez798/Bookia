@@ -3,6 +3,7 @@
 import { ClockIcon, MapPinIcon, PhoneIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { formatPrice } from '../utils/formatPrice.js';
 import { AvailabilityBadge } from './AvailabilityBadge.jsx';
+import { ReserveButton } from './ReserveButton.jsx';
 
 const CONDITION_LABELS = { new: 'Nuevo', used: 'Usado' };
 
@@ -24,7 +25,8 @@ export function NoStockNotice() {
   );
 }
 
-export function OfferList({ offers, currency }) {
+/** Con `book` ({id, title}), cada oferta ofrece reservar (M4, FR-012). */
+export function OfferList({ offers, currency, book }) {
   const anyAvailable = offers.some((offer) => offer.available > 0);
   return (
     <div className="flex flex-col gap-3">
@@ -54,6 +56,7 @@ export function OfferList({ offers, currency }) {
                   {formatPrice(offer.price_cents, currency)}
                 </span>
                 <AvailabilityBadge available={offer.available} />
+                {book && <ReserveButton book={book} offer={offer} currency={currency} />}
               </div>
             </li>
           ))}

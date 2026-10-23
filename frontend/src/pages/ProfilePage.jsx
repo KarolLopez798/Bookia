@@ -22,7 +22,7 @@ const SUBMIT =
 // Secciones del lector: con `to` ya existen; las demás llegan en los módulos siguientes
 const READER_SECTIONS = [
   { label: 'Favoritos' },
-  { label: 'Reservas' },
+  { label: 'Reservas', to: '/me/reservations' },
   { label: 'Reseñas publicadas' },
   { label: 'Solicitar cuenta de librería', to: '/me/storeApplication' },
 ];

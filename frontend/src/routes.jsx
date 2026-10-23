@@ -1,13 +1,16 @@
 // Tabla de rutas de la SPA (specs/002-bookia-v2/contracts/ui-routes.md; crece en cada módulo)
 import { Layout } from './components/Layout.jsx';
 import { RequireAdmin } from './components/RequireAdmin.jsx';
+import { RequireAuth } from './components/RequireAuth.jsx';
 import { RequireRole } from './components/RequireRole.jsx';
 import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { CategoriesPage } from './pages/CategoriesPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { MyReservationsPage } from './pages/MyReservationsPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { StoreApplicationPage } from './pages/StoreApplicationPage.jsx';
@@ -19,6 +22,7 @@ import { BookFormPage } from './pages/admin/BookFormPage.jsx';
 import { ProposeBookPage } from './pages/store/ProposeBookPage.jsx';
 import { StoreDashboardPage } from './pages/store/StoreDashboardPage.jsx';
 import { StoreInventoryPage } from './pages/store/StoreInventoryPage.jsx';
+import { StoreReservationsPage } from './pages/store/StoreReservationsPage.jsx';
 import { StoreSettingsPage } from './pages/store/StoreSettingsPage.jsx';
 
 export const routes = [
@@ -37,7 +41,12 @@ export const routes = [
         children: [
           { path: 'me', element: <ProfilePage /> },
           { path: 'me/storeApplication', element: <StoreApplicationPage /> },
+          { path: 'me/reservations', element: <MyReservationsPage /> },
         ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [{ path: 'notifications', element: <NotificationsPage /> }],
       },
       {
         path: 'store',
@@ -46,6 +55,7 @@ export const routes = [
           { index: true, element: <StoreDashboardPage /> },
           { path: 'inventory', element: <StoreInventoryPage /> },
           { path: 'inventory/propose', element: <ProposeBookPage /> },
+          { path: 'reservations', element: <StoreReservationsPage /> },
           { path: 'settings', element: <StoreSettingsPage /> },
         ],
       },

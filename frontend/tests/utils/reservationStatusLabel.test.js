@@ -18,7 +18,7 @@ describe('reservationStatusLabel', () => {
   });
 
   it('traduce cada motivo de cierre y devuelve vacío sin motivo', () => {
-    expect(closeReasonLabel('user_cancelled')).toBe('La cancelaste tú');
+    expect(closeReasonLabel('user_cancelled')).toBe('La canceló el lector');
     expect(closeReasonLabel('store_cancelled')).toBe('La canceló la librería');
     expect(closeReasonLabel('store_rejected')).toBe('La rechazó la librería');
     expect(closeReasonLabel('store_suspended')).toBe('La librería está suspendida');

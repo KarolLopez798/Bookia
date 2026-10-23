@@ -14,4 +14,10 @@ export const assignStoreOwner = (id, userId) =>
 
 export const getStoreDeletionImpact = (id) => apiRequest(`${storePath(id)}/deletionImpact`);
 
+// Suspender exige un motivo (FR-036); activar no lleva cuerpo
+export const suspendStore = (id, reason) =>
+  apiRequest(`${storePath(id)}/suspend`, { method: 'POST', body: { reason } });
+
+export const activateStore = (id) => apiRequest(`${storePath(id)}/activate`, { method: 'POST' });
+
 export const deleteStore = (id) => apiRequest(storePath(id), { method: 'DELETE' });

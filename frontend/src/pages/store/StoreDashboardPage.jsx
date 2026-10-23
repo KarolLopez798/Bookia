@@ -1,16 +1,19 @@
-// Panel de la librería (/store): estado, datos y accesos. Las reservas pendientes llegan en M4
+// Panel de la librería (/store): estado, datos, reservas pendientes (M4) y accesos
 import {
   BooksIcon,
+  BookmarkSimpleIcon,
   ClockIcon,
   GearIcon,
   MapPinIcon,
   PhoneIcon,
   PlusIcon,
 } from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { StoreSuspendedNotice } from '../../components/StoreSuspendedNotice.jsx';
 import { useMyStore } from '../../hooks/useMyStore.js';
+import { listStoreReservations } from '../../services/reservationsService.js';
 
 const CARD = 'flex flex-col gap-3 rounded-3xl border border-line bg-white p-6 sm:p-7';
 const ACTION =
@@ -22,6 +25,36 @@ function InfoLine({ icon: Icon, children }) {
       <Icon weight="duotone" size={18} className="mt-0.5 flex-none" aria-hidden="true" />
       <span>{children}</span>
     </span>
+  );
+}
+
+/** Acceso a las reservas con el número de solicitudes pendientes de respuesta. */
+function PendingReservationsLink() {
+  const [pending, setPending] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    listStoreReservations({ status: 'pending' })
+      .then((result) => active && setPending(result.total))
+      .catch(() => {
+        // Sin el número, el acceso sigue funcionando
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  let detail = '';
+  if (pending === 0) detail = 'Sin solicitudes pendientes';
+  else if (pending) detail = `${pending} ${pending === 1 ? 'pendiente' : 'pendientes'}`;
+  return (
+    <Link to="/store/reservations" className={ACTION}>
+      <BookmarkSimpleIcon weight="duotone" size={28} aria-hidden="true" />
+      <span className="flex flex-col">
+        Reservas
+        {detail && <span className="text-sm font-semibold text-muted">{detail}</span>}
+      </span>
+    </Link>
   );
 }
 
@@ -73,7 +106,8 @@ export function StoreDashboardPage() {
         </p>
       </section>
 
-      <nav aria-label="Gestión de la librería" className="grid gap-3 sm:grid-cols-3">
+      <nav aria-label="Gestión de la librería" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <PendingReservationsLink />
         <Link to="/store/inventory" className={ACTION}>
           <BooksIcon weight="duotone" size={28} aria-hidden="true" />
           Inventario
@@ -89,9 +123,6 @@ export function StoreDashboardPage() {
           Ajustes
         </Link>
       </nav>
-      <p className="rounded-[14px] border-2 border-dashed border-line px-4 py-3 text-muted">
-        Reservas pendientes <span className="text-sm">(próximamente)</span>
-      </p>
     </div>
   );
 }

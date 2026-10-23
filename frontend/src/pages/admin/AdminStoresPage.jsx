@@ -1,6 +1,6 @@
-// Administración de librerías (/admin/stores; FR-025): estado, propietario, número de libros,
-// asignar las tiendas de V1 sin propietario y retirarlas. En V2 las tiendas nacen al aprobar una
-// solicitud y su inventario lo gestiona la propia librería. Suspender y activar llegan en M4
+// Administración de librerías (/admin/stores; FR-025 y FR-036): estado, propietario, número de
+// libros, suspender o activar (M4), asignar las tiendas de V1 sin propietario y retirarlas. En V2
+// las tiendas nacen al aprobar una solicitud y su inventario lo gestiona la propia librería
 import { useCallback, useState } from 'react';
 import { BooksIcon, ClockIcon, MapPinIcon, PhoneIcon, UserIcon } from '@phosphor-icons/react';
 import { useSearchParams } from 'react-router';
@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { Pagination } from '../../components/Pagination.jsx';
+import { StoreStatusDialog } from '../../components/StoreStatusDialog.jsx';
 import { Toast } from '../../components/Toast.jsx';
 import { useAdminList } from '../../hooks/useAdminList.js';
 import { useToast } from '../../hooks/useToast.js';
@@ -19,6 +20,14 @@ const STATUS_LABELS = { active: 'Activa', suspended: 'Suspendida' };
 function impactText(books) {
   if (books === 0) return 'No tiene libros en su inventario.';
   return `Se retirarán ${books} ${books === 1 ? 'oferta' : 'ofertas'} de este establecimiento.`;
+}
+
+// Las reservas activas se cancelan con aviso al lector (research V2-R15)
+function reservationsImpactText(active = 0) {
+  if (active === 0) return '';
+  return active === 1
+    ? 'Se cancelará 1 reserva activa y se avisará al lector.'
+    : `Se cancelarán ${active} reservas activas y se avisará a los lectores.`;
 }
 
 function InfoLine({ icon: Icon, children }) {
@@ -41,6 +50,7 @@ export function AdminStoresPage() {
   const toast = useToast();
   const [deletion, setDeletion] = useState(null);
   const [assigning, setAssigning] = useState(null);
+  const [changingStatus, setChangingStatus] = useState(null);
 
   async function askDelete(store) {
     setDeletion({ store, impact: null, error: null, busy: false });
@@ -133,6 +143,18 @@ export function AdminStoresPage() {
                   {store.books} {store.books === 1 ? 'libro' : 'libros'} en inventario
                 </InfoLine>
                 <div className="mt-1.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setChangingStatus(store)}
+                    aria-label={`${store.status === 'active' ? 'Suspender' : 'Activar'} ${store.name}`}
+                    className={`min-h-10.5 rounded-full border-2 px-4 font-bold ${
+                      store.status === 'active'
+                        ? 'border-danger text-danger hover:bg-danger-bg'
+                        : 'border-navy text-navy hover:bg-navy/5'
+                    }`}
+                  >
+                    {store.status === 'active' ? 'Suspender' : 'Activar'}
+                  </button>
                   {!store.owner && (
                     <button
                       type="button"
@@ -168,6 +190,15 @@ export function AdminStoresPage() {
           reload();
         }}
       />
+      <StoreStatusDialog
+        store={changingStatus}
+        onClose={() => setChangingStatus(null)}
+        onDone={(message) => {
+          setChangingStatus(null);
+          toast.show(message);
+          reload();
+        }}
+      />
       <ConfirmDialog
         open={Boolean(deletion)}
         title={deletion ? `¿Retirar «${deletion.store.name}»?` : ''}
@@ -184,6 +215,11 @@ export function AdminStoresPage() {
             <strong>{impactText(deletion.impact.books)}</strong> Los libros siguen en el catálogo
             {deletion.store.owner ? ' y la cuenta propietaria vuelve a ser de lector' : ''}. Esta
             acción no se puede deshacer, aunque quedará registrada en la auditoría.
+            {deletion.impact.active_reservations > 0 && (
+              <strong className="mt-2 block">
+                {reservationsImpactText(deletion.impact.active_reservations)}
+              </strong>
+            )}
           </p>
         ) : (
           !deletion?.error && <p className="text-muted">Comprobando su inventario…</p>
