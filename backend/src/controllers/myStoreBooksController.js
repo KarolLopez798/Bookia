@@ -1,12 +1,18 @@
 // Inventario de la librería de la sesión: ofertas con stock, precio y ficha local (FR-021, FR-022).
 // Toda consulta filtra por req.store._id: un :bookId que no está en esta tienda responde 404,
-// aunque el libro exista en otra (FR-024)
+// aunque el libro exista en otra (FR-024). Los precios de más de $3,000.00 esperan la revisión
+// del administrador (T111)
 import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
 import { Reservation } from '../models/Reservation.js';
 import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
 import { refreshBookOffers } from '../services/offerStatsService.js';
+import {
+  cancelOfferReview,
+  planOfferPrice,
+  requestPriceReview,
+} from '../services/priceReviewService.js';
 import { lockActiveOwnStore } from '../services/storeGuardService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { containsRegExp } from '../utils/escapeRegExp.js';
@@ -43,6 +49,22 @@ const auditOffer = (req, action, offer, before, session) =>
     session,
   );
 
+/** Pide la revisión del precio si el plan la necesita o retira la pendiente si ya no hace falta. */
+async function syncOfferReview(req, bookId, price, plan, session) {
+  if (!plan.review) return cancelOfferReview(req.store._id, bookId, session);
+  return requestPriceReview(
+    {
+      kind: 'offer',
+      storeId: req.store._id,
+      bookId,
+      price,
+      previousPrice: plan.review.previousPrice,
+      userId: req.user._id,
+    },
+    session,
+  );
+}
+
 async function loadItem(offer) {
   const book = await Book.findById(offer.book_id).populate(AUTHORS_POPULATE).lean();
   return toStoreBookItem(offer, book);
@@ -71,15 +93,17 @@ export async function listMyBooks(req, res) {
 }
 
 export async function addMyBook(req, res) {
-  const { book_id, ...fields } = req.validated.body;
+  const { book_id, store_price_cents: price, ...fields } = req.validated.body;
+  const plan = planOfferPrice(null, price);
   const offer = await runInTransaction(async (session) => {
     await lockStore(req, session);
     const book = await Book.findById(book_id, { title: 1 }).session(session);
     if (!book) throw notFound('Libro no encontrado');
     const [created] = await StoreBook.create(
-      [{ ...fields, store_id: req.store._id, book_id: book._id }],
+      [{ ...fields, ...plan.set, store_id: req.store._id, book_id: book._id }],
       { session },
     );
+    await syncOfferReview(req, book._id, price, plan, session);
     await refreshBookOffers(book._id, session);
     await auditOffer(req, 'create', created, null, session);
     return created;
@@ -101,6 +125,8 @@ export async function updateMyBook(req, res) {
       );
     }
     const before = current.toObject();
+    const { store_price_cents: price, ...rest } = changes;
+    const plan = price === undefined ? null : planOfferPrice(current, price);
     // Actualización condicional: una reserva aceptada a la vez no puede dejar el stock por debajo
     const filter = { _id: current._id };
     if (changes.stock !== undefined) {
@@ -108,7 +134,7 @@ export async function updateMyBook(req, res) {
     }
     const updated = await StoreBook.findOneAndUpdate(
       filter,
-      { $set: changes },
+      { $set: { ...rest, ...plan?.set } },
       { new: true, runValidators: true, session },
     );
     if (!updated) {
@@ -118,6 +144,7 @@ export async function updateMyBook(req, res) {
         'Hay unidades reservadas por encima de ese stock',
       );
     }
+    if (plan) await syncOfferReview(req, updated.book_id, price, plan, session);
     await refreshBookOffers(updated.book_id, session);
     await auditOffer(req, 'update', updated, before, session);
     return updated;
@@ -150,6 +177,7 @@ export async function removeMyBook(req, res) {
       );
     }
     await current.deleteOne({ session });
+    await cancelOfferReview(req.store._id, current.book_id, session);
     await refreshBookOffers(current.book_id, session);
     await auditOffer(req, 'delete', current, current, session);
   });

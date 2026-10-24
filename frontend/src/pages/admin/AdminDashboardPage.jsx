@@ -1,6 +1,11 @@
 // Panel de administración (/admin). Versión mínima de M3 con los accesos a cada sección; M6 añade
 // los contadores de solicitudes y reportes pendientes (contracts/ui-routes.md)
-import { BooksIcon, ClipboardTextIcon, StorefrontIcon } from '@phosphor-icons/react';
+import {
+  BooksIcon,
+  ClipboardTextIcon,
+  CurrencyDollarIcon,
+  StorefrontIcon,
+} from '@phosphor-icons/react';
 import { Link } from 'react-router';
 
 const SECTIONS = [
@@ -21,6 +26,12 @@ const SECTIONS = [
     label: 'Solicitudes',
     text: 'Aprobar o rechazar cuentas de librería.',
     icon: ClipboardTextIcon,
+  },
+  {
+    to: '/admin/prices',
+    label: 'Precios',
+    text: 'Revisar los precios de más de $3,000.00 que proponen las librerías.',
+    icon: CurrencyDollarIcon,
   },
 ];
 

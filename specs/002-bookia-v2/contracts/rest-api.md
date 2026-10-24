@@ -34,7 +34,7 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 
 | Método y ruta | Acceso | Respuesta |
 |---|---|---|
-| `GET /config` | público | `{"currency", "max_active_reservations", "pending_ttl_days", "pickup_window": {"min": 1, "max": 14, "default": 3}, "report_reasons": [{"code", "label"}], "min_top_rated_users": 5, "notification_poll_ms": 60000}` (`notification_poll_ms`: decisión de M4, V2-R18) |
+| `GET /config` | público | `{"currency", "max_active_reservations", "pending_ttl_days", "pickup_window": {"min": 1, "max": 14, "default": 3}, "report_reasons": [{"code", "label"}], "min_top_rated_users": 5, "notification_poll_ms": 60000, "cover_hosts": ["covers.openlibrary.org"]}` (`notification_poll_ms`: decisión de M4, V2-R18; `cover_hosts`: T108, V2-R19) |
 | `GET /genres` | público | Sin cambios: son las categorías. |
 
 ## Autenticación y perfil (M1)
@@ -90,13 +90,15 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 
 `:bookId` identifica siempre un libro **del inventario de la librería de la sesión**.
 
+Topes (T109 y T110): `stock` de 0 a 50 y precios de 0 a 1 000 000 centavos. Los mismos topes de precio valen para `price_cents` en `POST /books` y `PATCH /books/:id`, y `cover_url` debe usar un dominio de `COVER_HOSTS` (T108). Si una librería propone en `POST /books` un `price_cents` de más de $3,000.00, el libro se crea sin precio de referencia y la respuesta incluye `pending_price_cents` (T111).
+
 | Método y ruta | Acceso | Entrada | Respuesta |
 |---|---|---|---|
 | `GET /myStore` | librería | — | `MyStore` = `{"id", "name", "address", "opening_hours", "phone", "status", "suspension_reason", "pickup_window_days"}` |
 | `PATCH /myStore` | librería **activa** | `{"opening_hours"?, "phone"?, "pickup_window_days"?}` | `200 MyStore`. Auditado. |
-| `GET /myStore/books` | librería | `q?`, `page?`, `limit?` | Página de `StoreBookItem` (con los campos locales) |
-| `POST /myStore/books` | librería **activa** | `{"book_id", "stock", "store_price_cents", "local_description"?, "edition_notes"?, "item_condition"?}` | `201`. `409 ALREADY_ASSOCIATED`. Auditado. |
-| `PATCH /myStore/books/:bookId` | librería **activa** | Los mismos campos, parciales | `200`. `409 STOCK_BELOW_RESERVED`. Auditado. |
+| `GET /myStore/books` | librería | `q?`, `page?`, `limit?` | Página de `StoreBookItem` (con los campos locales, `is_listed` y `pending_price_cents`) |
+| `POST /myStore/books` | librería **activa** | `{"book_id", "stock", "store_price_cents", "local_description"?, "edition_notes"?, "item_condition"?}` | `201`. `409 ALREADY_ASSOCIATED`. Auditado. Un precio de más de $3,000.00 deja la oferta sin publicar (`is_listed: false`) hasta la revisión (T111). |
+| `PATCH /myStore/books/:bookId` | librería **activa** | Los mismos campos, parciales | `200`. `409 STOCK_BELOW_RESERVED`. Auditado. Una subida por encima de $3,000.00 queda en `pending_price_cents` (T111). |
 | `DELETE /myStore/books/:bookId` | librería **activa** | — | `204`. `409 HAS_ACTIVE_RESERVATIONS`. Auditado. |
 | `GET /myStore/reservations` | librería | `status?`, `page?`, `limit?` | Página de `Reservation` con `reader: {name}` (sin correo) |
 | `POST /myStore/reservations/:id/accept` | librería **activa** | — | `200`. `409 OUT_OF_STOCK` o `INVALID_TRANSITION`. |
@@ -131,11 +133,21 @@ Los de V1 siguen vigentes: `OUT_OF_STOCK`, `RESERVATION_LIMIT`, `DUPLICATE_RESER
 | `GET /stores/:id` | admin | — | `AdminStore` |
 | `POST /stores/:id/suspend` | admin | `{"reason"}` | `200`. Efectos de V2-R14. Auditado. |
 | `POST /stores/:id/activate` | admin | — | `200`. Auditado. |
-| `POST /stores/:id/assignOwner` | admin | `{"user_id"}` | `200`. `409 STORE_HAS_OWNER`. Auditado. |
+| `POST /stores/:id/assignOwner` | admin | `{"user_id"}` | `200`. `409 STORE_HAS_OWNER`. `400` en `user_id` si el lector no tiene una solicitud pendiente; esa solicitud pasa a aprobada con esta tienda y el lector recibe el aviso (T112). Auditado. |
 | `GET /stores/:id/deletionImpact` | admin | — | `{"books", "active_reservations", "pending_reservations"}` (`pending_reservations`, las que rechazaría una suspensión: decisión de M4, V2-R18) |
 | `DELETE /stores/:id` | admin | — | `204`. Cascada de V2-R15. Auditado. |
 
 En V2 desaparecen de `/stores` las rutas de V1 para crear y editar tiendas y gestionar inventario: las tiendas se crean al aprobar una solicitud y su inventario lo gestiona la propia librería.
+
+## Revisión de precios (fase 7b, T111)
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `GET /priceReviews` | admin | `status?` (`pending`, `approved` o `rejected`), `page?`, `limit?` | Página de `PriceReview`; las pendientes, de la más antigua a la más reciente |
+| `POST /priceReviews/:id/approve` | admin | — | `200 PriceReview`. Publica el precio. `409 REVIEW_DECIDED` o `REVIEW_TARGET_GONE`. Auditado y con aviso. |
+| `POST /priceReviews/:id/reject` | admin | `{"reason"}` (1 a 200 caracteres) | `200 PriceReview`. `409 REVIEW_DECIDED` o `REVIEW_TARGET_GONE`. Auditado y con un aviso que incluye el motivo. |
+
+`PriceReview` = `{"id", "kind", "status", "store": {"id", "name"} \| null, "book": {"id", "title"} \| null, "requested_price_cents", "previous_price_cents", "rejection_reason", "decided_at", "created_at"}`
 
 ## Favoritos (M5)
 

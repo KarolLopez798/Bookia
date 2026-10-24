@@ -30,7 +30,7 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 
 | Ruta | Página |
 |---|---|
-| `/notifications` | `NotificationsPage`; en la cabecera, `NotificationBell` con el contador |
+| `/notifications` | `NotificationsPage` («Ver todas»); en la cabecera, `NotificationBell` con el contador despliega `NotificationsPanel` en la misma página (T106) |
 | `/account` | `ProfilePage` reducido para librería y administrador (nombre y contraseña) |
 
 ## Librería (`RequireRole(['store'])`)
@@ -38,7 +38,7 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 | Ruta | Página |
 |---|---|
 | `/store` | `StoreDashboardPage`: estado (aviso si está suspendida), reservas pendientes y accesos |
-| `/store/inventory` | `StoreInventoryPage`: stock, precio y ficha local editables, y alta de libros del catálogo |
+| `/store/inventory` | `StoreInventoryPage`: stock, precio y ficha local editables, y alta de libros del catálogo. Anuncia los precios en revisión (T111) |
 | `/store/inventory/propose` | `ProposeBookPage`: formulario de libro con la comprobación de duplicados previa |
 | `/store/reservations` | `StoreReservationsPage`: aceptar, rechazar, cancelar con motivo y confirmar recogida |
 | `/store/settings` | `StoreSettingsPage`: horario, teléfono y plazo de recogida |
@@ -49,6 +49,7 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 |---|---|
 | `/admin` | `AdminDashboardPage`: contadores de solicitudes y reportes pendientes, y accesos. En M3 es una versión mínima con los accesos a Libros, Librerías y Solicitudes; M6 añade los contadores y el resto de secciones (decisión de M3, 2026-10-22). |
 | `/admin/applications` | `ApplicationsPage` |
+| `/admin/prices` | `PriceReviewsPage`: aprobar, o rechazar con un motivo, los precios de más de $3,000.00 de las librerías (T111) |
 | `/admin/stores` | `AdminStoresPage`: suspender, activar, asignar propietario y retirar |
 | `/admin/books`, `/admin/books/new`, `/admin/books/:id/edit` | Las de V1, adaptadas (ISBN opcional, portada, duplicados) |
 | `/admin/reports` | `ReportsPage`: moderación |

@@ -233,4 +233,37 @@ describe('StoreInventoryPage', () => {
       store_price_cents: 18000,
     });
   });
+
+  it('anuncia los precios en revisión y avisa al guardar un precio que la necesita (T111)', async () => {
+    myStore.listMyBooks.mockResolvedValue(
+      page([
+        item({ pending_price_cents: 400000, is_listed: true }),
+        item({
+          book_id: 'b3',
+          title: 'Rayuela',
+          store_price_cents: 350000,
+          pending_price_cents: 350000,
+          is_listed: false,
+        }),
+      ]),
+    );
+    myStore.updateMyBook.mockResolvedValue(item({ pending_price_cents: 450000 }));
+    renderPage();
+    const user = userEvent.setup();
+    expect(
+      await screen.findByText('Precio de $4,000.00 en revisión; se sigue mostrando $199.00'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Sin publicar: el precio de $3,500.00 espera la revisión del administrador'),
+    ).toBeInTheDocument();
+    // El campo muestra el precio pedido, no el publicado
+    expect(screen.getByLabelText('Precio de Pedro Páramo')).toHaveValue('4000.00');
+
+    await user.click(screen.getByRole('button', { name: 'Guardar Pedro Páramo' }));
+    expect(
+      await screen.findByText(
+        'Inventario actualizado. El precio nuevo espera la revisión del administrador',
+      ),
+    ).toBeInTheDocument();
+  });
 });

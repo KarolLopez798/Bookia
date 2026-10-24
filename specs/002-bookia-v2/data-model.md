@@ -75,8 +75,13 @@ User 1──* Notification              AuditLog ··· referencia blanda a cual
 | `edition_notes` | **Nuevo**. Opcional, hasta 300 caracteres (por ejemplo, «Tapa dura, 2019»). |
 | `item_condition` | **Nuevo**. Enum `new` o `used`; por defecto `new`. |
 | `reserved_count` | Ahora cuenta **solo las reservas aceptadas** (V2-R7). Invariante `0 ≤ reserved_count ≤ stock`. |
+| `stock` | Como mucho **50** unidades (T109, V2-R19). |
+| `is_listed` | **Nuevo** (T111). Boolean, por defecto `true`; `false` mientras una oferta nueva espera la revisión de su precio. Las ofertas anteriores no lo tienen y cuentan como publicadas. |
+| `pending_price_cents` | **Nuevo** (T111). Entero o `null`: el precio que espera la revisión; mientras tanto se publica `store_price_cents`. |
 
 - `available = stock − reserved_count` y `effective_price_cents = store_price_cents`.
+- Ningún precio supera $10,000.00 (1 000 000 centavos), ni `store_price_cents` ni `Book.price_cents` (T110).
+- La ficha pública, los resúmenes de ofertas y las reservas solo usan las ofertas con `is_listed ≠ false` (T111).
 - Cualquier cambio llama a `refreshBookOffers(book_id)` en la misma transacción.
 - La edición de `stock` usa una actualización condicional `{reserved_count: {$lte: nuevoStock}}`, lo que corrige la deuda número 2 de la auditoría.
 
@@ -144,12 +149,28 @@ pending ────────────────────────
 
 Cada transición es una actualización condicional sobre el `status` de origen. Las demás transiciones responden `409 INVALID_TRANSITION`.
 
+## PriceReview (`price_reviews`): nueva (T111, V2-R19)
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `kind` | enum | `offer` (precio de una oferta) o `reference` (precio de referencia de un libro propuesto). |
+| `store_id` | ObjectId → Store | Obligatorio: la librería que pide el precio. |
+| `book_id` | ObjectId → Book | Obligatorio. |
+| `requested_by` | ObjectId → User | La cuenta que lo pidió. |
+| `requested_price_cents` | Integer | Obligatorio; por encima de 300 000 y hasta 1 000 000. |
+| `previous_price_cents` | Integer \| null | Precio publicado al pedirlo; `null` en un alta o en un precio de referencia. |
+| `status` | enum | `pending` → `approved` \| `rejected`, una sola vez. |
+| `rejection_reason` | String \| null | De 1 a 200 caracteres; obligatorio al rechazar. |
+| `decided_by`, `decided_at` | ObjectId, Date | |
+
+- **Índices**: único parcial `{kind: 1, store_id: 1, book_id: 1}` con `status: 'pending'`, `{status: 1, created_at: -1}`, `{book_id: 1}` y `{store_id: 1}`.
+
 ## Notification (`notifications`): nueva
 
 | Campo | Tipo | Reglas |
 |---|---|---|
 | `user_id` | ObjectId → User | Obligatorio. |
-| `type` | enum | `reservation_requested`, `reservation_accepted`, `reservation_rejected`, `reservation_cancelled`, `reservation_expired`, `reservation_picked_up`, `application_approved`, `application_rejected` o `store_suspended` (destinatario: la cuenta de la librería suspendida). |
+| `type` | enum | `reservation_requested`, `reservation_accepted`, `reservation_rejected`, `reservation_cancelled`, `reservation_expired`, `reservation_picked_up`, `application_approved`, `application_rejected`, `store_suspended` (destinatario: la cuenta de la librería suspendida), `price_review_approved` o `price_review_rejected` (destinatario: la librería que pidió el precio, T111). |
 | `message` | String | Hasta 300 caracteres, en español. |
 | `link` | String \| null | Ruta de la SPA (por ejemplo, `/me/reservations`). |
 | `entity_type`, `entity_id` | String, ObjectId | La referencia. |
@@ -194,7 +215,7 @@ Igual que el diseño de V1: `{user_id, book_id}` con un índice único `{user_id
 
 ## AuditLog (`audit_logs`): cambios
 
-- `entity_type` se amplía con `store_application`, `review` y `review_report`.
+- `entity_type` se amplía con `store_application`, `review`, `review_report` y `price_review` (T111).
 - `action` se amplía con `approve`, `reject`, `suspend`, `activate`, `assign_owner`, `hide`, `unhide`, `delete_permanent`, `dismiss` y `password_change` (ver V2-R13).
 - Además del filtrado de V1, nunca se guardan `token_version` ni, en `delete_permanent`, el `comment` de la reseña.
 
@@ -211,6 +232,9 @@ Igual que el diseño de V1: `{user_id, book_id}` con un índice único `{user_id
 | Ocultar, volver a mostrar o eliminar una reseña | `review` | `hide` / `unhide` / `delete_permanent` |
 | Descartar un reporte | `review_report` | `dismiss` |
 | Cambio de contraseña | `user` | `password_change` (sin valores) |
+| Pedir o cambiar un precio alto (T111) | `price_review` | `create` / `update` |
+| Aprobar o rechazar un precio alto (T111) | `price_review` | `approve` / `reject` (y `update` o `delete` sobre `store_book`, o `update` sobre `book`) |
+| Asignar una tienda a un lector con solicitud (T112) | `store_application` | `approve` (además de `assign_owner` y `role_change`) |
 
 ## Migración de V1 a V2
 

@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
 import { Favorite } from '../models/Favorite.js';
+import { PriceReview } from '../models/PriceReview.js';
 import { Review } from '../models/Review.js';
 import { ReviewReport } from '../models/ReviewReport.js';
 import { Store } from '../models/Store.js';
@@ -39,8 +40,9 @@ export async function deleteBookCascade(bookId, actorId, session) {
   await closeActiveFor({ book_id: book._id }, 'book_removed', actorId, session);
   // Punto de extensión (US5 y US6): cancelar reservas activas y borrar favoritos del libro
   await deleteStoreBooks({ book_id: book._id }, actorId, () => book.title, session);
-  // M5: favoritos, reseñas y sus reportes (research V2-R15)
+  // M5: favoritos, reseñas y sus reportes (research V2-R15); T111: sus revisiones de precio
   await deleteBookCommunity(book._id, session);
+  await PriceReview.deleteMany({ book_id: book._id }, { session });
   await book.deleteOne({ session });
   await record(
     {
@@ -63,6 +65,7 @@ export async function deleteStoreCascade(storeId, actorId, session) {
   await closeActiveFor({ store_id: store._id }, 'store_removed', actorId, session);
   const bookIds = await StoreBook.distinct('book_id', { store_id: store._id }).session(session);
   await deleteStoreBooks({ store_id: store._id }, actorId, () => store.name, session);
+  await PriceReview.deleteMany({ store_id: store._id }, { session });
   await store.deleteOne({ session });
   // El propietario vuelve a ser lector y puede solicitar otra librería (decisión de M3)
   await releaseStoreOwner(store, actorId, session);

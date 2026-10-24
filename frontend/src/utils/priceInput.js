@@ -17,6 +17,12 @@ export function parsePrice(text) {
 export const MAX_PRICE_CENTS = 1_000_000;
 export const MAX_PRICE_ERROR = 'El precio no puede superar $10,000.00';
 
+// Umbral de backend/src/models/limits.js (T111): por encima, el precio de una librería espera la
+// revisión del administrador antes de publicarse
+export const PRICE_REVIEW_THRESHOLD_CENTS = 300_000;
+export const PRICE_REVIEW_NOTICE =
+  'Los precios de más de $3,000.00 los revisa el administrador antes de publicarse.';
+
 /** Como parsePrice, y además rechaza los precios por encima de MAX_PRICE_CENTS (T110). */
 export function parseCappedPrice(text) {
   const parsed = parsePrice(text);

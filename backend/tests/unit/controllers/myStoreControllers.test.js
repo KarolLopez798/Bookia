@@ -12,6 +12,11 @@ vi.mock('../../../src/services/transaction.js', () => ({
 }));
 vi.mock('../../../src/services/auditService.js', () => ({ record: vi.fn() }));
 vi.mock('../../../src/services/offerStatsService.js', () => ({ refreshBookOffers: vi.fn() }));
+vi.mock('../../../src/services/priceReviewService.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  cancelOfferReview: vi.fn(),
+  requestPriceReview: vi.fn(),
+}));
 vi.mock('../../../src/models/Reservation.js', () => ({
   Reservation: { countDocuments: vi.fn(() => ({ session: async () => 0 })) },
 }));

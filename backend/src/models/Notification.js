@@ -16,6 +16,9 @@ export const NOTIFICATION_TYPES = [
   'application_rejected',
   // Destinatario: la cuenta de la librería suspendida
   'store_suspended',
+  // Destinatario: la librería que propuso un precio alto (T111)
+  'price_review_approved',
+  'price_review_rejected',
 ];
 export const MAX_MESSAGE_LENGTH = 300;
 

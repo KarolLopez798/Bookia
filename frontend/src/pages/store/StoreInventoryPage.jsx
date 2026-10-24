@@ -55,7 +55,11 @@ export function StoreInventoryPage() {
   const saveItem = useCallback(
     async (item, input) => {
       const saved = await updateMyBook(item.book_id, input);
-      toast.show('Inventario actualizado');
+      toast.show(
+        saved.pending_price_cents == null
+          ? 'Inventario actualizado'
+          : 'Inventario actualizado. El precio nuevo espera la revisión del administrador',
+      );
       reload();
       return saved;
     },
@@ -110,8 +114,12 @@ export function StoreInventoryPage() {
       ) : (
         <AddInventoryBookForm
           initialBook={preselected}
-          onAdded={() => {
-            toast.show('Libro añadido a tu inventario');
+          onAdded={(created) => {
+            toast.show(
+              created?.pending_price_cents == null
+                ? 'Libro añadido a tu inventario'
+                : 'Libro añadido. No se publicará hasta que el administrador revise su precio',
+            );
             reload();
           }}
         />

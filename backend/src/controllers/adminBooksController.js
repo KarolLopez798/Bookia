@@ -11,6 +11,7 @@ import { record } from '../services/auditService.js';
 import { resolveBookRefs } from '../services/bookRefsService.js';
 import { deleteBookCascade } from '../services/cascadeService.js';
 import { findDuplicates } from '../services/duplicateService.js';
+import { needsReview, requestPriceReview } from '../services/priceReviewService.js';
 import { lockActiveOwnStore } from '../services/storeGuardService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { HttpError, notFound } from '../utils/httpError.js';
@@ -66,6 +67,12 @@ export async function getDuplicates(req, res) {
 export async function createBook(req, res) {
   const { confirm_distinct, ...input } = req.validated.body;
   await assertNotDuplicate({ ...input, confirm_distinct });
+  // T111: el precio de referencia alto que propone una librería se publica tras la revisión
+  const pendingPrice =
+    req.store && input.price_cents != null && needsReview(input.price_cents)
+      ? input.price_cents
+      : null;
+  if (pendingPrice !== null) delete input.price_cents;
   const book = await runInTransaction(async (session) => {
     // T107: una librería solo da de alta libros si su tienda sigue activa al confirmar
     // (amplía la corrección B1 de la revisión de seguridad de M3)
@@ -86,9 +93,21 @@ export async function createBook(req, res) {
       },
       session,
     );
+    if (pendingPrice !== null) {
+      await requestPriceReview(
+        {
+          kind: 'reference',
+          storeId: req.store._id,
+          bookId: created._id,
+          price: pendingPrice,
+          userId: req.user._id,
+        },
+        session,
+      );
+    }
     return created;
   });
-  res.status(201).json(await loadBookDetail(book._id));
+  res.status(201).json({ ...(await loadBookDetail(book._id)), pending_price_cents: pendingPrice });
 }
 
 export async function updateBook(req, res) {

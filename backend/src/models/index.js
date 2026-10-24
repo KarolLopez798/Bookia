@@ -5,6 +5,7 @@ export { Book } from './Book.js';
 export { Favorite } from './Favorite.js';
 export { Genre } from './Genre.js';
 export { Notification } from './Notification.js';
+export { PriceReview } from './PriceReview.js';
 export { Publisher } from './Publisher.js';
 export { Reservation } from './Reservation.js';
 export { Review } from './Review.js';

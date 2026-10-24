@@ -99,6 +99,9 @@ export function toStoreBookItem(storeBook, book) {
     available: availableOf(storeBook),
     store_price_cents: storeBook.store_price_cents ?? null,
     effective_price_cents: effectivePriceOf(storeBook, book),
+    // T111: una oferta nueva sin publicar y el precio que espera la revisión del administrador
+    is_listed: storeBook.is_listed !== false,
+    pending_price_cents: storeBook.pending_price_cents ?? null,
     local_description: storeBook.local_description ?? null,
     edition_notes: storeBook.edition_notes ?? null,
     item_condition: storeBook.item_condition ?? 'new',
@@ -129,4 +132,22 @@ export function toStoreApplication(application, { withUser = false } = {}) {
     json.user = user?._id ? { id: String(user._id), name: user.name, email: user.email } : null;
   }
   return json;
+}
+
+/** PriceReview del contrato (T111), con la librería y el libro poblados. */
+export function toPriceReview(review) {
+  const store = review.store_id;
+  const book = review.book_id;
+  return {
+    id: String(review._id),
+    kind: review.kind,
+    status: review.status,
+    store: store?._id ? { id: String(store._id), name: store.name } : null,
+    book: book?._id ? { id: String(book._id), title: book.title } : null,
+    requested_price_cents: review.requested_price_cents,
+    previous_price_cents: review.previous_price_cents ?? null,
+    rejection_reason: review.rejection_reason ?? null,
+    decided_at: review.decided_at ?? null,
+    created_at: review.created_at,
+  };
 }

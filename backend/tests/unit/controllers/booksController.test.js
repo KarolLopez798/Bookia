@@ -6,6 +6,7 @@ vi.mock('../../../src/models/Genre.js', () => ({ Genre: { findOne: vi.fn() } }))
 vi.mock('../../../src/models/Store.js', () => ({ Store: { find: vi.fn() } }));
 vi.mock('../../../src/models/StoreBook.js', () => ({
   StoreBook: { find: vi.fn() },
+  listedOfferFilter: () => ({ is_listed: { $ne: false } }),
   availableOf: (sb) => sb.stock - sb.reserved_count,
   effectivePriceOf: (sb) => sb.store_price_cents,
 }));

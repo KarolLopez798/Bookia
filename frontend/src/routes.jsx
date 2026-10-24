@@ -21,6 +21,7 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
 import { AdminStoresPage } from './pages/admin/AdminStoresPage.jsx';
 import { ApplicationsPage } from './pages/admin/ApplicationsPage.jsx';
 import { BookFormPage } from './pages/admin/BookFormPage.jsx';
+import { PriceReviewsPage } from './pages/admin/PriceReviewsPage.jsx';
 import { ProposeBookPage } from './pages/store/ProposeBookPage.jsx';
 import { StoreDashboardPage } from './pages/store/StoreDashboardPage.jsx';
 import { StoreInventoryPage } from './pages/store/StoreInventoryPage.jsx';
@@ -77,6 +78,7 @@ export const routes = [
           { path: 'books/:id/edit', element: <BookFormPage /> },
           { path: 'stores', element: <AdminStoresPage /> },
           { path: 'applications', element: <ApplicationsPage /> },
+          { path: 'prices', element: <PriceReviewsPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

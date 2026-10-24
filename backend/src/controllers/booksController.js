@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
 import { Genre } from '../models/Genre.js';
 import { Store } from '../models/Store.js';
-import { StoreBook } from '../models/StoreBook.js';
+import { StoreBook, listedOfferFilter } from '../models/StoreBook.js';
 import { markFavorites } from '../services/favoriteService.js';
 import { containsRegExp } from '../utils/escapeRegExp.js';
 import { notFound } from '../utils/httpError.js';
@@ -57,12 +57,15 @@ export async function listBooks(req, res) {
   res.json({ ...result, items: await markFavorites(req.user, result.items.map(toBookSummary)) });
 }
 
-/** Carga el BookDetail del contrato: datos del libro y ofertas de las librerías activas. */
+/**
+ * Carga el BookDetail del contrato: datos del libro y ofertas publicadas de las librerías activas
+ * (una oferta nueva que espera la revisión de su precio no se muestra, T111).
+ */
 export async function loadBookDetail(bookId) {
   const book = await Book.findById(bookId).populate(BOOK_POPULATE).lean();
   if (!book) throw notFound('Libro no encontrado');
 
-  const storeBooks = await StoreBook.find({ book_id: book._id }).lean();
+  const storeBooks = await StoreBook.find({ book_id: book._id, ...listedOfferFilter() }).lean();
   const stores = storeBooks.length
     ? await Store.find({
         _id: mongoose.trusted({ $in: storeBooks.map((sb) => sb.store_id) }),

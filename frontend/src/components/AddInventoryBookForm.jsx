@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { addMyBook } from '../services/myStoreService.js';
 import { listBooks } from '../services/booksService.js';
 import { apiFieldErrors } from '../utils/bookForm.js';
+import { PRICE_REVIEW_NOTICE } from '../utils/priceInput.js';
 import { parseInventoryInput } from '../utils/storeForm.js';
 import { authorNames } from './BookCard.jsx';
 import { EntityPicker } from './EntityPicker.jsx';
@@ -39,9 +40,9 @@ export function AddInventoryBookForm({ initialBook, onAdded }) {
 
     setSubmitting(true);
     try {
-      await addMyBook({ book_id: form.book.id, ...input });
+      const created = await addMyBook({ book_id: form.book.id, ...input });
       setForm(emptyForm());
-      onAdded();
+      onAdded(created);
     } catch (error) {
       const fieldErrors = apiFieldErrors(error);
       setErrors(Object.keys(fieldErrors).length > 0 ? fieldErrors : { book_id: error.message });
@@ -57,6 +58,7 @@ export function AddInventoryBookForm({ initialBook, onAdded }) {
       className="flex flex-wrap items-start gap-3.5 rounded-[20px] border border-accent-line bg-accent-soft p-5.5"
     >
       <h2 className="flex-[1_1_100%] font-display text-[22px] font-semibold">Añadir libro</h2>
+      <p className="-mt-2 flex-[1_1_100%] text-sm text-muted">{PRICE_REVIEW_NOTICE}</p>
       <div className="min-w-0 flex-[999_1_320px]">
         <EntityPicker
           label="Libro (busca por título o autor)"

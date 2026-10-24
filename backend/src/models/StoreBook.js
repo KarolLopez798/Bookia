@@ -41,6 +41,17 @@ const storeBookSchema = new mongoose.Schema(
       maxlength: [300, 'Las notas de la edición no pueden superar 300 caracteres'],
     },
     item_condition: { type: String, enum: ITEM_CONDITIONS, default: 'new' },
+    // T111: false mientras una oferta nueva espera la aprobación de su precio; entonces no se
+    // muestra al público ni se puede reservar. Las ofertas anteriores no tienen el campo (listadas)
+    is_listed: { type: Boolean, default: true },
+    // Precio que espera la revisión del administrador; mientras tanto se publica store_price_cents
+    pending_price_cents: {
+      type: Number,
+      default: null,
+      min: [0, 'El precio no puede ser negativo'],
+      max: [MAX_PRICE_CENTS, 'El precio no puede superar $10,000.00'],
+      validate: isInteger,
+    },
     // Unidades retenidas por reservas aceptadas (research V2-R7); solo lo modifican las reservas
     reserved_count: {
       type: Number,
@@ -63,6 +74,9 @@ storeBookSchema.index({ store_id: 1, book_id: 1 }, { unique: true });
 storeBookSchema.index({ book_id: 1 });
 
 export const StoreBook = mongoose.model('StoreBook', storeBookSchema, 'store_books');
+
+/** Filtro de las ofertas visibles para el público (T111): las anteriores no tienen is_listed. */
+export const listedOfferFilter = () => ({ is_listed: mongoose.trusted({ $ne: false }) });
 
 /** Unidades disponibles: stock menos reservas activas. */
 export const availableOf = (storeBook) => storeBook.stock - storeBook.reserved_count;

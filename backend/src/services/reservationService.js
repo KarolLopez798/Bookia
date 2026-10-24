@@ -6,7 +6,7 @@ import { ENV } from '../config/env.js';
 import { Book } from '../models/Book.js';
 import { Reservation } from '../models/Reservation.js';
 import { Store } from '../models/Store.js';
-import { StoreBook, availableOf } from '../models/StoreBook.js';
+import { StoreBook, availableOf, listedOfferFilter } from '../models/StoreBook.js';
 import { User } from '../models/User.js';
 import { HttpError, notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
@@ -52,7 +52,13 @@ async function sendNotice(notice, reservation, recipients, session) {
 export async function createReservation({ userId, bookId, storeId, now = new Date() }, session) {
   const store = await Store.findOne({ _id: storeId, status: 'active' }).session(session);
   const offer =
-    store && (await StoreBook.findOne({ store_id: store._id, book_id: bookId }).session(session));
+    store &&
+    // Una oferta nueva que espera la revisión de su precio no se puede reservar (T111)
+    (await StoreBook.findOne({
+      store_id: store._id,
+      book_id: bookId,
+      ...listedOfferFilter(),
+    }).session(session));
   const book = offer && (await Book.findById(bookId, { title: 1 }).session(session));
   if (!book) throw notFound('Esta librería no ofrece el libro o no está disponible');
   if (availableOf(offer) < 1) throw outOfStock();

@@ -3,7 +3,7 @@
 import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
 import { Store } from '../models/Store.js';
-import { StoreBook, availableOf } from '../models/StoreBook.js';
+import { StoreBook, availableOf, listedOfferFilter } from '../models/StoreBook.js';
 
 /** Calcula los resúmenes a partir de las ofertas de las librerías activas. */
 export function summarizeOffers(offers) {
@@ -15,9 +15,12 @@ export function summarizeOffers(offers) {
   };
 }
 
-/** Recalcula offer_prices, available_offers y min_price_cents de un libro. */
+/**
+ * Recalcula offer_prices, available_offers y min_price_cents de un libro. Una oferta sin publicar
+ * (T111) no cuenta; una con una subida pendiente cuenta con su precio publicado.
+ */
 export async function refreshBookOffers(bookId, session) {
-  const offers = await StoreBook.find({ book_id: bookId })
+  const offers = await StoreBook.find({ book_id: bookId, ...listedOfferFilter() })
     .session(session ?? null)
     .lean();
   const activeStoreIds = offers.length

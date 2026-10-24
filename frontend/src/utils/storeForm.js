@@ -79,9 +79,10 @@ export function parseInventoryInput({ stock, price }) {
   };
 }
 
+// Con un precio en revisión (T111), el campo muestra el que pidió la librería
 export const inventoryToForm = (item) => ({
   stock: String(item.stock),
-  price: centsToInput(item.store_price_cents),
+  price: centsToInput(item.pending_price_cents ?? item.store_price_cents),
 });
 
 // Ficha local de la oferta: no cambia la ficha global del libro (FR-021)

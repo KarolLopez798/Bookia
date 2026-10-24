@@ -32,6 +32,7 @@ export const AUDIT_ENTITY_TYPES = [
   'store_application',
   'review',
   'review_report',
+  'price_review',
 ];
 
 const auditLogSchema = new mongoose.Schema(

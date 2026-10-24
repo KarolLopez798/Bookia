@@ -9,6 +9,7 @@ import { favoritesRoutes } from './favoritesRoutes.js';
 import { createNamedResourceRoutes } from './namedResourceRoutes.js';
 import { myStoreRoutes } from './myStoreRoutes.js';
 import { notificationsRoutes } from './notificationsRoutes.js';
+import { priceReviewsRoutes } from './priceReviewsRoutes.js';
 import { profileRoutes } from './profileRoutes.js';
 import { reservationsRoutes } from './reservationsRoutes.js';
 import { bookReviewsRoutes, reviewsRoutes } from './reviewsRoutes.js';
@@ -32,3 +33,5 @@ apiRoutes.use('/books/:id/reviews', bookReviewsRoutes);
 apiRoutes.use('/reviews', reviewsRoutes);
 apiRoutes.use('/reservations', reservationsRoutes);
 apiRoutes.use('/notifications', notificationsRoutes);
+// Fase 7b: revisión de precios altos de las librerías (T111)
+apiRoutes.use('/priceReviews', priceReviewsRoutes);

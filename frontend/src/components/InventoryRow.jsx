@@ -1,5 +1,6 @@
 // Fila editable del inventario de la librería: stock y precio de la tienda en línea, y acceso a la
-// ficha local (FR-021). En V2 el precio es obligatorio. readOnly: librería suspendida (FR-037)
+// ficha local (FR-021). En V2 el precio es obligatorio. readOnly: librería suspendida (FR-037).
+// Un precio en revisión (T111) se anuncia bajo el título
 import { useState } from 'react';
 import { formatPrice } from '../utils/formatPrice.js';
 import { ITEM_CONDITION_LABELS, inventoryToForm, parseInventoryInput } from '../utils/storeForm.js';
@@ -8,6 +9,18 @@ import { authorNames } from './BookCard.jsx';
 
 const CELL = 'px-4.5 py-3 align-top';
 const INPUT = 'min-h-10.5 rounded-xl border-2 px-2.5 text-ink';
+
+function PriceReviewStatus({ item, currency }) {
+  if (item.pending_price_cents == null) return null;
+  const pending = formatPrice(item.pending_price_cents, currency);
+  return (
+    <span className="mt-1 block text-sm font-semibold text-accent-dark">
+      {item.is_listed === false
+        ? `Sin publicar: el precio de ${pending} espera la revisión del administrador`
+        : `Precio de ${pending} en revisión; se sigue mostrando ${formatPrice(item.store_price_cents, currency)}`}
+    </span>
+  );
+}
 
 export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, readOnly = false }) {
   const [form, setForm] = useState(inventoryToForm(item));
@@ -45,6 +58,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           {ITEM_CONDITION_LABELS[item.item_condition] ?? 'Nuevo'}
           {item.edition_notes && ` · ${item.edition_notes}`}
         </span>
+        <PriceReviewStatus item={item} currency={currency} />
         {rowError && (
           <span role="alert" className="mt-1 block text-sm font-semibold text-danger-fg">
             {rowError}
