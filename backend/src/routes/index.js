@@ -11,6 +11,7 @@ import { myStoreRoutes } from './myStoreRoutes.js';
 import { notificationsRoutes } from './notificationsRoutes.js';
 import { priceReviewsRoutes } from './priceReviewsRoutes.js';
 import { profileRoutes } from './profileRoutes.js';
+import { rankingsRoutes } from './rankingsRoutes.js';
 import { reservationsRoutes } from './reservationsRoutes.js';
 import { bookReviewsRoutes, reviewsRoutes } from './reviewsRoutes.js';
 import { storeApplicationsRoutes } from './storeApplicationsRoutes.js';
@@ -33,5 +34,7 @@ apiRoutes.use('/books/:id/reviews', bookReviewsRoutes);
 apiRoutes.use('/reviews', reviewsRoutes);
 apiRoutes.use('/reservations', reservationsRoutes);
 apiRoutes.use('/notifications', notificationsRoutes);
+// M6: rankings, moderación y paneles del administrador
+apiRoutes.use('/rankings', rankingsRoutes);
 // Fase 7b: revisión de precios altos de las librerías (T111)
 apiRoutes.use('/priceReviews', priceReviewsRoutes);

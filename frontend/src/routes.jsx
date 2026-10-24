@@ -6,6 +6,8 @@ import { RequireRole } from './components/RequireRole.jsx';
 import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { CategoriesPage } from './pages/CategoriesPage.jsx';
+import { PopularPage } from './pages/PopularPage.jsx';
+import { TopRatedPage } from './pages/TopRatedPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { MyFavoritesPage } from './pages/MyFavoritesPage.jsx';
@@ -36,6 +38,8 @@ export const routes = [
       { index: true, element: <HomePage /> },
       { path: 'books', element: <CatalogPage /> },
       { path: 'categories', element: <CategoriesPage /> },
+      { path: 'rankings/popular', element: <PopularPage /> },
+      { path: 'rankings/top', element: <TopRatedPage /> },
       { path: 'books/:id', element: <BookDetailPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },

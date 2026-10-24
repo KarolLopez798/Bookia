@@ -51,13 +51,15 @@ const navLabels = () =>
 describe('NavBar', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('el visitante ve Inicio, Categorías, Catálogo, Iniciar sesión y Crear cuenta', async () => {
+  it('el visitante ve Inicio, Categorías, Catálogo, los rankings, Iniciar sesión y Crear cuenta', async () => {
     renderNav(null);
     expect(await screen.findByRole('link', { name: 'Crear cuenta' })).toBeInTheDocument();
     expect(navLabels()).toEqual([
       'Inicio',
       'Categorías',
       'Catálogo',
+      'Mejor calificados',
+      'Populares',
       'Iniciar sesión',
       'Crear cuenta',
     ]);
@@ -70,6 +72,8 @@ describe('NavBar', () => {
       'Inicio',
       'Categorías',
       'Catálogo',
+      'Mejor calificados',
+      'Populares',
       'Favoritos',
       'Reservas',
       'Perfil',
@@ -93,11 +97,21 @@ describe('NavBar', () => {
     renderNav(userWith('admin'));
     expect(await screen.findByRole('link', { name: 'Administración' })).toBeInTheDocument();
     // La campana va antes de «Cuenta» (contracts/ui-routes.md § Navegación por rol)
-    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Administración', 'Cuenta']);
+    expect(navLabels()).toEqual([
+      'Inicio',
+      'Categorías',
+      'Catálogo',
+      'Mejor calificados',
+      'Populares',
+      'Administración',
+      'Cuenta',
+    ]);
     expect(linksFor('store').map(({ label }) => label)).toEqual([
       'Inicio',
       'Categorías',
       'Catálogo',
+      'Mejor calificados',
+      'Populares',
       'Mi librería',
       'Cuenta',
     ]);

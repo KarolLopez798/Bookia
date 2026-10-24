@@ -1,6 +1,5 @@
 // Página principal (FR-009): búsqueda, selector de categorías y las secciones Mejor calificados,
-// Populares y Novedades. Los dos rankings se conectan en M6; hasta entonces no hay reseñas ni
-// favoritos, así que muestran su estado vacío
+// Populares y Novedades (M6: los dos rankings, con su cifra y su estado vacío)
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BookCard } from '../components/BookCard.jsx';
@@ -11,23 +10,46 @@ import { SearchBar } from '../components/SearchBar.jsx';
 import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useCurrency } from '../hooks/useCurrency.js';
 import { useGenres } from '../hooks/useGenres.js';
+import { useMinTopRatedUsers } from '../hooks/useMinTopRatedUsers.js';
 import { listBooks } from '../services/booksService.js';
+import { listPopular, listTopRated } from '../services/rankingsService.js';
+import { favoritesStat, ratingStat } from '../utils/rankingStats.js';
 import { OUTLINE_BUTTON } from './CatalogPage.jsx';
+import { POPULAR_EMPTY } from './PopularPage.jsx';
+import { topRatedEmpty } from './TopRatedPage.jsx';
 
 export const HOME_SECTION_SIZE = 6;
 
-function useNewest() {
+const loadNewest = () => listBooks({ sort: 'newest', limit: HOME_SECTION_SIZE });
+const loadTopRated = () => listTopRated({ limit: HOME_SECTION_SIZE });
+const loadPopular = () => listPopular({ limit: HOME_SECTION_SIZE });
+
+/** Los primeros libros de una sección; `load` es una función estable del módulo. */
+function useSectionBooks(load) {
   const [state, setState] = useState({ books: null, error: null });
   useEffect(() => {
     let active = true;
-    listBooks({ sort: 'newest', limit: HOME_SECTION_SIZE })
+    load()
       .then((result) => active && setState({ books: result.items, error: null }))
       .catch((error) => active && setState({ books: null, error }));
     return () => {
       active = false;
     };
-  }, []);
+  }, [load]);
   return state;
+}
+
+function SectionBooks({ state, currency, empty, statOf }) {
+  if (state.error) return <ErrorMessage>{state.error.message}</ErrorMessage>;
+  if (!state.books) return <SkeletonCards />;
+  if (state.books.length === 0) return empty;
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
+      {state.books.map((book) => (
+        <BookCard key={book.id} book={book} currency={currency} stat={statOf?.(book)} />
+      ))}
+    </div>
+  );
 }
 
 function HomeSection({ id, title, moreTo, children }) {
@@ -58,7 +80,10 @@ export function HomePage() {
   const navigate = useNavigate();
   const { genres } = useGenres();
   const currency = useCurrency();
-  const newest = useNewest();
+  const newest = useSectionBooks(loadNewest);
+  const topRated = useSectionBooks(loadTopRated);
+  const popular = useSectionBooks(loadPopular);
+  const minUsers = useMinTopRatedUsers();
   const search = useCallback(
     (term) => term && navigate(`/books?q=${encodeURIComponent(term)}`),
     [navigate],
@@ -84,36 +109,38 @@ export function HomePage() {
         </search>
       </div>
 
-      <HomeSection id="top-rated-title" title="Mejor calificados">
-        <EmptyState
-          title="Todavía no hay libros mejor calificados"
-          description="Aparecerán cuando al menos cinco lectores hayan reseñado un libro."
-          action={exploreAction}
+      <HomeSection
+        id="top-rated-title"
+        title="Mejor calificados"
+        moreTo={topRated.books?.length ? '/rankings/top' : null}
+      >
+        <SectionBooks
+          state={topRated}
+          currency={currency}
+          statOf={ratingStat}
+          empty={<EmptyState {...topRatedEmpty(minUsers)} action={exploreAction} />}
         />
       </HomeSection>
 
-      <HomeSection id="popular-title" title="Populares">
-        <EmptyState
-          title="Todavía no hay libros populares"
-          description="Aparecerán cuando los lectores guarden sus libros favoritos."
-          action={exploreAction}
+      <HomeSection
+        id="popular-title"
+        title="Populares"
+        moreTo={popular.books?.length ? '/rankings/popular' : null}
+      >
+        <SectionBooks
+          state={popular}
+          currency={currency}
+          statOf={favoritesStat}
+          empty={<EmptyState {...POPULAR_EMPTY} action={exploreAction} />}
         />
       </HomeSection>
 
       <HomeSection id="newest-title" title="Novedades" moreTo="/books">
-        {newest.error ? (
-          <ErrorMessage>{newest.error.message}</ErrorMessage>
-        ) : !newest.books ? (
-          <SkeletonCards />
-        ) : newest.books.length === 0 ? (
-          <EmptyState title="Todavía no hay libros en el catálogo" />
-        ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
-            {newest.books.map((book) => (
-              <BookCard key={book.id} book={book} currency={currency} />
-            ))}
-          </div>
-        )}
+        <SectionBooks
+          state={newest}
+          currency={currency}
+          empty={<EmptyState title="Todavía no hay libros en el catálogo" />}
+        />
       </HomeSection>
     </div>
   );

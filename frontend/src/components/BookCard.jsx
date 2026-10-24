@@ -1,6 +1,7 @@
 // Tarjeta del catálogo: portada, categoría, título, autores y precio «desde» o aviso de
 // indisponibilidad (FR-011). Nunca muestra el precio de referencia (FR-018). El botón de favorito
-// (M5) va fuera del enlace, en la esquina, para no anidar controles interactivos
+// (M5) va fuera del enlace, en la esquina, para no anidar controles interactivos. En los rankings
+// (M6), `stat` muestra la cifra que decide el orden
 import { Link } from 'react-router';
 import { formatPrice } from '../utils/formatPrice.js';
 import { genreTone } from '../utils/genreColors.js';
@@ -25,7 +26,7 @@ function PriceLine({ book, currency }) {
 }
 
 /** `onFavoriteChange(isFavorite)`: aviso tras marcar o quitar el favorito (Mis favoritos). */
-export function BookCard({ book, currency, catalogSearch = '', onFavoriteChange }) {
+export function BookCard({ book, currency, catalogSearch = '', onFavoriteChange, stat }) {
   const tone = genreTone(book.genre?.slug);
   return (
     <article className="relative flex flex-col overflow-visible rounded-[20px] border border-line bg-white shadow-[0_2px_0_var(--color-line-strong)] transition hover:-translate-y-0.5">
@@ -46,6 +47,7 @@ export function BookCard({ book, currency, catalogSearch = '', onFavoriteChange 
               {book.title}
             </span>
             <span className="text-muted">{authorNames(book.authors)}</span>
+            {stat && <span className="text-[15px] font-bold text-accent-dark">{stat}</span>}
             <PriceLine book={book} currency={currency} />
           </span>
         </span>

@@ -6,11 +6,12 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
 import { NotificationBell } from './NotificationBell.jsx';
 
-// Mejor calificados y Populares se añaden en M6
 const COMMON_LINKS = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/categories', label: 'Categorías' },
   { to: '/books', label: 'Catálogo' },
+  { to: '/rankings/top', label: 'Mejor calificados' },
+  { to: '/rankings/popular', label: 'Populares' },
 ];
 
 // `account`: el enlace va después de la campana (contracts/ui-routes.md § Navegación por rol)

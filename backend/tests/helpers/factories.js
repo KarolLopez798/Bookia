@@ -4,15 +4,18 @@ import request from 'supertest';
 import {
   Author,
   Book,
+  Favorite,
   Genre,
   Publisher,
   Reservation,
+  Review,
   Store,
   StoreBook,
   User,
 } from '../../src/models/index.js';
 import { buildAuthorSearch } from '../../src/services/bookRefsService.js';
 import { refreshBookOffers } from '../../src/services/offerStatsService.js';
+import { recomputeBookRating } from '../../src/services/ratingService.js';
 
 let sequence = 0;
 const next = () => ++sequence;
@@ -150,4 +153,25 @@ export async function createReservation({ reader, store, book, status = 'pending
     await refreshBookOffers(book._id);
   }
   return reservation;
+}
+
+/** Reseña insertada directamente, con la calificación del libro ya recalculada. */
+export async function createReview({ reader, book, rating = 4, status = 'visible', ...overrides }) {
+  const review = await Review.create({
+    user_id: reader._id,
+    book_id: book._id,
+    author_name: reader.name,
+    rating,
+    comment: `Comentario ${next()}`,
+    status,
+    ...overrides,
+  });
+  await recomputeBookRating(book._id);
+  return review;
+}
+
+/** Favoritos de varios lectores sobre un libro, con favorites_count coherente. */
+export async function addFavorites(book, readers) {
+  await Favorite.insertMany(readers.map((reader) => ({ user_id: reader._id, book_id: book._id })));
+  await Book.updateOne({ _id: book._id }, { $inc: { favorites_count: readers.length } });
 }
