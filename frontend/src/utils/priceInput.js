@@ -13,6 +13,16 @@ export function parsePrice(text) {
   return { cents: Number(pesos) * 100 + Number(decimals.padEnd(2, '0')) };
 }
 
+// Topes de backend/src/models/limits.js (T110): ningún precio puede superar $10,000.00
+export const MAX_PRICE_CENTS = 1_000_000;
+export const MAX_PRICE_ERROR = 'El precio no puede superar $10,000.00';
+
+/** Como parsePrice, y además rechaza los precios por encima de MAX_PRICE_CENTS (T110). */
+export function parseCappedPrice(text) {
+  const parsed = parsePrice(text);
+  return parsed.cents > MAX_PRICE_CENTS ? { error: MAX_PRICE_ERROR } : parsed;
+}
+
 /** Centavos de la API a texto editable ("32900" → "329.00"); null o undefined → "". */
 export function centsToInput(cents) {
   return cents === null || cents === undefined ? '' : (cents / 100).toFixed(2);

@@ -4,7 +4,7 @@ import { MAX_AUTHORS, MIN_PUBLICATION_YEAR } from '../models/Book.js';
 import { isValidIsbn } from '../utils/isbn.js';
 import {
   atLeastOneField,
-  nonNegativeInt,
+  priceCentsSchema,
   objectIdSchema,
   paginationQuerySchema,
   requiredText,
@@ -80,7 +80,7 @@ const bookFields = {
   author_ids: authorIdsSchema,
   genre_id: objectIdSchema,
   isbn: isbnSchema.nullable().optional(),
-  price_cents: nonNegativeInt.nullable().optional(),
+  price_cents: priceCentsSchema.nullable().optional(),
   cover_url: coverUrlSchema.nullable().optional(),
   description: z.string().trim().max(5000).optional(),
   publisher_id: objectIdSchema.nullable().optional(),

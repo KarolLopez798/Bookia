@@ -80,6 +80,12 @@ describe('POST /api/books', () => {
     expect(fields).toEqual(expect.arrayContaining(['isbn', 'price_cents', 'author_ids']));
   });
 
+  it('el precio de referencia no puede superar $10,000 (T110)', async () => {
+    const res = await post({ ...validBook(), price_cents: 1_000_001 });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].field).toBe('price_cents');
+  });
+
   it('rechaza referencias que no existen', async () => {
     const missing = '64b000000000000000000000';
     const res = await post({

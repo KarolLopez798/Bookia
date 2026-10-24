@@ -11,6 +11,7 @@ import { record } from '../services/auditService.js';
 import { resolveBookRefs } from '../services/bookRefsService.js';
 import { deleteBookCascade } from '../services/cascadeService.js';
 import { findDuplicates } from '../services/duplicateService.js';
+import { lockActiveOwnStore } from '../services/storeGuardService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { HttpError, notFound } from '../utils/httpError.js';
 import { BOOK_POPULATE, toBookSummary } from '../utils/serializers.js';
@@ -66,6 +67,9 @@ export async function createBook(req, res) {
   const { confirm_distinct, ...input } = req.validated.body;
   await assertNotDuplicate({ ...input, confirm_distinct });
   const book = await runInTransaction(async (session) => {
+    // T107: una librería solo da de alta libros si su tienda sigue activa al confirmar
+    // (amplía la corrección B1 de la revisión de seguridad de M3)
+    if (req.store) await lockActiveOwnStore(req.store._id, req.user._id, session);
     const { authorSearch } = await resolveBookRefs(input, session);
     const [created] = await Book.create(
       [{ ...input, author_search: authorSearch, created_by_store_id: req.store?._id ?? null }],

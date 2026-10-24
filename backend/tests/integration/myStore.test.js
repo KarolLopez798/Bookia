@@ -119,6 +119,17 @@ describe('inventario /api/myStore/books', () => {
     expect(audited.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
   });
 
+  it('el stock admite como mucho 50 unidades y el precio como mucho $10,000 (T109 y T110)', async () => {
+    const book = await createBook();
+    const add = (body) => api('post', '/books').send({ book_id: String(book._id), ...body });
+    expect((await add({ stock: 51, store_price_cents: 100 })).status).toBe(400);
+    expect((await add({ stock: 1, store_price_cents: 1_000_001 })).status).toBe(400);
+    expect((await add({ stock: 50, store_price_cents: 1_000 })).status).toBe(201);
+    const tooMany = await api('patch', `/books/${book._id}`).send({ stock: 51 });
+    expect(tooMany.status).toBe(400);
+    expect(tooMany.body.error.details[0].field).toBe('stock');
+  });
+
   it('el precio de la librería es obligatorio y no se puede quitar (FR-021)', async () => {
     const book = await createBook();
     const noPrice = await api('post', '/books').send({ book_id: String(book._id), stock: 1 });

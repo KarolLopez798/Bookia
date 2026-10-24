@@ -1,5 +1,5 @@
 // Asignar una tienda de V1 sin propietario (FR-025). Los candidatos son los lectores con una
-// solicitud pendiente, que se rechaza sola al asignar (decisión de M3); no hay listado de usuarios
+// solicitud pendiente, que se aprueba al asignar (T112, decisión del 2026-10-24); no hay listado de usuarios
 // hasta M6
 import { useEffect, useState } from 'react';
 import { assignStoreOwner } from '../services/storesService.js';
@@ -58,8 +58,8 @@ export function AssignOwnerDialog({ store, onClose, onAssigned }) {
       ) : (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[15px]">
-            Elige el lector. Su solicitud pendiente se cerrará como rechazada, porque recibe este
-            establecimiento en su lugar.
+            Elige el lector. Su solicitud pendiente se aprobará con este establecimiento y recibirá
+            el aviso.
           </legend>
           {candidates.map((application) => (
             <label

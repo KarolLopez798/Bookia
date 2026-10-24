@@ -11,8 +11,6 @@ import { notify } from './notificationService.js';
 import { refreshStoreOffers } from './offerStatsService.js';
 import { closeActiveFor } from './reservationService.js';
 
-export const ASSIGNED_REJECTION_REASON = 'Se te asignó un establecimiento existente';
-
 const invalidTransition = () =>
   new HttpError(409, 'INVALID_TRANSITION', 'La solicitud ya se decidió');
 
@@ -127,17 +125,8 @@ export async function approveApplication(applicationId, actorId, session) {
   return application;
 }
 
-/**
- * Rechaza una solicitud con motivo obligatorio y avisa al solicitante, que puede enviar otra
- * después. `link` es la ruta del aviso (al asignar una tienda, la cuenta ya es de librería).
- */
-export async function rejectApplication(
-  applicationId,
-  reason,
-  actorId,
-  session,
-  { link = '/me/storeApplication' } = {},
-) {
+/** Rechaza una solicitud con motivo obligatorio y avisa al solicitante, que puede enviar otra. */
+export async function rejectApplication(applicationId, reason, actorId, session) {
   const closed = await closeApplication(
     applicationId,
     { status: 'rejected', rejection_reason: reason, decided_by: actorId },
@@ -149,7 +138,7 @@ export async function rejectApplication(
     {
       type: 'application_rejected',
       message: `Se rechazó tu solicitud de librería «${closed.updated.store_name}». Motivo: ${reason}`,
-      link,
+      link: '/me/storeApplication',
       entityType: 'store_application',
       entityId: closed.updated._id,
     },
@@ -159,8 +148,9 @@ export async function rejectApplication(
 }
 
 /**
- * Asigna una tienda sin propietario (de V1) a un lector o a una librería sin establecimiento
- * (FR-025). Si el usuario tenía una solicitud pendiente, se rechaza sola (decisión de M3).
+ * Asigna una tienda sin propietario (de V1) a un lector que tenga una solicitud de librería
+ * pendiente (FR-025; T112, decisión del usuario del 2026-10-24). La solicitud se aprueba
+ * vinculada a la tienda asignada y el lector recibe el aviso de aprobación.
  */
 export async function assignOwner(storeId, userId, actorId, session) {
   const store = await Store.findById(storeId).session(session);
@@ -176,6 +166,12 @@ export async function assignOwner(storeId, userId, actorId, session) {
       'user_id',
       'La cuenta debe ser de un lector o de una librería sin establecimiento, y estar activa',
     );
+  }
+  const pending = await StoreApplication.findOne({ user_id: user._id, status: 'pending' }).session(
+    session,
+  );
+  if (!pending) {
+    throw fieldError('user_id', 'Solo se puede asignar a un lector con una solicitud pendiente');
   }
 
   const before = store.toObject();
@@ -195,14 +191,23 @@ export async function assignOwner(storeId, userId, actorId, session) {
   );
   await setRole(user, 'store', actorId, session);
 
-  const pending = await StoreApplication.findOne({ user_id: user._id, status: 'pending' }).session(
+  const closed = await closeApplication(
+    pending._id,
+    { status: 'approved', decided_by: actorId, store_id: store._id },
     session,
   );
-  if (pending) {
-    await rejectApplication(pending._id, ASSIGNED_REJECTION_REASON, actorId, session, {
+  await auditApplication(actorId, 'approve', closed, session);
+  await notify(
+    user._id,
+    {
+      type: 'application_approved',
+      message: `Se aprobó tu solicitud: se te asignó la librería «${store.name}» en Bookia.`,
       link: '/store',
-    });
-  }
+      entityType: 'store_application',
+      entityId: pending._id,
+    },
+    session,
+  );
   return store;
 }
 

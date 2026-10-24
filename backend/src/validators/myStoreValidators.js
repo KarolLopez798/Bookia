@@ -5,7 +5,8 @@ import { MAX_PICKUP_DAYS, MIN_PICKUP_DAYS, PHONE_PATTERN } from '../models/Store
 import { ITEM_CONDITIONS } from '../models/StoreBook.js';
 import {
   atLeastOneField,
-  nonNegativeInt,
+  priceCentsSchema,
+  stockSchema,
   objectIdSchema,
   paginationQuerySchema,
   requiredText,
@@ -42,15 +43,15 @@ const localFields = {
 
 export const myStoreBookCreateSchema = z.strictObject({
   book_id: objectIdSchema,
-  stock: nonNegativeInt,
-  store_price_cents: nonNegativeInt,
+  stock: stockSchema,
+  store_price_cents: priceCentsSchema,
   ...localFields,
 });
 
 export const myStoreBookUpdateSchema = atLeastOneField(
   z.strictObject({
-    stock: nonNegativeInt.optional(),
-    store_price_cents: nonNegativeInt.optional(),
+    stock: stockSchema.optional(),
+    store_price_cents: priceCentsSchema.optional(),
     ...localFields,
   }),
 );

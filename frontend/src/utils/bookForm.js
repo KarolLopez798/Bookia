@@ -1,6 +1,6 @@
 // Estado, validación en el cliente y cuerpo de la petición del formulario de libro.
 // La validación definitiva (ISBN con dígito de control, referencias, duplicados…) la hace la API.
-import { centsToInput, parsePrice } from './priceInput.js';
+import { centsToInput, parseCappedPrice } from './priceInput.js';
 
 export const MAX_AUTHORS = 10;
 const MIN_YEAR = 1450;
@@ -43,7 +43,7 @@ export function validateBookForm(values) {
   const isbn = values.isbn.replace(/[\s-]/g, '');
   if (isbn && !ISBN_SHAPE.test(isbn)) errors.isbn = 'El ISBN debe tener 10 o 13 caracteres';
 
-  const price = parsePrice(values.price);
+  const price = parseCappedPrice(values.price);
   if (price.error) errors.price_cents = price.error;
 
   const cover = values.cover_url.trim();
@@ -71,7 +71,7 @@ export function bookFormToInput(values, { isEdit = false, confirmDistinct = fals
   };
   const optional = {
     isbn: values.isbn.trim() || null,
-    price_cents: parsePrice(values.price).cents ?? null,
+    price_cents: parseCappedPrice(values.price).cents ?? null,
     cover_url: values.cover_url.trim() || null,
     publisher_id: values.publisher?.id ?? null,
     publication_year: values.publication_year.trim() ? Number(values.publication_year) : null,

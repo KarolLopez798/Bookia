@@ -1,5 +1,6 @@
 // Disponibilidad de un libro en un establecimiento: stock y precio propio (FR-019, FR-020)
 import mongoose from 'mongoose';
+import { MAX_PRICE_CENTS, MAX_STOCK } from './limits.js';
 import { TIMESTAMPS, isInteger } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -17,6 +18,7 @@ const storeBookSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'El stock es obligatorio'],
       min: [0, 'El stock no puede ser negativo'],
+      max: [MAX_STOCK, `El stock no puede superar ${MAX_STOCK} unidades`],
       validate: isInteger,
     },
     // Precio de venta de la librería: obligatorio en V2 (FR-021)
@@ -24,6 +26,7 @@ const storeBookSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'El precio es obligatorio'],
       min: [0, 'El precio no puede ser negativo'],
+      max: [MAX_PRICE_CENTS, 'El precio no puede superar $10,000.00'],
       validate: isInteger,
     },
     // Ficha local de la librería; no altera la ficha global del libro (FR-021)

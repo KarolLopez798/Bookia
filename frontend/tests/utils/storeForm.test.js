@@ -97,6 +97,12 @@ describe('parseInventoryInput', () => {
     expect(parseInventoryInput({ stock: '2.5', price: '' }).errors.stock).toBeDefined();
   });
 
+  it('el stock admite como mucho 50 unidades y el precio como mucho $10,000 (T109 y T110)', () => {
+    expect(parseInventoryInput({ stock: '50', price: '10000' }).errors).toEqual({});
+    const { errors } = parseInventoryInput({ stock: '51', price: '10000.50' });
+    expect(Object.keys(errors).sort()).toEqual(['stock', 'store_price_cents']);
+  });
+
   it('inventoryToForm muestra el precio de la tienda en pesos', () => {
     expect(inventoryToForm({ stock: 3, store_price_cents: 19900 })).toEqual({
       stock: '3',

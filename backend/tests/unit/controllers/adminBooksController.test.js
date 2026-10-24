@@ -20,6 +20,7 @@ vi.mock('../../../src/services/cascadeService.js', () => ({ deleteBookCascade: v
 vi.mock('../../../src/services/transaction.js', () => ({
   runInTransaction: (fn) => fn('session'),
 }));
+vi.mock('../../../src/services/storeGuardService.js', () => ({ lockActiveOwnStore: vi.fn() }));
 vi.mock('../../../src/controllers/booksController.js', () => ({
   loadBookDetail: vi.fn(async (id) => ({ id: String(id) })),
 }));
@@ -32,6 +33,7 @@ const { Review } = await import('../../../src/models/Review.js');
 const { Reservation } = await import('../../../src/models/Reservation.js');
 const { findDuplicates } = await import('../../../src/services/duplicateService.js');
 const { record } = await import('../../../src/services/auditService.js');
+const { lockActiveOwnStore } = await import('../../../src/services/storeGuardService.js');
 const { createBook, getBookDeletionImpact, updateBook } =
   await import('../../../src/controllers/adminBooksController.js');
 
@@ -82,6 +84,35 @@ describe('createBook', () => {
       'session',
     );
     expect(res.status).toHaveBeenCalledWith(201);
+    // El administrador no tiene tienda: no hay nada que bloquear
+    expect(lockActiveOwnStore).not.toHaveBeenCalled();
+  });
+
+  it('una librería bloquea su tienda activa dentro de la transacción (T107)', async () => {
+    const req = {
+      user: { _id: 'u1' },
+      store: { _id: 's1' },
+      validated: { body: { title: 'T', author_ids: ['a1'], confirm_distinct: true } },
+    };
+    await createBook(req, mockRes());
+    expect(lockActiveOwnStore).toHaveBeenCalledWith('s1', 'u1', 'session');
+    expect(Book.create.mock.calls[0][0][0]).toMatchObject({ created_by_store_id: 's1' });
+  });
+
+  it('si la tienda ya no está activa, no crea el libro', async () => {
+    lockActiveOwnStore.mockRejectedValueOnce(
+      Object.assign(new Error('Tu librería está suspendida'), {
+        status: 403,
+        code: 'STORE_SUSPENDED',
+      }),
+    );
+    const req = {
+      user: { _id: 'u1' },
+      store: { _id: 's1' },
+      validated: { body: { title: 'T', author_ids: ['a1'], confirm_distinct: true } },
+    };
+    await expect(createBook(req, mockRes())).rejects.toMatchObject({ code: 'STORE_SUSPENDED' });
+    expect(Book.create).not.toHaveBeenCalled();
   });
 });
 

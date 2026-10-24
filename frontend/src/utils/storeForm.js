@@ -1,10 +1,12 @@
 // Formularios de librería (FR-019 a FR-023): solicitud, ajustes, fila de inventario y ficha local.
 // Validan en el cliente con las mismas reglas que la API y construyen el cuerpo de la petición
-import { centsToInput, parsePrice } from './priceInput.js';
+import { centsToInput, parseCappedPrice } from './priceInput.js';
 
 const PHONE_PATTERN = /^[0-9 +\-()]{1,30}$/; // mismo patrón que backend/src/models/Store.js
 export const PHONE_ERROR = 'El teléfono solo admite dígitos, espacios, +, - y paréntesis';
-const STOCK_ERROR = 'Escribe un número entero mayor o igual que 0';
+// Tope de backend/src/models/limits.js (T109)
+export const MAX_STOCK = 50;
+const STOCK_ERROR = `Escribe un número entero de 0 a ${MAX_STOCK}`;
 export const MIN_PICKUP_DAYS = 1;
 export const MAX_PICKUP_DAYS = 14;
 
@@ -67,8 +69,8 @@ export function parseSettingsForm(values) {
 export function parseInventoryInput({ stock, price }) {
   const errors = {};
   const stockText = String(stock).trim();
-  if (!/^\d+$/.test(stockText)) errors.stock = STOCK_ERROR;
-  const parsedPrice = parsePrice(price);
+  if (!/^\d+$/.test(stockText) || Number(stockText) > MAX_STOCK) errors.stock = STOCK_ERROR;
+  const parsedPrice = parseCappedPrice(price);
   if (parsedPrice.empty) errors.store_price_cents = 'El precio es obligatorio';
   else if (parsedPrice.error) errors.store_price_cents = parsedPrice.error;
   return {

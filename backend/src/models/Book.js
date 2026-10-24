@@ -1,5 +1,6 @@
 // Libro del catálogo, con referencias a Author, Genre y Publisher (data-model.md)
 import mongoose from 'mongoose';
+import { MAX_PRICE_CENTS } from './limits.js';
 import { isValidIsbn, normalizeIsbn } from '../utils/isbn.js';
 import { normalizeSearch } from '../utils/normalizeSearch.js';
 import { TIMESTAMPS, isInteger, jsonOptions } from './schemaOptions.js';
@@ -41,6 +42,7 @@ const bookSchema = new mongoose.Schema(
     price_cents: {
       type: Number,
       min: [0, 'El precio no puede ser negativo'],
+      max: [MAX_PRICE_CENTS, 'El precio no puede superar $10,000.00'],
       validate: isInteger,
     },
     cover_url: {

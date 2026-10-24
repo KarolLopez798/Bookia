@@ -3,7 +3,22 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
-import { AuditLog, Book, Store, StoreBook, User } from '../../src/models/index.js';
+import {
+  AuditLog,
+  Book,
+  Notification,
+  Store,
+  StoreApplication,
+  StoreBook,
+  User,
+} from '../../src/models/index.js';
+
+const APPLICATION = {
+  store_name: 'Solicitud de prueba',
+  address: 'Centro, 73160 Huauchinango, Pue.',
+  opening_hours: 'L–V 9–19',
+  phone: '776 000 0000',
+};
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
 import {
   createAdmin,
@@ -64,18 +79,39 @@ describe('GET /api/stores', () => {
 });
 
 describe('POST /api/stores/:id/assignOwner', () => {
-  it('asigna una tienda de V1 a un lector y la ve en su sesión', async () => {
+  it('asigna una tienda de V1 a un lector con solicitud pendiente, que queda aprobada', async () => {
     const store = await createStore({ name: 'Tienda de V1' });
     const reader = await createReader();
+    const application = await StoreApplication.create({ ...APPLICATION, user_id: reader._id });
     const res = await api('post', `/${store._id}/assignOwner`).send({
       user_id: String(reader._id),
     });
     expect(res.status).toBe(200);
     expect(res.body.owner).toMatchObject({ id: String(reader._id) });
+    // T112: la solicitud se aprueba vinculada a la tienda asignada y el lector recibe el aviso
+    expect(await StoreApplication.findById(application._id).lean()).toMatchObject({
+      status: 'approved',
+      store_id: store._id,
+    });
+    expect(
+      await Notification.countDocuments({ user_id: reader._id, type: 'application_approved' }),
+    ).toBe(1);
     const me = await request(app)
       .get('/api/auth/me')
       .set('Cookie', await loginAs(app, reader));
     expect(me.body).toMatchObject({ role: 'store', store: { name: 'Tienda de V1' } });
+  });
+
+  it('rechaza con 400 a un lector sin solicitud pendiente (T112)', async () => {
+    const store = await createStore();
+    const reader = await createReader();
+    const res = await api('post', `/${store._id}/assignOwner`).send({
+      user_id: String(reader._id),
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].field).toBe('user_id');
+    expect((await Store.findById(store._id)).owner_user_id).toBeNull();
+    expect((await User.findById(reader._id)).role).toBe('user');
   });
 
   it('responde 409 STORE_HAS_OWNER y valida el cuerpo', async () => {

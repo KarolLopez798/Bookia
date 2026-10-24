@@ -3,11 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { AuditLog, Store, StoreApplication, User } from '../../src/models/index.js';
-import {
-  ASSIGNED_REJECTION_REASON,
-  assignOwner,
-  releaseStoreOwner,
-} from '../../src/services/storeLifecycleService.js';
+import { assignOwner, releaseStoreOwner } from '../../src/services/storeLifecycleService.js';
 import { runInTransaction } from '../../src/services/transaction.js';
 import { clearDb, startDb, stopDb } from '../helpers/db.js';
 import {
@@ -170,17 +166,18 @@ describe('listado del administrador y control de acceso', () => {
 });
 
 describe('storeLifecycleService', () => {
-  it('assignOwner asigna una tienda sin propietario y rechaza la solicitud pendiente', async () => {
+  it('assignOwner asigna una tienda sin propietario y aprueba la solicitud pendiente', async () => {
     await apply();
     const store = await createStore();
     await runInTransaction((session) => assignOwner(store._id, reader._id, admin._id, session));
     expect((await Store.findById(store._id)).owner_user_id).toEqual(reader._id);
     expect((await User.findById(reader._id)).role).toBe('store');
     const application = await StoreApplication.findOne({ user_id: reader._id }).lean();
-    expect(application).toMatchObject({
-      status: 'rejected',
-      rejection_reason: ASSIGNED_REJECTION_REASON,
-    });
+    // T112 (decisión del 2026-10-24): la solicitud queda aprobada con la tienda asignada
+    expect(application).toMatchObject({ status: 'approved', store_id: store._id });
+    expect(
+      await AuditLog.countDocuments({ entity_type: 'store_application', action: 'approve' }),
+    ).toBe(1);
     expect(await AuditLog.countDocuments({ action: 'assign_owner' })).toBe(1);
   });
 
@@ -192,6 +189,8 @@ describe('storeLifecycleService', () => {
     await expect(assign(owned._id, reader._id)).rejects.toMatchObject({ code: 'STORE_HAS_OWNER' });
     await expect(assign(free._id, admin._id)).rejects.toMatchObject({ status: 400 });
     await expect(assign(free._id, owned.owner_user_id)).rejects.toMatchObject({ status: 400 });
+    // Un lector activo sin solicitud pendiente tampoco (T112)
+    await expect(assign(free._id, reader._id)).rejects.toMatchObject({ status: 400 });
     expect((await Store.findById(free._id)).owner_user_id).toBeNull();
   });
 
