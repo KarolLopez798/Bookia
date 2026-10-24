@@ -347,11 +347,12 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 **Goal**: cambios que el usuario pidió tras revisar M4, M5 y la revisión de seguridad de M3. Se implementan **antes de M6**, cuando el usuario lo indique. Cada tarea lleva pruebas, como el resto.
 
-**Dudas que hay que resolver con el usuario antes de empezar** (no se decide nada sin su respuesta):
+**Decisiones del usuario (2026-10-24)** sobre las dudas que quedaban abiertas:
 
-- **T111**: ¿la revisión de precios mayores de $3,000 se aplica al precio de la oferta de una librería (`store_price_cents`), al precio de referencia del libro, o a los dos? ¿Y también cuando una librería sube el precio de una oferta que ya existe? Mientras está en revisión, ¿la oferta no se muestra al público o se muestra con el precio anterior?
-- **T112**: al asignar una tienda a un lector con su solicitud pendiente, ¿la solicitud pasa a «aprobada» con esa tienda (lo natural si ahora es obligatoria), en lugar de «rechazada» como decidimos en M3?
-- **T108**: ¿de qué dominios se admiten portadas? Por ejemplo, solo `covers.openlibrary.org`, o una lista que mantiene el administrador.
+- **T111, alcance**: pasan por revisión los precios de más de $3,000 de las **ofertas** de las librerías (`store_price_cents`), tanto al **dar de alta** una oferta como al **subir** el precio de una oferta existente, y también el **precio de referencia** (`price_cents`) cuando una librería propone un libro nuevo. Los precios que fija el administrador no se revisan, porque él es quien revisa.
+- **T111, mientras se revisa**: una oferta nueva en revisión no se muestra al público ni se puede reservar. Si era una subida, se sigue mostrando con el **precio anterior** hasta que el administrador decida. En un libro propuesto, el libro se publica sin precio de referencia hasta que se apruebe (es opcional y no se muestra como precio de venta).
+- **T112**: al asignar una tienda, la solicitud pendiente del lector pasa a **aprobada**, vinculada a la tienda asignada, y el lector recibe la notificación de aprobación. Sustituye la decisión de M3 de rechazarla automáticamente (research V2-R14).
+- **T108**: los dominios de portadas permitidos son una **lista fija en configuración**, en la variable de entorno `COVER_HOSTS` (por ejemplo, `covers.openlibrary.org,books.google.com`). La misma lista alimenta la CSP y la validación de `cover_url` en la API. Cambiarla requiere reiniciar la API.
 
 ### Tareas
 
@@ -360,8 +361,8 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 - [ ] T108 [US2] **CSP para las portadas**: añadir una *Content Security Policy* a la SPA (y a la API con `helmet`) con `img-src` limitado a `'self'`, `data:` y los dominios de portadas que se aprueben. Validar `cover_url` contra esa misma lista en la API, para que no se guarden portadas que luego la CSP bloquearía. Hallazgo informativo I3 de la revisión de seguridad de M3.
 - [ ] T109 [US3] **Tope de stock**: como mucho 50 unidades por oferta (`StoreBook.stock`), en el modelo, en los validadores zod de `/myStore/books` y en la validación del cliente (`parseInventoryInput`). Hallazgo informativo I4.
 - [ ] T110 [US3] **Tope de precio**: ningún precio puede superar $10,000.00 (1 000 000 centavos), ni el de las ofertas (`store_price_cents`) ni el de referencia del libro (`price_cents`). Va en el modelo, en los validadores y en el cliente. Hallazgo informativo I4.
-- [ ] T111 [US3, US8] **Revisión de precios altos**: un alta con un precio mayor de $3,000.00 (300 000 centavos) queda pendiente de revisión del administrador. El administrador la aprueba, y se publica con ese precio, o la rechaza con un mensaje que explica el motivo y los detalles; ese mensaje le llega a la librería como notificación (T106). Necesita un estado de revisión en el modelo, la cola de revisión en el panel de administración, la auditoría de la decisión y las pruebas. Ver las dudas de arriba.
-- [ ] T112 [US3, US8] **Solicitud obligatoria para asignar una tienda**: `POST /stores/:id/assignOwner` solo acepta un lector con una solicitud de librería **pendiente** (hasta ahora aceptaba cualquier lector activo). Si no la tiene, responde `400` en `user_id`. Hallazgo informativo I5. Ver la duda de arriba sobre el estado final de esa solicitud.
+- [ ] T111 [US3, US8] **Revisión de precios altos**: un alta con un precio mayor de $3,000.00 (300 000 centavos) queda pendiente de revisión del administrador. El administrador la aprueba, y se publica con ese precio, o la rechaza con un mensaje que explica el motivo y los detalles; ese mensaje le llega a la librería como notificación (T106). Necesita un estado de revisión en el modelo, la cola de revisión en el panel de administración, la auditoría de la decisión y las pruebas. Ver las decisiones de arriba.
+- [ ] T112 [US3, US8] **Solicitud obligatoria para asignar una tienda**: `POST /stores/:id/assignOwner` solo acepta un lector con una solicitud de librería **pendiente** (hasta ahora aceptaba cualquier lector activo). Si no la tiene, responde `400` en `user_id`. Hallazgo informativo I5. Ver la decisión de arriba sobre el estado final de esa solicitud.
 
 **Checkpoint**: lint, pruebas y build en verde; `research.md` y los contratos actualizados con las decisiones; informe para el usuario antes de empezar M6.
 
