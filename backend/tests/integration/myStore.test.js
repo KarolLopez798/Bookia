@@ -114,7 +114,7 @@ describe('inventario /api/myStore/books', () => {
     expect((await api('delete', `/books/${book._id}`)).status).toBe(204);
     expect((await Book.findById(book._id)).min_price_cents).toBeNull();
     const audited = await AuditLog.find({ entity_type: 'store_book' })
-      .sort({ created_at: 1 })
+      .sort({ created_at: 1, _id: 1 })
       .lean();
     expect(audited.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
   });

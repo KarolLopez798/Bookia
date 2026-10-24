@@ -82,7 +82,7 @@ describe('aprobar', () => {
     });
     expect((await User.findById(reader._id)).role).toBe('store');
 
-    const audit = await AuditLog.find().sort({ created_at: 1 }).lean();
+    const audit = await AuditLog.find().sort({ created_at: 1, _id: 1 }).lean();
     expect(audit.map((entry) => `${entry.entity_type}/${entry.action}`)).toEqual([
       'store_application/approve',
       'user/role_change',

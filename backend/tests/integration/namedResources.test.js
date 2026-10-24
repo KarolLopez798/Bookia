@@ -50,7 +50,7 @@ describe.each([
 
     const removed = await request(app).delete(`${base}/${created.body.id}`).set('Cookie', cookie);
     expect(removed.status).toBe(204);
-    const actions = await AuditLog.find().sort({ created_at: 1 }).lean();
+    const actions = await AuditLog.find().sort({ created_at: 1, _id: 1 }).lean();
     expect(actions.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
     expect((await request(app).get(`${base}/${created.body.id}`)).status).toBe(404);
   });

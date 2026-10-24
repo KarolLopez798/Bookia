@@ -174,7 +174,9 @@ describe('PATCH, deletionImpact y DELETE /api/books/:id', () => {
     const res = await request(app).delete(`/api/books/${created.id}`).set('Cookie', cookie);
     expect(res.status).toBe(204);
     expect(await StoreBook.countDocuments()).toBe(0);
-    const actions = await AuditLog.find({ entity_type: 'book' }).sort({ created_at: 1 }).lean();
+    const actions = await AuditLog.find({ entity_type: 'book' })
+      .sort({ created_at: 1, _id: 1 })
+      .lean();
     expect(actions.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
     expect(await AuditLog.countDocuments({ entity_type: 'store_book', action: 'delete' })).toBe(1);
     expect((await request(app).get(`/api/books/${created.id}`)).status).toBe(404);
