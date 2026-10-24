@@ -2,7 +2,12 @@
 // Esquemas estrictos: el autor, el libro y el estado salen siempre de la sesión y de la ruta
 import { z } from 'zod';
 import { MAX_COMMENT_LENGTH, MAX_RATING, MIN_RATING } from '../models/Review.js';
-import { MAX_REPORT_DESCRIPTION, REPORT_REASONS } from '../models/ReviewReport.js';
+import {
+  MAX_REPORT_DESCRIPTION,
+  MAX_RESOLUTION_NOTE,
+  REPORT_REASONS,
+  REPORT_STATUSES,
+} from '../models/ReviewReport.js';
 import { atLeastOneField, paginationQuerySchema } from './common.js';
 
 const ratingSchema = z
@@ -48,3 +53,22 @@ export const createReportSchema = z
     }
   })
   .transform(({ reason, description }) => ({ reason, description: description || null }));
+
+// Moderación del administrador (M6). La nota es opcional; vacía, se trata como ausente
+const noteSchema = z
+  .string()
+  .trim()
+  .max(MAX_RESOLUTION_NOTE, `La nota no puede superar ${MAX_RESOLUTION_NOTE} caracteres`)
+  .optional()
+  .transform((note) => note || undefined);
+
+export const moderationSchema = z.strictObject({
+  action: z.enum(['hide', 'unhide', 'delete'], { error: 'Acción no válida' }),
+  note: noteSchema,
+});
+
+export const dismissReportSchema = z.strictObject({ note: noteSchema });
+
+export const listReportsQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(REPORT_STATUSES).default('pending'),
+});

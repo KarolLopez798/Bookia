@@ -35,3 +35,32 @@ export function toReviewReport(report) {
     created_at: report.created_at,
   };
 }
+
+/** Poblado de GET /reviewReports: quién reporta y la reseña con el título de su libro. */
+export const REPORT_POPULATE = [
+  { path: 'reporter_id', select: 'name' },
+  { path: 'review_id', populate: { path: 'book_id', select: 'title' } },
+];
+
+/**
+ * Reporte tal como lo ve el administrador. Una reseña borrada por su autor no muestra su texto
+ * a nadie (FR-044), ni siquiera aquí; queda su estado para decidir (research V2-R20).
+ */
+export function toAdminReport(report) {
+  const review = report.review_id?._id ? report.review_id : null;
+  return {
+    id: String(report._id),
+    reason: report.reason,
+    description: report.description ?? null,
+    status: report.status,
+    resolution: report.resolution ?? null,
+    resolution_note: report.resolution_note ?? null,
+    resolved_at: report.resolved_at ?? null,
+    reporter: report.reporter_id?._id ? { name: report.reporter_id.name } : null,
+    created_at: report.created_at,
+    review: review && {
+      ...toReview(review, { withBook: true }),
+      comment: review.status === 'deleted' ? null : review.comment,
+    },
+  };
+}

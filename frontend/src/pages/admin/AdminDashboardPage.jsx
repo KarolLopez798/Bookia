@@ -4,6 +4,7 @@ import {
   BooksIcon,
   ClipboardTextIcon,
   CurrencyDollarIcon,
+  FlagIcon,
   StorefrontIcon,
 } from '@phosphor-icons/react';
 import { Link } from 'react-router';
@@ -32,6 +33,12 @@ const SECTIONS = [
     label: 'Precios',
     text: 'Revisar los precios de más de $3,000.00 que proponen las librerías.',
     icon: CurrencyDollarIcon,
+  },
+  {
+    to: '/admin/reports',
+    label: 'Reportes',
+    text: 'Moderar las reseñas que reportan los lectores.',
+    icon: FlagIcon,
   },
 ];
 

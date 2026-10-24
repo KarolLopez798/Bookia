@@ -1,8 +1,9 @@
 // Rutas de reseñas (contracts/rest-api.md § Reseñas y reportes):
 // - /api/books/:id/reviews: listado público y publicación por un lector.
 // - /api/reviews: las reseñas propias del lector y los reportes de reseñas ajenas.
-// La moderación del administrador (/reviews/:id/moderation y /reviewReports) llega en M6
+// - /api/reviews/:id/moderation: decisión del administrador (M6; la cola está en /reviewReports)
 import { Router } from 'express';
+import { moderate } from '../controllers/moderationController.js';
 import { createReport } from '../controllers/reviewReportsController.js';
 import {
   createReview,
@@ -19,6 +20,7 @@ import {
   createReportSchema,
   createReviewSchema,
   listReviewsQuerySchema,
+  moderationSchema,
   updateReviewSchema,
 } from '../validators/reviewValidators.js';
 
@@ -59,4 +61,11 @@ reviewsRoutes.post(
   ...readerOnly,
   validate({ params: idParamSchema, body: createReportSchema }),
   createReport,
+);
+reviewsRoutes.post(
+  '/:id/moderation',
+  authenticate,
+  requireRole('admin'),
+  validate({ params: idParamSchema, body: moderationSchema }),
+  moderate,
 );

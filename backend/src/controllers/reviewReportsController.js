@@ -1,9 +1,11 @@
 // Reportes de reseñas (FR-047, US7 escenarios 1 y 2): un lector reporta una reseña visible ajena,
-// una sola vez. La consulta y las decisiones del administrador llegan en M6
+// una sola vez. El administrador consulta la cola (M6); sus decisiones están en
+// moderationController
 import { Review } from '../models/Review.js';
 import { ReviewReport } from '../models/ReviewReport.js';
 import { HttpError, notFound } from '../utils/httpError.js';
-import { toReviewReport } from '../utils/reviewSerializers.js';
+import { paginate } from '../utils/pagination.js';
+import { REPORT_POPULATE, toAdminReport, toReviewReport } from '../utils/reviewSerializers.js';
 
 const alreadyReported = () => new HttpError(409, 'ALREADY_REPORTED', 'Ya reportaste esta reseña');
 
@@ -34,4 +36,16 @@ export async function createReport(req, res) {
     throw error;
   }
   res.status(201).json(toReviewReport(report));
+}
+
+/** GET /reviewReports: los pendientes, del más antiguo al más reciente (es una cola). */
+export async function listReports(req, res) {
+  const { status, page, limit } = req.validated.query;
+  const direction = status === 'pending' ? 1 : -1;
+  const result = await paginate(
+    ReviewReport,
+    { status },
+    { sort: { created_at: direction, _id: direction }, populate: REPORT_POPULATE, page, limit },
+  );
+  res.json({ ...result, items: result.items.map(toAdminReport) });
 }

@@ -380,7 +380,7 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Popular: el orden por `favorites_count` y el empate alfabético («Aura» antes que «Zorba»); las reseñas y las reservas no influyen; excluye 0.
   - Mejor calificados: 4 usuarios → no aparece, 5 → aparece; el desempate es el de FR-046; un usuario con 3 reseñas cuenta una vez; las reseñas ocultas no cuentan.
   - Listas vacías con `items: []`.
-- [ ] T088 [P] [US7] Escribe `backend/tests/integration/moderation.test.js`:
+- [x] T088 [P] [US7] Escribe `backend/tests/integration/moderation.test.js`:
   - `hide` → la reseña desaparece de `GET /books/:id/reviews` y deja de contar, y el autor la ve «en revisión».
   - `unhide` restablece.
   - `delete` → el documento y sus reportes desaparecen, los resúmenes se recalculan y el `AuditLog` `delete_permanent` no contiene `comment`.
@@ -393,7 +393,7 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 ### Implementación
 
 - [x] T091 [US5] Crea `backend/src/controllers/rankingsController.js` (`popular` y `topRated`, research V2-R11 y V2-R12, usando `ENV.MIN_TOP_RATED_USERS`) y `backend/src/routes/rankingsRoutes.js`.
-- [ ] T092 [US7] Crea `backend/src/controllers/moderationController.js` (`moderate` con `hide`, `unhide` y `delete`, y `dismissReport`, con transacción, `recomputeBookRating`, resolución de reportes y auditoría) y añade `listReports` a `reviewReportsController.js`. Rutas: `POST /reviews/:id/moderation`, `GET /reviewReports` y `POST /reviewReports/:id/dismiss`, solo admin.
+- [x] T092 [US7] Crea `backend/src/controllers/moderationController.js` (`moderate` con `hide`, `unhide` y `delete`, y `dismissReport`, con transacción, `recomputeBookRating`, resolución de reportes y auditoría) y añade `listReports` a `reviewReportsController.js`. Rutas: `POST /reviews/:id/moderation`, `GET /reviewReports` y `POST /reviewReports/:id/dismiss`, solo admin.
 - [ ] T093 [US8] Crea `backend/src/controllers/adminReviewStatsController.js` y `backend/src/controllers/auditLogsController.js` (T123 de V1), y sus rutas en `backend/src/routes/adminRoutes.js` y `backend/src/routes/auditLogsRoutes.js`.
 - [ ] T094 [P] [US8] Crea `frontend/src/services/moderationService.js`, `frontend/src/services/adminStatsService.js` y `frontend/src/services/auditLogsService.js`.
 - [x] T095 [US5] Crea `frontend/src/pages/PopularPage.jsx` y `frontend/src/pages/TopRatedPage.jsx` (con el número de favoritos o el promedio y los usuarios, y sus estados vacíos), y conecta las secciones de `HomePage.jsx` a `rankingsService`. Registra `/rankings/popular` y `/rankings/top`.

@@ -1,5 +1,5 @@
-// Reporte de una reseña por un lector (FR-047, data-model.md § ReviewReport). La revisión y la
-// decisión del administrador (resolution) llegan en M6
+// Reporte de una reseña por un lector (FR-047, data-model.md § ReviewReport) y la decisión del
+// administrador (resolution, M6)
 import mongoose from 'mongoose';
 import { TIMESTAMPS, jsonOptions } from './schemaOptions.js';
 
@@ -32,6 +32,7 @@ export const REPORT_REASON_OPTIONS = REPORT_REASONS.map((code) => ({
 export const REPORT_STATUSES = ['pending', 'resolved'];
 export const REPORT_RESOLUTIONS = ['hidden', 'unhidden', 'deleted', 'dismissed'];
 export const MAX_REPORT_DESCRIPTION = 500;
+export const MAX_RESOLUTION_NOTE = 500;
 
 const reviewReportSchema = new mongoose.Schema(
   {
@@ -63,6 +64,16 @@ const reviewReportSchema = new mongoose.Schema(
     resolution: { type: String, enum: [...REPORT_RESOLUTIONS, null], default: null },
     resolved_by: { type: ObjectId, ref: 'User', default: null },
     resolved_at: { type: Date, default: null },
+    // Nota opcional del administrador al decidir (POST /reviews/:id/moderation o /dismiss)
+    resolution_note: {
+      type: String,
+      trim: true,
+      maxlength: [
+        MAX_RESOLUTION_NOTE,
+        `La nota no puede superar ${MAX_RESOLUTION_NOTE} caracteres`,
+      ],
+      default: null,
+    },
   },
   { timestamps: TIMESTAMPS, toJSON: jsonOptions() },
 );
