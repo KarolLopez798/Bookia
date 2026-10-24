@@ -1,6 +1,8 @@
 // Validación de las peticiones de libros (specs/002-bookia-v2/contracts/rest-api.md § Catálogo)
 import { z } from 'zod';
 import { MAX_AUTHORS, MIN_PUBLICATION_YEAR } from '../models/Book.js';
+import { ENV } from '../config/env.js';
+import { isAllowedCoverUrl } from '../utils/contentSecurityPolicy.js';
 import { isValidIsbn } from '../utils/isbn.js';
 import {
   atLeastOneField,
@@ -70,7 +72,12 @@ const coverUrlSchema = z
   .string()
   .trim()
   .max(500, 'La dirección no puede superar 500 caracteres')
-  .regex(/^https:\/\/\S+$/, 'La portada debe ser una dirección https://');
+  .regex(/^https:\/\/\S+$/, 'La portada debe ser una dirección https://')
+  // T108: solo dominios de COVER_HOSTS, los mismos que admite la CSP de la SPA
+  .refine(
+    (value) => isAllowedCoverUrl(value, ENV.COVER_HOSTS),
+    `La portada debe venir de un dominio permitido: ${ENV.COVER_HOSTS.join(', ')}`,
+  );
 
 // ISBN opcional (FR-015): si se indica, tiene que ser válido
 const isbnSchema = z.string().trim().refine(isValidIsbn, 'ISBN no válido');

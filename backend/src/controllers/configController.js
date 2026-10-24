@@ -16,6 +16,8 @@ export function getConfig(_req, res) {
     pickup_window: { min: MIN_PICKUP_DAYS, max: MAX_PICKUP_DAYS, default: ENV.DEFAULT_PICKUP_DAYS },
     // Cada cuánto consulta la SPA las notificaciones no leídas (decisión de M4)
     notification_poll_ms: ENV.NOTIFICATION_POLL_MS,
+    // T108: dominios de portadas que admiten la API y la CSP
+    cover_hosts: ENV.COVER_HOSTS,
   });
 }
 

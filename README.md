@@ -48,6 +48,7 @@ Edita `backend/.env`. `.gitignore` excluye este archivo: **no lo subas nunca al 
 | `BCRYPT_ROUNDS` | No | `12` por defecto; el mínimo es 10. |
 | `CORS_ORIGIN` | No | Solo si una SPA en otro origen consume la API. |
 | `AUTH_RATE_LIMIT_MAX` | No | Peticiones a `/api/auth/*` por IP cada 15 minutos (20 por defecto). |
+| `COVER_HOSTS` | No | Dominios desde los que se admiten portadas, separados por comas (`covers.openlibrary.org` por defecto). La API rechaza cualquier otro dominio, y `npm run build` usa la misma lista en la *Content Security Policy* de la SPA. Si la cambias, reinicia la API y vuelve a compilar la SPA. |
 
 Si falta una variable obligatoria o tiene un formato incorrecto, la API no arranca y explica qué falta.
 

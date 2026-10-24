@@ -48,6 +48,7 @@ describe('ProposeBookPage', () => {
   beforeEach(() => {
     books.createBook.mockReset().mockResolvedValue(bookDetail({ id: 'b7' }));
     config.listGenres.mockReset().mockResolvedValue([NOVELA]);
+    config.getConfig.mockReset().mockResolvedValue({ cover_hosts: ['covers.openlibrary.org'] });
     authors.listAuthors.mockReset().mockResolvedValue({
       items: [{ id: 'a1', name: 'Juan Rulfo' }],
       page: 1,

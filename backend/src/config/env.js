@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { DEFAULT_COVER_HOSTS, parseCoverHosts } from '../utils/contentSecurityPolicy.js';
 
 // El .env vive en backend/, independientemente del directorio desde el que se lance el proceso
 const ENV_FILE = fileURLToPath(new URL('../../.env', import.meta.url));
@@ -34,6 +35,18 @@ const envSchema = z.object({
   NOTIFICATION_POLL_MS: intWithDefault(60000, 10000),
   EXPIRATION_INTERVAL_MS: intWithDefault(60000, 1000),
   AUTH_RATE_LIMIT_MAX: intWithDefault(20, 1),
+  // Dominios de portadas permitidos, separados por comas (T108): CSP y validación de cover_url
+  COVER_HOSTS: z
+    .string()
+    .default(DEFAULT_COVER_HOSTS)
+    .transform((value, ctx) => {
+      try {
+        return parseCoverHosts(value);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', message: error.message });
+        return z.NEVER;
+      }
+    }),
 });
 
 // Las variables vacías del .env se tratan como ausentes para que se apliquen los valores por defecto

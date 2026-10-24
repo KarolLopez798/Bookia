@@ -55,12 +55,31 @@ describe('alta con los campos de V2', () => {
     expect(res.body.error.details.existing_book_id).toEqual(expect.any(String));
   });
 
-  it('solo acepta portadas https', async () => {
-    const insecure = await post(newBook({ cover_url: 'http://ejemplo.com/p.jpg' }));
+  it('solo acepta portadas https de los dominios de COVER_HOSTS (T108)', async () => {
+    const allowed = 'https://covers.openlibrary.org/b/isbn/9780307474728-M.jpg';
+    const insecure = await post(newBook({ cover_url: 'http://covers.openlibrary.org/p.jpg' }));
     expect(insecure.status).toBe(400);
     expect(insecure.body.error.details[0].field).toBe('cover_url');
-    const secure = await post(newBook({ cover_url: 'https://ejemplo.com/p.jpg' }));
-    expect(secure.body.cover_url).toBe('https://ejemplo.com/p.jpg');
+    // Un dominio que no está en la lista, aunque sea https, ni otro que solo lo contiene
+    for (const url of [
+      'https://ejemplo.com/p.jpg',
+      'https://covers.openlibrary.org.ejemplo.com/p.jpg',
+    ]) {
+      const res = await post(newBook({ cover_url: url }));
+      expect(res.status).toBe(400);
+      expect(res.body.error.details[0].message).toMatch(/dominio permitido/);
+    }
+    const secure = await post(newBook({ cover_url: allowed }));
+    expect(secure.body.cover_url).toBe(allowed);
+  });
+
+  it('la API responde con la CSP de las portadas y GET /config publica los dominios', async () => {
+    const res = await request(app).get('/api/config');
+    expect(res.body.cover_hosts).toEqual(['covers.openlibrary.org']);
+    expect(res.headers['content-security-policy']).toMatch(
+      /img-src 'self' data: https:\/\/covers\.openlibrary\.org/,
+    );
+    expect(res.headers['content-security-policy']).toMatch(/frame-ancestors 'none'/);
   });
 
   it('PATCH con isbn: null quita el ISBN', async () => {

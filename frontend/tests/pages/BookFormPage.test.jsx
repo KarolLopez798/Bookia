@@ -47,6 +47,7 @@ describe('BookFormPage', () => {
     books.createBook.mockReset().mockResolvedValue(bookDetail());
     books.updateBook.mockReset().mockResolvedValue(bookDetail());
     config.listGenres.mockReset().mockResolvedValue([NOVELA]);
+    config.getConfig.mockReset().mockResolvedValue({ cover_hosts: ['covers.openlibrary.org'] });
     authors.listAuthors.mockReset().mockResolvedValue({
       items: [{ id: 'a2', name: 'Julio Cortázar' }],
       page: 1,
@@ -73,6 +74,13 @@ describe('BookFormPage', () => {
       price_cents: 32950,
     });
     expect(await screen.findByText('Lista de libros: Libro guardado')).toBeInTheDocument();
+  });
+
+  it('indica los dominios de portadas permitidos (T108)', async () => {
+    renderAt('/admin/books/new');
+    expect(
+      await screen.findByText('Opcional. Dominios permitidos: covers.openlibrary.org.'),
+    ).toBeInTheDocument();
   });
 
   it('no envía nada si faltan campos obligatorios', async () => {

@@ -4,6 +4,7 @@
 import { useId, useState } from 'react';
 import { ArrowLeftIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import { useCoverHosts } from '../hooks/useCoverHosts.js';
 import { useGenres } from '../hooks/useGenres.js';
 import { createAuthor, listAuthors } from '../services/authorsService.js';
 import { createBook, updateBook } from '../services/booksService.js';
@@ -33,6 +34,7 @@ import { FormField } from './FormField.jsx';
 export function BookForm({ bookId, initialValues, heading, back, onSaved, useLabel, onUse }) {
   const isEdit = Boolean(bookId);
   const genreId = useId();
+  const coverHosts = useCoverHosts();
   const { genres, error: genresError } = useGenres();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -206,6 +208,11 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
         <div className="flex flex-wrap items-start gap-4">
           <FormField
             label="Portada (dirección https)"
+            hint={
+              coverHosts.length
+                ? `Opcional. Dominios permitidos: ${coverHosts.join(', ')}.`
+                : 'Opcional.'
+            }
             type="url"
             className="min-w-0 flex-[1_1_320px]"
             maxLength={500}
