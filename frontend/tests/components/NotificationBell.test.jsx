@@ -9,7 +9,12 @@ import { ApiError } from '../../src/services/apiClient.js';
 
 const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
 vi.mock('../../src/services/authService.js', () => auth);
-const notifications = vi.hoisted(() => ({ getUnreadCount: vi.fn() }));
+const notifications = vi.hoisted(() => ({
+  getUnreadCount: vi.fn(),
+  listNotifications: vi.fn(),
+  markNotificationRead: vi.fn(),
+  markAllNotificationsRead: vi.fn(),
+}));
 vi.mock('../../src/services/notificationsService.js', () => notifications);
 const config = vi.hoisted(() => ({ getConfig: vi.fn(), listGenres: vi.fn() }));
 vi.mock('../../src/services/configService.js', () => config);
@@ -64,18 +69,17 @@ describe('NotificationBell', () => {
     delete document.visibilityState;
   });
 
-  it('enlaza con las notificaciones y anuncia las no leídas', async () => {
+  it('anuncia las no leídas y empieza con el panel cerrado', async () => {
     renderBell();
-    const bell = await screen.findByRole('link', { name: 'Notificaciones: 3 sin leer' });
-    expect(bell).toHaveAttribute('href', '/notifications');
+    const bell = await screen.findByRole('button', { name: 'Notificaciones: 3 sin leer' });
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
     expect(bell).toHaveTextContent('3');
   });
 
   it('sin avisos pendientes no muestra contador', async () => {
     notifications.getUnreadCount.mockResolvedValue({ count: 0 });
     renderBell();
-    const bell = await screen.findByRole('link', { name: 'Notificaciones' });
-    expect(bell).toHaveTextContent('Notificaciones');
+    const bell = await screen.findByRole('button', { name: 'Notificaciones' });
     expect(bell).not.toHaveTextContent('0');
   });
 
@@ -83,7 +87,7 @@ describe('NotificationBell', () => {
     notifications.getUnreadCount.mockResolvedValue({ count: 150 });
     renderBell();
     expect(
-      await screen.findByRole('link', { name: 'Notificaciones: 150 sin leer' }),
+      await screen.findByRole('button', { name: 'Notificaciones: 150 sin leer' }),
     ).toHaveTextContent('99+');
   });
 
@@ -128,6 +132,6 @@ describe('NotificationBell', () => {
     expect(notifications.getUnreadCount).toHaveBeenCalledTimes(1);
     await advance(30000);
     expect(notifications.getUnreadCount).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('link', { name: 'Notificaciones: 1 sin leer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notificaciones: 1 sin leer' })).toBeInTheDocument();
   });
 });

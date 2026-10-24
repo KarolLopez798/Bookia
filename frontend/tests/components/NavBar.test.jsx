@@ -73,7 +73,6 @@ describe('NavBar', () => {
       'Favoritos',
       'Reservas',
       'Perfil',
-      'Notificaciones',
     ]);
     expect(screen.getByRole('link', { name: 'Favoritos' })).toHaveAttribute(
       'href',
@@ -83,9 +82,10 @@ describe('NavBar', () => {
       'href',
       '/me/reservations',
     );
-    expect(screen.getByRole('link', { name: 'Notificaciones' })).toHaveAttribute(
-      'href',
-      '/notifications',
+    // T106: la campana, junto al perfil, despliega el panel en lugar de navegar
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
   });
 
@@ -93,14 +93,7 @@ describe('NavBar', () => {
     renderNav(userWith('admin'));
     expect(await screen.findByRole('link', { name: 'Administración' })).toBeInTheDocument();
     // La campana va antes de «Cuenta» (contracts/ui-routes.md § Navegación por rol)
-    expect(navLabels()).toEqual([
-      'Inicio',
-      'Categorías',
-      'Catálogo',
-      'Administración',
-      'Notificaciones',
-      'Cuenta',
-    ]);
+    expect(navLabels()).toEqual(['Inicio', 'Categorías', 'Catálogo', 'Administración', 'Cuenta']);
     expect(linksFor('store').map(({ label }) => label)).toEqual([
       'Inicio',
       'Categorías',
