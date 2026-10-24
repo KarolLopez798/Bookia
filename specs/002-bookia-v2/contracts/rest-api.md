@@ -167,9 +167,9 @@ En V2 desaparecen de `/stores` las rutas de V1 para crear y editar tiendas y ges
 | `PATCH /reviews/:id` | lector autor (si no, `404`) | `{"rating"?, "comment"?}` | `200`. Recalcula. |
 | `DELETE /reviews/:id` | lector autor | — | `204` (borrado lógico). Recalcula. |
 | `POST /reviews/:id/reports` | lector (no autor) | `{"reason", "description"?}` | `201`. `409 ALREADY_REPORTED`. |
-| `GET /reviewReports` | admin | `status?` (`pending` por defecto), `page?` | Página de `{"id", "reason", "description", "reporter": {name}, "created_at", "review": Review + {"status", "book": {id, title}}}` |
-| `POST /reviews/:id/moderation` | admin | `{"action": "hide"\|"unhide"\|"delete", "note"?}` | `200`, o `204` si se elimina. Resuelve los reportes pendientes. Auditado. |
-| `POST /reviewReports/:id/dismiss` | admin | `{"note"?}` | `200`. Auditado. |
+| `GET /reviewReports` | admin | `status?` (`pending` por defecto, o `resolved`), `page?` | Página de `{"id", "reason", "description", "status", "resolution", "resolution_note", "resolved_at", "reporter": {name}, "created_at", "review": Review + {"status", "book": {id, title}}}`. Una reseña borrada por su autor llega con `comment: null` (V2-R20). |
+| `POST /reviews/:id/moderation` | admin | `{"action": "hide"\|"unhide"\|"delete", "note"?}` | `200 Review` con `status` y `book`, o `204` si se elimina (con todos sus reportes). Resuelve los reportes pendientes. `409 INVALID_TRANSITION`. Auditado. |
+| `POST /reviewReports/:id/dismiss` | admin | `{"note"?}` | `200` con el reporte resuelto. Solo cierra ese reporte. `409 REPORT_RESOLVED`. Auditado. |
 
 `Review` = `{"id", "book_id", "author": {"id", "name"}, "rating", "comment", "created_at", "edited_at", "is_current"}`
 
@@ -177,7 +177,7 @@ En V2 desaparecen de `/stores` las rutas de V1 para crear y editar tiendas y ges
 
 | Método y ruta | Acceso | Entrada | Respuesta |
 |---|---|---|---|
-| `GET /admin/reviewStats` | admin | `q?`, `sort?` (`reviews`, `rating` o `title`), `page?` | Página de `{"book": BookSummary, "rating_avg", "rating_users", "reviews_count"}`. Los comentarios se consultan con `GET /books/:id/reviews`. |
-| `GET /auditLogs` | admin | `entity_type?`, `page?`, `limit?` | Página de `{"id", "action", "entity_type", "entity_id", "entity_label", "user": {"id", "name"} \| null, "created_at", "before", "after"}` |
+| `GET /admin/reviewStats` | admin | `q?`, `sort?` (`reviews` por defecto, `rating` o `title`), `page?` | Página de `{"book": BookSummary, "rating_avg", "rating_users", "reviews_count"}`, solo de los libros con reseñas visibles. Los comentarios se consultan con `GET /books/:id/reviews`. |
+| `GET /auditLogs` | admin | `entity_type?` (`400` si no es un tipo del modelo), `page?`, `limit?` | Página de `{"id", "action", "entity_type", "entity_id", "entity_label", "user": {"id", "name"} \| null, "created_at", "before", "after"}` |
 
 La sección Populares del panel usa `GET /rankings/popular`, que ya incluye `favorites_count`.

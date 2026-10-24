@@ -2,6 +2,8 @@
 import { Router } from 'express';
 import { authorsController } from '../controllers/authorsController.js';
 import { publishersController } from '../controllers/publishersController.js';
+import { adminRoutes } from './adminRoutes.js';
+import { auditLogsRoutes } from './auditLogsRoutes.js';
 import { authRoutes } from './authRoutes.js';
 import { booksRoutes } from './booksRoutes.js';
 import { configRoutes } from './configRoutes.js';
@@ -38,5 +40,7 @@ apiRoutes.use('/notifications', notificationsRoutes);
 // M6: rankings, moderación y paneles del administrador
 apiRoutes.use('/rankings', rankingsRoutes);
 apiRoutes.use('/reviewReports', reviewReportsRoutes);
+apiRoutes.use('/admin', adminRoutes);
+apiRoutes.use('/auditLogs', auditLogsRoutes);
 // Fase 7b: revisión de precios altos de las librerías (T111)
 apiRoutes.use('/priceReviews', priceReviewsRoutes);

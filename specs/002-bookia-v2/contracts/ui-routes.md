@@ -47,15 +47,15 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 
 | Ruta | Página |
 |---|---|
-| `/admin` | `AdminDashboardPage`: contadores de solicitudes y reportes pendientes, y accesos. En M3 es una versión mínima con los accesos a Libros, Librerías y Solicitudes; M6 añade los contadores y el resto de secciones (decisión de M3, 2026-10-22). |
+| `/admin` | `AdminDashboardPage`: contadores de solicitudes, reportes y precios pendientes, y accesos a todas las secciones (M6, V2-R20). |
 | `/admin/applications` | `ApplicationsPage` |
 | `/admin/prices` | `PriceReviewsPage`: aprobar, o rechazar con un motivo, los precios de más de $3,000.00 de las librerías (T111) |
 | `/admin/stores` | `AdminStoresPage`: suspender, activar, asignar propietario y retirar |
 | `/admin/books`, `/admin/books/new`, `/admin/books/:id/edit` | Las de V1, adaptadas (ISBN opcional, portada, duplicados) |
-| `/admin/reports` | `ReportsPage`: moderación |
+| `/admin/reports` | `ReportsPage`: cola de reportes con ocultar, volver a mostrar, eliminar y descartar, cada uno con confirmación y nota opcional |
 | `/admin/reviews` | `ReviewStatsPage`: por libro, con los comentarios desplegables |
 | `/admin/popular` | `AdminPopularPage` |
-| `/admin/audit` | `AuditLogPage` |
+| `/admin/audit` | `AuditLogPage`: filtro por tipo de objeto y detalle desplegable del antes y el después |
 
 ## Navegación por rol (`NavBar`)
 

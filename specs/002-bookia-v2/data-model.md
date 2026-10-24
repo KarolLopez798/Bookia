@@ -53,6 +53,7 @@ User 1──* Notification              AuditLog ··· referencia blanda a cual
   - `{available_offers: 1, title_search: 1}`.
   - `{favorites_count: -1, title_search: 1}`.
   - `{rating_avg: -1, rating_users: -1, title_search: 1}`.
+  - `{reviews_count: -1, title_search: 1}`, para la sección Reseñas del panel (M6, V2-R20).
 - Los campos derivados no se aceptan en ninguna entrada de la API: los escriben solo los servicios.
 
 ## Store (`stores`): cambios
@@ -209,6 +210,7 @@ Igual que el diseño de V1: `{user_id, book_id}` con un índice único `{user_id
 | `status` | enum | `pending` o `resolved`. |
 | `resolution` | enum \| null | `hidden`, `unhidden`, `deleted` o `dismissed`. |
 | `resolved_by`, `resolved_at` | ObjectId, Date \| null | |
+| `resolution_note` | String \| null | **M6**: nota opcional del administrador al decidir; hasta 500 caracteres (V2-R20). |
 
 - **Índices**: `{review_id: 1, reporter_id: 1}` único y `{status: 1, created_at: -1}`.
 - Una decisión sobre una reseña resuelve **todos** sus reportes pendientes.

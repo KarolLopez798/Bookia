@@ -25,6 +25,9 @@ import { ApplicationsPage } from './pages/admin/ApplicationsPage.jsx';
 import { BookFormPage } from './pages/admin/BookFormPage.jsx';
 import { PriceReviewsPage } from './pages/admin/PriceReviewsPage.jsx';
 import { ReportsPage } from './pages/admin/ReportsPage.jsx';
+import { ReviewStatsPage } from './pages/admin/ReviewStatsPage.jsx';
+import { AdminPopularPage } from './pages/admin/AdminPopularPage.jsx';
+import { AuditLogPage } from './pages/admin/AuditLogPage.jsx';
 import { ProposeBookPage } from './pages/store/ProposeBookPage.jsx';
 import { StoreDashboardPage } from './pages/store/StoreDashboardPage.jsx';
 import { StoreInventoryPage } from './pages/store/StoreInventoryPage.jsx';
@@ -85,6 +88,9 @@ export const routes = [
           { path: 'applications', element: <ApplicationsPage /> },
           { path: 'prices', element: <PriceReviewsPage /> },
           { path: 'reports', element: <ReportsPage /> },
+          { path: 'reviews', element: <ReviewStatsPage /> },
+          { path: 'popular', element: <AdminPopularPage /> },
+          { path: 'audit', element: <AuditLogPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

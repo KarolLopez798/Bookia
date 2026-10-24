@@ -74,11 +74,16 @@ const ROUTES = [
   ['patch', `/api/reviews/${ID}`, 'lector'],
   ['delete', `/api/reviews/${ID}`, 'lector'],
   ['post', `/api/reviews/${ID}/reports`, 'lector'],
-];
-
-// Rutas de los módulos siguientes: se activan al implementarse
-const PENDING = [
-  'M6: /api/reviewReports, /api/reviews/:id/moderation, /api/admin/reviewStats, /api/auditLogs',
+  // Fase 7b: revisión de precios altos
+  ['get', '/api/priceReviews', 'admin'],
+  ['post', `/api/priceReviews/${ID}/approve`, 'admin'],
+  ['post', `/api/priceReviews/${ID}/reject`, 'admin'],
+  // M6: moderación, paneles y registro de acciones (los rankings son públicos)
+  ['get', '/api/reviewReports', 'admin'],
+  ['post', `/api/reviewReports/${ID}/dismiss`, 'admin'],
+  ['post', `/api/reviews/${ID}/moderation`, 'admin'],
+  ['get', '/api/admin/reviewStats', 'admin'],
+  ['get', '/api/auditLogs', 'admin'],
 ];
 
 const cookies = {};
@@ -102,8 +107,6 @@ describe('autorización por rol', () => {
       else expect(res.status).toBe(403);
     }
   });
-
-  for (const pending of PENDING) it.todo(pending);
 });
 
 describe('versión de sesión', () => {

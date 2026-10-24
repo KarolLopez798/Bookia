@@ -107,5 +107,7 @@ bookSchema.index({ offer_prices: 1 });
 bookSchema.index({ available_offers: 1, title_search: 1 });
 bookSchema.index({ favorites_count: -1, title_search: 1 });
 bookSchema.index({ rating_avg: -1, rating_users: -1, title_search: 1 });
+// Sección Reseñas del panel (M6), ordenada por número de reseñas
+bookSchema.index({ reviews_count: -1, title_search: 1 });
 
 export const Book = mongoose.model('Book', bookSchema, 'books');

@@ -387,17 +387,17 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - `dismiss` deja la reseña visible.
   - Cada decisión resuelve todos los reportes pendientes de la reseña.
   - Lector y librería → `403`.
-- [ ] T089 [P] [US8] Escribe `backend/tests/integration/adminPanels.test.js` (`GET /admin/reviewStats` con su orden y sus filtros) y `backend/tests/integration/auditLogs.test.js` (T118 de V1: orden, filtro `entity_type`, `user: null` en las acciones del sistema, ningún `password_hash`, `token_version` ni `comment` eliminado en las entradas generadas por las pruebas de los módulos anteriores, y que `PUT`, `PATCH` y `DELETE /auditLogs/:id` dan `404`).
-- [ ] T090 [P] [US8] Escribe las pruebas unitarias de `rankingsController`, `moderationController`, `adminReviewStatsController` y `auditLogsController`, y las del frontend `frontend/tests/pages/PopularPage.test.jsx`, `TopRatedPage.test.jsx`, `admin/ReportsPage.test.jsx` y `admin/AuditLogPage.test.jsx`.
+- [x] T089 [P] [US8] Escribe `backend/tests/integration/adminPanels.test.js` (`GET /admin/reviewStats` con su orden y sus filtros) y `backend/tests/integration/auditLogs.test.js` (T118 de V1: orden, filtro `entity_type`, `user: null` en las acciones del sistema, ningún `password_hash`, `token_version` ni `comment` eliminado en las entradas generadas por las pruebas de los módulos anteriores, y que `PUT`, `PATCH` y `DELETE /auditLogs/:id` dan `404`).
+- [x] T090 [P] [US8] Escribe las pruebas unitarias de `rankingsController`, `moderationController`, `adminReviewStatsController` y `auditLogsController`, y las del frontend `frontend/tests/pages/PopularPage.test.jsx`, `TopRatedPage.test.jsx`, `admin/ReportsPage.test.jsx` y `admin/AuditLogPage.test.jsx`.
 
 ### Implementación
 
 - [x] T091 [US5] Crea `backend/src/controllers/rankingsController.js` (`popular` y `topRated`, research V2-R11 y V2-R12, usando `ENV.MIN_TOP_RATED_USERS`) y `backend/src/routes/rankingsRoutes.js`.
 - [x] T092 [US7] Crea `backend/src/controllers/moderationController.js` (`moderate` con `hide`, `unhide` y `delete`, y `dismissReport`, con transacción, `recomputeBookRating`, resolución de reportes y auditoría) y añade `listReports` a `reviewReportsController.js`. Rutas: `POST /reviews/:id/moderation`, `GET /reviewReports` y `POST /reviewReports/:id/dismiss`, solo admin.
-- [ ] T093 [US8] Crea `backend/src/controllers/adminReviewStatsController.js` y `backend/src/controllers/auditLogsController.js` (T123 de V1), y sus rutas en `backend/src/routes/adminRoutes.js` y `backend/src/routes/auditLogsRoutes.js`.
-- [ ] T094 [P] [US8] Crea `frontend/src/services/moderationService.js`, `frontend/src/services/adminStatsService.js` y `frontend/src/services/auditLogsService.js`.
+- [x] T093 [US8] Crea `backend/src/controllers/adminReviewStatsController.js` y `backend/src/controllers/auditLogsController.js` (T123 de V1), y sus rutas en `backend/src/routes/adminRoutes.js` y `backend/src/routes/auditLogsRoutes.js`.
+- [x] T094 [P] [US8] Crea `frontend/src/services/moderationService.js`, `frontend/src/services/adminStatsService.js` y `frontend/src/services/auditLogsService.js`.
 - [x] T095 [US5] Crea `frontend/src/pages/PopularPage.jsx` y `frontend/src/pages/TopRatedPage.jsx` (con el número de favoritos o el promedio y los usuarios, y sus estados vacíos), y conecta las secciones de `HomePage.jsx` a `rankingsService`. Registra `/rankings/popular` y `/rankings/top`.
-- [ ] T096 [US8] Crea `frontend/src/pages/admin/AdminDashboardPage.jsx` (solicitudes y reportes pendientes, y accesos), `ReportsPage.jsx` (reseña, motivo y acciones con confirmación), `ReviewStatsPage.jsx` (filas desplegables con los comentarios), `AdminPopularPage.jsx` y `AuditLogPage.jsx` (T126 de V1). Registra `/admin`, `/admin/reports`, `/admin/reviews`, `/admin/popular` y `/admin/audit` y el enlace «Administración».
+- [x] T096 [US8] Crea `frontend/src/pages/admin/AdminDashboardPage.jsx` (solicitudes y reportes pendientes, y accesos), `ReportsPage.jsx` (reseña, motivo y acciones con confirmación), `ReviewStatsPage.jsx` (filas desplegables con los comentarios), `AdminPopularPage.jsx` y `AuditLogPage.jsx` (T126 de V1). Registra `/admin`, `/admin/reports`, `/admin/reviews`, `/admin/popular` y `/admin/audit` y el enlace «Administración».
 
 **Checkpoint (fin de M6)**: las 8 historias funcionan; informe del módulo.
 
