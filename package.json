@@ -18,6 +18,7 @@
     "start": "npm run start -w backend",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "licenses": "node scripts/checkLicenses.js",
     "test": "npm run test --workspaces",
     "seed": "npm run seed -w backend",
     "seed:demo": "npm run seed:demo -w backend",

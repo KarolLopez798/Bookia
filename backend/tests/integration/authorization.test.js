@@ -86,6 +86,22 @@ const ROUTES = [
   ['get', '/api/auditLogs', 'admin'],
 ];
 
+// Rutas públicas: sin sesión nunca responden 401 ni 403 (un id inexistente da 404)
+const PUBLIC_ROUTES = [
+  ['get', '/api/config'],
+  ['get', '/api/genres'],
+  ['get', '/api/books'],
+  ['get', `/api/books/${ID}`],
+  ['get', `/api/books/${ID}/reviews`],
+  ['get', '/api/authors'],
+  ['get', `/api/authors/${ID}`],
+  ['get', '/api/publishers'],
+  ['get', `/api/publishers/${ID}`],
+  ['get', '/api/rankings/popular'],
+  ['get', '/api/rankings/topRated'],
+  ['post', '/api/auth/logout'],
+];
+
 const cookies = {};
 
 beforeAll(async () => {
@@ -106,6 +122,13 @@ describe('autorización por rol', () => {
       if (ACCESS[access].includes(role)) expect(res.status).not.toBe(403);
       else expect(res.status).toBe(403);
     }
+  });
+});
+
+describe('rutas públicas', () => {
+  it.each(PUBLIC_ROUTES)('%s %s', async (method, path) => {
+    const res = await request(app)[method](path).send({});
+    expect([401, 403]).not.toContain(res.status);
   });
 });
 

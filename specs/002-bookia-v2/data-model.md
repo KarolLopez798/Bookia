@@ -48,12 +48,14 @@ User 1──* Notification              AuditLog ··· referencia blanda a cual
 
 - **Índices** (se mantienen los de V1, salvo `isbn_1`):
   - `{isbn: 1}` único con `partialFilterExpression: {isbn: {$type: 'string'}}`.
-  - `{created_at: -1}`, para Novedades.
+  - `{created_at: -1, _id: -1}`, para Novedades.
+  - `{title_search: 1, _id: 1}` (sustituye a `{title_search: 1}`), para el orden por título.
   - `{offer_prices: 1}`, multiclave, para el rango de precios.
   - `{available_offers: 1, title_search: 1}`.
-  - `{favorites_count: -1, title_search: 1}`.
-  - `{rating_avg: -1, rating_users: -1, title_search: 1}`.
-  - `{reviews_count: -1, title_search: 1}`, para la sección Reseñas del panel (M6, V2-R20).
+  - `{favorites_count: -1, title_search: 1, _id: 1}`.
+  - `{rating_avg: -1, rating_users: -1, title_search: 1, _id: 1}` y `{rating_users: 1}`, para el recuento de Mejor calificados.
+  - `{reviews_count: -1, title_search: 1, _id: 1}`, para la sección Reseñas del panel (M6, V2-R20).
+  - Los índices de orden terminan en `_id` porque los listados desempatan por `_id`: sin él, la prueba de rendimiento de T098 detectó `COLLSCAN` (V2-R21).
 - Los campos derivados no se aceptan en ninguna entrada de la API: los escriben solo los servicios.
 
 ## Store (`stores`): cambios
@@ -65,7 +67,7 @@ User 1──* Notification              AuditLog ··· referencia blanda a cual
 | `suspended_at`, `suspension_reason` | **Nuevos**. Date o `null`; String de hasta 500 caracteres, o `null`. |
 | `pickup_window_days` | **Nuevo**. Entero de 1 a 14, 3 por defecto (FR-023). |
 
-- **Índices**: `{name: 1}` (ya existía), el parcial de `owner_user_id` y `{status: 1, name: 1}`.
+- **Índices**: `{name: 1}` (ya existía), el parcial de `owner_user_id`, `{status: 1, name: 1}` y `owner_user_id_lookup` (`{owner_user_id: 1}`, no único): una igualdad sobre `owner_user_id` no activa el índice parcial (T098, V2-R21).
 
 ## StoreBook (`store_books`): cambios
 
@@ -220,6 +222,7 @@ Igual que el diseño de V1: `{user_id, book_id}` con un índice único `{user_id
 - `entity_type` se amplía con `store_application`, `review`, `review_report` y `price_review` (T111).
 - `action` se amplía con `approve`, `reject`, `suspend`, `activate`, `assign_owner`, `hide`, `unhide`, `delete_permanent`, `dismiss` y `password_change` (ver V2-R13).
 - Además del filtrado de V1, nunca se guardan `token_version` ni, en `delete_permanent`, el `comment` de la reseña.
+- **Índices**: `{created_at: -1, _id: -1}` y `{entity_type: 1, created_at: -1, _id: -1}`, el mismo orden que `GET /auditLogs` (T098).
 
 ### Qué se audita en V2 (además de lo de V1)
 

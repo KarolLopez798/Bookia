@@ -98,16 +98,20 @@ bookSchema.index(
   { unique: true, partialFilterExpression: { isbn: { $type: 'string' } }, name: 'isbn_unique' },
 );
 bookSchema.index({ genre_id: 1, title_search: 1 });
-bookSchema.index({ title_search: 1 });
+// T098: los listados desempatan por _id para paginar de forma estable; sin _id en el índice,
+// el planificador prefería recorrer la colección entera y ordenar en memoria
+bookSchema.index({ title_search: 1, _id: 1 });
 bookSchema.index({ author_search: 1 });
 bookSchema.index({ author_ids: 1, title_search: 1 });
 bookSchema.index({ publisher_id: 1 });
-bookSchema.index({ created_at: -1 });
+bookSchema.index({ created_at: -1, _id: -1 });
 bookSchema.index({ offer_prices: 1 });
 bookSchema.index({ available_offers: 1, title_search: 1 });
-bookSchema.index({ favorites_count: -1, title_search: 1 });
-bookSchema.index({ rating_avg: -1, rating_users: -1, title_search: 1 });
+bookSchema.index({ favorites_count: -1, title_search: 1, _id: 1 });
+bookSchema.index({ rating_avg: -1, rating_users: -1, title_search: 1, _id: 1 });
+// Recuento de Mejor calificados ({rating_users: {$gte: n}}), que el índice anterior no sirve
+bookSchema.index({ rating_users: 1 });
 // Sección Reseñas del panel (M6), ordenada por número de reseñas
-bookSchema.index({ reviews_count: -1, title_search: 1 });
+bookSchema.index({ reviews_count: -1, title_search: 1, _id: 1 });
 
 export const Book = mongoose.model('Book', bookSchema, 'books');

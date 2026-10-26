@@ -25,7 +25,13 @@ export async function paginate(model, filter, { sort, projection, populate, page
     .skip((pagination.page - 1) * pagination.limit)
     .limit(pagination.limit);
   for (const option of populate ?? []) query = query.populate(option);
-  const [items, total] = await Promise.all([query.lean(), model.countDocuments(filter)]);
+  // Sin filtro, el total sale de los metadatos de la colección: countDocuments({}) la recorre
+  // entera (T098)
+  const count =
+    Object.keys(filter ?? {}).length === 0
+      ? model.estimatedDocumentCount()
+      : model.countDocuments(filter);
+  const [items, total] = await Promise.all([query.lean(), count]);
   return {
     items,
     ...pagination,

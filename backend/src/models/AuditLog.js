@@ -49,8 +49,9 @@ const auditLogSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'created_at', updatedAt: false }, minimize: false },
 );
 
-auditLogSchema.index({ created_at: -1 });
-auditLogSchema.index({ entity_type: 1, created_at: -1 });
+// Con _id, igual que el orden de GET /auditLogs (T098)
+auditLogSchema.index({ created_at: -1, _id: -1 });
+auditLogSchema.index({ entity_type: 1, created_at: -1, _id: -1 });
 
 const IMMUTABLE_OPERATIONS = [
   'updateOne',

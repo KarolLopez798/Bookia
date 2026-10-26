@@ -58,5 +58,8 @@ storeSchema.index(
   { owner_user_id: 1 },
   { unique: true, partialFilterExpression: { owner_user_id: { $type: 'objectId' } } },
 );
+// T098: una igualdad sobre owner_user_id no activa el índice parcial anterior (su filtro es
+// $type: 'objectId'); loadOwnStore busca la tienda de la sesión en cada petición de librería
+storeSchema.index({ owner_user_id: 1 }, { name: 'owner_user_id_lookup' });
 
 export const Store = mongoose.model('Store', storeSchema, 'stores');

@@ -405,8 +405,8 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
 
 ## Phase 9: M7. Integración, rendimiento y cierre
 
-- [ ] T097 [P] Completa `backend/tests/integration/authorization.test.js`: ningún `it.todo` pendiente y la tabla de todas las rutas de V2 en verde.
-- [ ] T098 [P] Escribe `backend/tests/integration/performance.test.js` (T129 de V1, adaptada):
+- [x] T097 [P] Completa `backend/tests/integration/authorization.test.js`: ningún `it.todo` pendiente y la tabla de todas las rutas de V2 en verde.
+- [x] T098 [P] Escribe `backend/tests/integration/performance.test.js` (T129 de V1, adaptada):
   - Con 10 000 libros, 500 librerías, 200 lectores, 5 000 reservas y 20 000 reseñas, `explain('executionStats')` sin `COLLSCAN` en `GET /books` con cada filtro y combinados, en la ficha, en los rankings, en `GET /reservations/mine`, en `GET /myStore/reservations` y en `GET /auditLogs`.
   - Mediana por debajo de 200 ms en 10 peticiones.
   - Si una operación de administración poco frecuente lo supera, se anota en `plan.md` § Complexity Tracking.
