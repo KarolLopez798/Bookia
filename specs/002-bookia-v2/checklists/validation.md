@@ -77,3 +77,15 @@ Se recorrieron con un script en el navegador todas las pantallas nuevas de V2 de
 | Rendimiento (T098) | Ningún `COLLSCAN` en los listados con 10 000 libros, 500 librerías, 200 lectores, 5 000 reservas, 20 000 reseñas y 20 000 entradas de auditoría; medianas de 5 a 18 ms |
 | Licencias (T099) | `npm run licenses` en verde con la constitución 1.0.2: 36 directas y 380 transitivas |
 | Autorización (T097) | Todas las rutas protegidas de V2 por rol y las públicas sin sesión; ningún `it.todo` |
+
+## 6. Migración de la base real de Atlas (2026-10-26)
+
+Con la autorización expresa del usuario y con su `npm run dev` parado:
+
+1. **Estado previo** (solo lecturas): la base `bookia` estaba a medio camino. Ya tenía los índices y los datos de demostración de un `seed`/`seed:demo` de V2 (sin el índice antiguo de ISBN, con 2 libros de demostración sin ISBN), pero la migración nunca se había aplicado: las 4 tiendas no tenían `status`, así que la V2 mostraba todos los libros «Sin existencias».
+2. **Respaldo**: copia íntegra de `bookia` (documentos e índices) en `bookia_v1_backup`, con los recuentos comprobados colección a colección. No se ha tocado después.
+3. **Ensayo**: otra copia en `bookia_v2_ensayo`, `migrate:v2 --apply`, plan a cero y la API contra la copia: 302 libros, 278 con existencias, fichas con sus ofertas, filtros de precio y rankings.
+4. **Base real**: el plan no había cambiado; `migrate:v2 --apply` dio exactamente lo mismo que el ensayo: 4 tiendas, 334 precios heredados del libro (registrados en `audit_logs` para poder revertirlos), 300 libros con sus contadores, 302 libros recalculados y 1 usuario con `token_version`. Ninguna oferta se quedó sin precio. La API contra `bookia` muestra los mismos resultados que el ensayo.
+
+La base `bookia_v2_dev`, que ya existía en el clúster con datos, no se ha tocado. Para volver atrás: `npm run migrate:v2 -- --rollback` o restaurar desde `bookia_v1_backup`.
+
