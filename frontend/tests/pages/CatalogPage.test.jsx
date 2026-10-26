@@ -14,6 +14,12 @@ vi.mock('../../src/services/configService.js', () => config);
 // Sin sesión: las tarjetas muestran el favorito del visitante (M5)
 const auth = vi.hoisted(() => ({ me: vi.fn(), logout: vi.fn() }));
 vi.mock('../../src/services/authService.js', () => auth);
+// El selector de autores del menú de filtros busca en la API
+vi.mock('../../src/services/authorsService.js', () => ({ listAuthors: vi.fn() }));
+
+/** Los filtros están en un menú desplegable junto a la búsqueda. */
+const openFilters = async (user = userEvent) =>
+  user.click(await screen.findByRole('button', { name: /^Filtros/ }));
 
 function renderCatalog(url = '/') {
   const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
@@ -73,6 +79,7 @@ describe('CatalogPage', () => {
     books.listBooks.mockResolvedValue(page([bookSummary()]));
     const router = renderCatalog('/?q=soledad');
 
+    await openFilters();
     await screen.findByRole('option', { name: 'Novela' });
     await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'novela');
 
@@ -88,6 +95,7 @@ describe('CatalogPage', () => {
     const router = renderCatalog();
     const user = userEvent.setup();
 
+    await openFilters(user);
     await user.click(await screen.findByLabelText('Solo con existencias'));
     expect(router.state.location.search).toBe('?available=true');
 
@@ -157,5 +165,44 @@ describe('CatalogPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Cien años de soledad')).toBeInTheDocument();
+  });
+
+  it('los filtros están en un menú desplegable que se cierra con Esc (petición del 2026-10-26)', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()]));
+    renderCatalog();
+    const user = userEvent.setup();
+    const button = await screen.findByRole('button', { name: 'Filtros' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Categoría')).not.toBeInTheDocument();
+    // La búsqueda sigue a la vista
+    expect(screen.getByLabelText('Buscar por título o autor')).toBeInTheDocument();
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Categoría')).toBeInTheDocument();
+    expect(screen.getByLabelText('Solo con existencias')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Mínimo'));
+    await user.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+    expect(screen.queryByLabelText('Categoría')).not.toBeInTheDocument();
+  });
+
+  it('el botón dice cuántos filtros hay activos y «Limpiar filtros» conserva la búsqueda', async () => {
+    books.listBooks.mockResolvedValue(page([bookSummary()]));
+    const router = renderCatalog(
+      '/?q=rulfo&genre=novela&available=true&min_price=10000&max_price=20000',
+    );
+    const user = userEvent.setup();
+    // Categoría, existencias y el rango de precio (cuenta como uno); la búsqueda no cuenta
+    const button = await screen.findByRole('button', { name: 'Filtros: 3 activos' });
+    expect(button).toHaveTextContent('Filtros (3)');
+
+    await user.click(button);
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(router.state.location.search).toBe('?q=rulfo');
+    expect(screen.getByRole('button', { name: 'Filtros' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
   });
 });

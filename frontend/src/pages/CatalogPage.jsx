@@ -1,15 +1,13 @@
-// Catálogo (/books, US2): búsqueda, categoría, autor, disponibilidad y precio en la URL,
-// rejilla, paginación y estado vacío con acciones sugeridas (FR-010, FR-011 y FR-013)
+// Catálogo (/books, US2): búsqueda y, en un menú desplegable, categoría, autor, disponibilidad y
+// precio, todo en la URL; rejilla, paginación y estado vacío con acciones sugeridas (FR-010,
+// FR-011 y FR-013)
 import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router';
-import { AuthorFilter } from '../components/AuthorFilter.jsx';
-import { AvailabilityToggle } from '../components/AvailabilityToggle.jsx';
 import { BookCard } from '../components/BookCard.jsx';
-import { CategorySelect } from '../components/CategorySelect.jsx';
+import { CatalogFilters } from '../components/CatalogFilters.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { Pagination } from '../components/Pagination.jsx';
-import { PriceRangeFilter } from '../components/PriceRangeFilter.jsx';
 import { SearchBar } from '../components/SearchBar.jsx';
 import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useBooks } from '../hooks/useBooks.js';
@@ -21,8 +19,7 @@ export const OUTLINE_BUTTON =
 
 export function CatalogPage() {
   const catalog = useBooks();
-  const { q, genre, page, data, loading, error, hasFilters, setParams, clearFilters, reload } =
-    catalog;
+  const { q, page, data, loading, error, hasFilters, setParams, clearFilters, reload } = catalog;
   const { genres, error: genresError } = useGenres();
   const currency = useCurrency();
   const location = useLocation();
@@ -31,7 +28,6 @@ export function CatalogPage() {
     (term) => setParams({ q: term }, { replace: true }),
     [setParams],
   );
-  const author = catalog.author_id ? { id: catalog.author_id, name: catalog.author_name } : null;
   const total = data?.total ?? 0;
 
   return (
@@ -47,37 +43,15 @@ export function CatalogPage() {
         )}
       </div>
 
-      <search aria-label="Filtros del catálogo" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end gap-3">
+      <search aria-label="Búsqueda y filtros del catálogo">
+        <CatalogFilters
+          catalog={catalog}
+          genres={genres}
+          genresError={genresError}
+          setParams={setParams}
+        >
           <SearchBar value={q} onSearch={handleSearch} />
-          {genresError ? (
-            <p className="text-sm text-muted">No se pudieron cargar las categorías.</p>
-          ) : (
-            <CategorySelect
-              genres={genres}
-              value={genre}
-              onChange={(slug) => setParams({ genre: slug })}
-              className="flex-[1_1_240px]"
-            />
-          )}
-        </div>
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-          <div className="min-w-0 flex-[1_1_260px]">
-            <AuthorFilter
-              value={author}
-              onChange={(chosen) => setParams({ author_id: chosen?.id, author_name: chosen?.name })}
-            />
-          </div>
-          <PriceRangeFilter
-            min={catalog.min_price}
-            max={catalog.max_price}
-            onApply={(range) => setParams(range)}
-          />
-          <AvailabilityToggle
-            checked={catalog.available === 'true'}
-            onChange={(checked) => setParams({ available: checked ? 'true' : '' })}
-          />
-        </div>
+        </CatalogFilters>
       </search>
 
       {error ? (

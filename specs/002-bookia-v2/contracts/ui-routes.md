@@ -9,7 +9,7 @@ Guardas: `RequireAuth` redirige a `/login?next=<ruta>`; `RequireRole(roles)` mue
 | Ruta | Página | Contenido |
 |---|---|---|
 | `/` | `HomePage` | Búsqueda, `CategorySelect`, Mejor calificados (6), Populares (6), Novedades (6), con estados vacíos |
-| `/books` | `CatalogPage` | Búsqueda y filtros de categoría, autor, disponibilidad y precio sincronizados con la URL; rejilla y paginación |
+| `/books` | `CatalogPage` | Búsqueda y, en un menú desplegable junto a ella (`CatalogFilters`, con el número de filtros activos en el botón), filtros de categoría, autor, disponibilidad y precio; todo sincronizado con la URL. Rejilla y paginación |
 | `/categories` | `CategoriesPage` | Lista de las categorías; cada una enlaza a `/books?genre=<slug>` |
 | `/books/:id` | `BookDetailPage` | Portada, datos, calificación, ofertas con `ReserveButton`, `FavoriteButton` y reseñas (lista, formulario y reportes) |
 | `/rankings/popular` | `PopularPage` | Ranking por favoritos |
