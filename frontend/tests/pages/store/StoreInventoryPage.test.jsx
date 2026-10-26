@@ -130,7 +130,7 @@ describe('StoreInventoryPage', () => {
     renderPage();
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Libro (busca por título o autor)'), 'rayuela');
-    await user.click(await screen.findByRole('button', { name: 'Rayuela · Julio Cortázar' }));
+    await user.click(await screen.findByRole('option', { name: 'Rayuela · Julio Cortázar' }));
     await user.type(screen.getByLabelText('Stock *'), '2');
     await user.type(screen.getByLabelText('Precio de la tienda *'), '299');
     await user.click(screen.getByRole('button', { name: 'Añadir' }));
@@ -153,7 +153,7 @@ describe('StoreInventoryPage', () => {
     renderPage();
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Libro (busca por título o autor)'), 'rayuela');
-    await user.click(await screen.findByRole('button', { name: 'Rayuela · Julio Cortázar' }));
+    await user.click(await screen.findByRole('option', { name: 'Rayuela · Julio Cortázar' }));
     await user.type(screen.getByLabelText('Stock *'), '1');
     await user.type(screen.getByLabelText('Precio de la tienda *'), '150');
     await user.click(screen.getByRole('button', { name: 'Añadir' }));

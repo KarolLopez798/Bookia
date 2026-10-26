@@ -40,7 +40,7 @@ async function fillBook(user) {
   await screen.findByRole('option', { name: 'Novela' });
   await user.type(screen.getByLabelText('Título *'), 'El llano en llamas');
   await user.type(screen.getByLabelText('Autores *'), 'Rulfo');
-  await user.click(await screen.findByRole('button', { name: 'Juan Rulfo' }));
+  await user.click(await screen.findByRole('option', { name: 'Juan Rulfo' }));
   await user.selectOptions(screen.getByLabelText('Categoría *'), 'g1');
 }
 

@@ -35,7 +35,7 @@ function renderAt(entry) {
 async function fillNewBook(user) {
   await user.type(screen.getByLabelText('Título *'), 'Rayuela');
   await user.type(screen.getByLabelText('Autores *'), 'Cortázar');
-  await user.click(await screen.findByRole('button', { name: 'Julio Cortázar' }));
+  await user.click(await screen.findByRole('option', { name: 'Julio Cortázar' }));
   await user.selectOptions(screen.getByLabelText('Categoría *'), 'g1');
   await user.type(screen.getByLabelText('ISBN'), '978-84-376-0457-2');
   await user.type(screen.getByLabelText('Precio de referencia (MXN)'), '329.50');
