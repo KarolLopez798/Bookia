@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Estado del proyecto
 
 - **Bookia V2** (`specs/002-bookia-v2/`) está completa: las ocho historias (M1 a M6), la fase 7b de ajustes y el cierre de M7. El estado tarea a tarea está en `specs/002-bookia-v2/tasks.md` y la validación, con las propuestas de accesibilidad pendientes de decisión, en `checklists/validation.md`. La feature `001-book-catalog-stores` (MVP de V1) queda como histórico.
-- Repositorio git en este directorio: `main` (V1) y `002-bookia-v2` (V2), subidos a GitHub. `backend/.env` contiene credenciales: nunca se versiona.
+- Repositorio git en este directorio, subido a GitHub (`KarolLopez798/Bookia`, privado). Desde el 2026-10-26 `main` contiene la V2 (avance rápido desde `002-bookia-v2`, que se conserva). El CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta lint, pruebas, licencias y build en cada push y pull request. `backend/.env` contiene credenciales: nunca se versiona.
 - La base real de Atlas (`bookia`) está migrada a V2 desde el 2026-10-26; el respaldo previo está en `bookia_v1_backup` (ver `checklists/validation.md` § 6). Ninguna escritura en Atlas sin autorización expresa del usuario.
 - Las pruebas del backend se lanzan desde `bookia/` (`npm test -w backend -- <archivos>`): `mongodb-memory-server` busca su binario según `INIT_CWD`, y lanzarlas desde `backend/` descarga otro. Una ejecución parcial sale con código 1 por los umbrales de cobertura globales: mira el número de pruebas.
 - Este directorio (`bookia/`) es la raíz del proyecto Spec Kit: ejecuta aquí los scripts y crea aquí el código. Desde el directorio padre, `Get-RepoRoot` resuelve una ruta equivocada.
