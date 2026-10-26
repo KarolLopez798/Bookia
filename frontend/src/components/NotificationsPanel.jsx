@@ -1,6 +1,7 @@
 // Panel desplegable de notificaciones (T106): tarjetas pequeñas con todas las notificaciones del
 // sistema, de la más reciente a la más antigua, sin salir de la página. Abrir una tarjeta la marca
-// como leída y lleva a su destino; «Cargar más» añade la página siguiente
+// como leída y lleva a su destino; «Cargar más» añade la página siguiente. `align` dice hacia qué
+// lado de la campana se abre, para que no se salga de la pantalla
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useNotifications } from '../hooks/useNotifications.js';
@@ -34,7 +35,7 @@ function NotificationCard({ notification, onOpen }) {
   );
 }
 
-export function NotificationsPanel({ id, onClose }) {
+export function NotificationsPanel({ id, align = 'right', onClose }) {
   const { count, refresh } = useNotifications();
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
@@ -92,7 +93,7 @@ export function NotificationsPanel({ id, onClose }) {
     <section
       id={id}
       aria-label="Notificaciones"
-      className="absolute top-full right-0 z-40 mt-2 flex max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] flex-col gap-2.5 overflow-y-auto rounded-[20px] border border-line bg-paper p-3.5 text-ink shadow-[0_16px_32px_rgba(15,23,42,0.22)]"
+      className={`absolute top-full ${align === 'left' ? 'left-0' : 'right-0'} z-40 mt-2 flex max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] flex-col gap-2.5 overflow-y-auto rounded-[20px] border border-line bg-paper p-3.5 text-ink shadow-[0_16px_32px_rgba(15,23,42,0.22)]`}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-semibold">Notificaciones</h2>

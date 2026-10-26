@@ -127,5 +127,26 @@ describe('ReportsPage', () => {
     expect(await screen.findByText('Reporte descartado')).toBeInTheDocument();
     expect(screen.getByText(/Infundado/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Descartar reporte' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar reseña' })).not.toBeInTheDocument();
+  });
+
+  it('desde un reporte resuelto se puede volver a mostrar o eliminar una reseña oculta (B1)', async () => {
+    service.listReports.mockResolvedValue(
+      page([
+        report(
+          { status: 'resolved', resolution: 'hidden', resolved_at: '2026-10-24T12:00:00Z' },
+          { status: 'hidden' },
+        ),
+      ]),
+    );
+    service.moderateReview.mockResolvedValue({ id: 'r1', status: 'visible' });
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Volver a mostrar' }));
+    expect(screen.getByRole('button', { name: 'Eliminar definitivamente' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descartar reporte' })).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: '¿Volver a mostrar esta reseña?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Volver a mostrar' }));
+    expect(service.moderateReview).toHaveBeenCalledWith('r1', 'unhide', '');
   });
 });

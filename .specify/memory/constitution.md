@@ -1,15 +1,18 @@
 <!--
 Sync Impact Report
 ==================
-Versión: 1.0.0 → 1.0.1
-Tipo de cambio: PATCH (aclaración del alcance de la regla de licencias; sin cambios de principios)
+Versión: 1.0.1 → 1.0.2
+Tipo de cambio: PATCH (precisión de la lista de licencias transitivas; sin cambios de principios)
+Aprobada por el usuario el 2026-10-25, tras el primer `npm run licenses` (T099 de V2)
 Principios modificados: ninguno
 Secciones modificadas:
-  - Cumplimiento, Licencias y Decisiones Descartadas: la regla MIT/Apache-2.0 aplica a las
-    dependencias directas; las transitivas deben ser permisivas; se exceptúa dotenv, exigido
-    por el principio II
+  - Cumplimiento, Licencias y Decisiones Descartadas: las transitivas también pueden ser MIT-0,
+    CC0-1.0 y BlueOak-1.0.0; CC-BY-4.0 solo en paquetes de datos, y MPL-2.0 solo en
+    herramientas de compilación usadas sin modificar que exige la pila obligatoria. Las directas
+    no cambian (MIT o Apache-2.0, con la excepción de dotenv)
 Secciones añadidas: ninguna
 Secciones eliminadas: ninguna
+Fuente actualizada: ../reglas.md (apartado de licencias)
 Plantillas revisadas: plan-template.md, spec-template.md y tasks-template.md (sin cambios necesarios)
 TODOs diferidos: ninguno
 -->
@@ -116,9 +119,14 @@ normativo.
 - Privacidad: el tratamiento de datos de usuarios MUST cumplir las políticas de privacidad
   aplicables; si se capturan datos personales en formularios, MUST respetarse los principios del
   GDPR y la normativa local vigente.
-- Licencias: las dependencias npm directas MUST tener licencia MIT o Apache 2.0. Las
-  dependencias transitivas MUST tener licencias permisivas (MIT, Apache-2.0, ISC, BSD-2-Clause,
-  BSD-3-Clause o 0BSD). Se exceptúa `dotenv` (BSD-2-Clause), exigido por el principio II.
+- Licencias: las dependencias npm directas MUST tener licencia MIT o Apache 2.0. Se exceptúa
+  `dotenv` (BSD-2-Clause), exigido por el principio II. Las dependencias transitivas MUST tener
+  licencias permisivas: MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, MIT-0, CC0-1.0 o
+  BlueOak-1.0.0. Además, MAY aceptarse CC-BY-4.0 solo en paquetes de datos (por ejemplo,
+  `caniuse-lite`) y MPL-2.0 solo en herramientas de compilación que exige la pila obligatoria y que
+  se usan sin modificar (por ejemplo, `lightningcss`, que necesitan Vite y Tailwind CSS). Ninguna
+  de estas dos MAY llegar al código que se ejecuta en producción. `npm run licenses` MUST
+  comprobarlo.
 - Decisiones descartadas:
   - MUST NOT usarse SQL ni bases de datos relacionales.
   - MUST NOT usarse Next.js ni arquitecturas SSR; el frontend es React puro (Vite + React Router)
@@ -153,4 +161,4 @@ Full Stack I.
   el plan de la feature.
 - La guía operativa de desarrollo está en `CLAUDE.md` y `../AGENTS.md`.
 
-**Version**: 1.0.1 | **Ratified**: 2026-10-13 | **Last Amended**: 2026-10-13
+**Version**: 1.0.2 | **Ratified**: 2026-10-13 | **Last Amended**: 2026-10-25

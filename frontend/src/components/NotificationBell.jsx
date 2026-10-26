@@ -1,7 +1,8 @@
 // Campana de la cabecera, junto al perfil (FR-035, T106): muestra el número de notificaciones no
 // leídas y despliega el panel de notificaciones en la misma página. El número se anuncia en el
 // nombre del botón; la insignia visible es solo un refuerzo. Se cierra con Esc, con un clic fuera
-// y al navegar
+// y al navegar. El panel se alinea con el lado de la pantalla en el que está la campana, que
+// cambia según cómo se reparte la cabecera (menú móvil, cabecera en dos líneas o en una)
 import { BellIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -13,6 +14,7 @@ export function NotificationBell() {
   const { pathname } = useLocation();
   const panelId = useId();
   const [open, setOpen] = useState(false);
+  const [align, setAlign] = useState('right');
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -48,7 +50,11 @@ export function NotificationBell() {
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          const rect = buttonRef.current.getBoundingClientRect();
+          setAlign(rect.left + rect.width / 2 < window.innerWidth / 2 ? 'left' : 'right');
+          setOpen((current) => !current);
+        }}
         className={`relative inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 ${
           open ? 'bg-white/15' : ''
         }`}
@@ -63,7 +69,7 @@ export function NotificationBell() {
           </span>
         )}
       </button>
-      {open && <NotificationsPanel id={panelId} onClose={close} />}
+      {open && <NotificationsPanel id={panelId} align={align} onClose={close} />}
     </div>
   );
 }

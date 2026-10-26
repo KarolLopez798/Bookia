@@ -136,6 +136,21 @@ describe('NotificationsPanel', () => {
     await waitFor(() => expect(within(panel).queryByText('Nueva')).not.toBeInTheDocument());
   });
 
+  it('se abre hacia el lado de la pantalla en el que está la campana (B2)', async () => {
+    renderBell();
+    const user = userEvent.setup();
+    const bell = await screen.findByRole('button', { name: /^Notificaciones/ });
+    // En la mitad izquierda (menú móvil o cabecera partida): el panel se alinea a la izquierda
+    bell.getBoundingClientRect = () => ({ left: 20, width: 44 });
+    await user.click(bell);
+    expect(await screen.findByRole('region', { name: 'Notificaciones' })).toHaveClass('left-0');
+    await user.keyboard('{Escape}');
+    // En la mitad derecha (cabecera de escritorio): a la derecha
+    bell.getBoundingClientRect = () => ({ left: window.innerWidth - 60, width: 44 });
+    await user.click(bell);
+    expect(await screen.findByRole('region', { name: 'Notificaciones' })).toHaveClass('right-0');
+  });
+
   it('enlaza con la página de todas las notificaciones y avisa si no hay ninguna', async () => {
     notifications.listNotifications.mockResolvedValue(page([]));
     notifications.getUnreadCount.mockResolvedValue({ count: 0 });

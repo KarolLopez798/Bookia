@@ -410,11 +410,11 @@ Son las de [V1](../001-book-catalog-stores/tasks.md#convenciones-para-todas-las-
   - Con 10 000 libros, 500 librerías, 200 lectores, 5 000 reservas y 20 000 reseñas, `explain('executionStats')` sin `COLLSCAN` en `GET /books` con cada filtro y combinados, en la ficha, en los rankings, en `GET /reservations/mine`, en `GET /myStore/reservations` y en `GET /auditLogs`.
   - Mediana por debajo de 200 ms en 10 peticiones.
   - Si una operación de administración poco frecuente lo supera, se anota en `plan.md` § Complexity Tracking.
-- [ ] T099 [P] Crea `scripts/checkLicenses.js` y el script `licenses` en `package.json` (T006 de V1), y ejecútalo.
-- [ ] T100 Ejecuta `npm run lint` y `npm test` y comprueba el 70 % de cobertura (backend: `controllers`, `services`, `middlewares`, `utils` y `jobs`; añade `jobs` a `backend/vitest.config.js`) y que ningún archivo pasa de 300 líneas.
-- [ ] T101 Revisa la accesibilidad y el responsive de **todas** las pantallas nuevas a 360 px, 768 px y en escritorio: etiquetas, foco, diálogos y estados que no dependen solo del color. Las correcciones se proponen aparte.
-- [ ] T102 Con autorización, recorre los 12 escenarios de [quickstart.md](./quickstart.md) en la base aislada y anota los resultados en `specs/002-bookia-v2/checklists/validation.md`.
-- [ ] T103 Actualiza la documentación: `README.md` (V2, variables, roles y migración), `CLAUDE.md` (estado del proyecto) y el estado de este `tasks.md`. Prepara el informe final con los requisitos cumplidos, las pruebas ejecutadas y los resultados, y las limitaciones.
+- [x] T099 [P] Crea `scripts/checkLicenses.js` y el script `licenses` en `package.json` (T006 de V1), y ejecútalo.
+- [x] T100 Ejecuta `npm run lint` y `npm test` y comprueba el 70 % de cobertura (backend: `controllers`, `services`, `middlewares`, `utils` y `jobs`; añade `jobs` a `backend/vitest.config.js`) y que ningún archivo pasa de 300 líneas.
+- [x] T101 Revisa la accesibilidad y el responsive de **todas** las pantallas nuevas a 360 px, 768 px y en escritorio: etiquetas, foco, diálogos y estados que no dependen solo del color. Las correcciones se proponen aparte.
+- [x] T102 Con autorización, recorre los 12 escenarios de [quickstart.md](./quickstart.md) en la base aislada y anota los resultados en `specs/002-bookia-v2/checklists/validation.md`.
+- [x] T103 Actualiza la documentación: `README.md` (V2, variables, roles y migración), `CLAUDE.md` (estado del proyecto) y el estado de este `tasks.md`. Prepara el informe final con los requisitos cumplidos, las pruebas ejecutadas y los resultados, y las limitaciones.
 
 ---
 

@@ -18,15 +18,21 @@ const REVIEW_STATUS_LABELS = {
 
 const ACTION_BUTTON = 'min-h-10.5 rounded-full px-4 font-bold';
 
-/** Acciones de un reporte pendiente según el estado de su reseña. */
+/**
+ * Acciones según el estado de la reseña. Un reporte pendiente admite todas las que encajan; uno ya
+ * resuelto solo las de una reseña que sigue oculta, porque ocultarla resuelve todos sus reportes y
+ * esta tarjeta es el único sitio desde el que volver a mostrarla o eliminarla (FR-048)
+ */
 export function actionsFor(report) {
-  if (report.status !== 'pending' || !report.review) return [];
+  if (!report.review) return [];
   const { status } = report.review;
+  const pending = report.status === 'pending';
+  if (!pending && status !== 'hidden') return [];
   return [
-    status === 'visible' && { action: 'hide', label: 'Ocultar reseña' },
+    pending && status === 'visible' && { action: 'hide', label: 'Ocultar reseña' },
     status === 'hidden' && { action: 'unhide', label: 'Volver a mostrar' },
     { action: 'delete', label: 'Eliminar definitivamente' },
-    { action: 'dismiss', label: 'Descartar reporte' },
+    pending && { action: 'dismiss', label: 'Descartar reporte' },
   ].filter(Boolean);
 }
 

@@ -1,8 +1,10 @@
-// Comprobación de licencias (T099; T006 de V1 y constitución 1.0.1 § Licencias).
+// Comprobación de licencias (T099; T006 de V1 y constitución 1.0.2 § Licencias).
 // - Directas (dependencies y devDependencies de la raíz, backend y frontend): MIT o Apache-2.0,
 //   salvo dotenv (BSD-2-Clause), la excepción expresa de la constitución.
 // - Transitivas (todo el árbol de `npm ls --all`): MIT, Apache-2.0, ISC, BSD-2-Clause,
-//   BSD-3-Clause o 0BSD.
+//   BSD-3-Clause, 0BSD, MIT-0, CC0-1.0 o BlueOak-1.0.0. CC-BY-4.0 solo en paquetes de datos y
+//   MPL-2.0 solo en herramientas de compilación de la pila obligatoria, y ninguna de las dos en
+//   el árbol de producción (`npm ls --omit=dev`).
 // Imprime la tabla de directas y las transitivas que no cumplen, con quién las trae, y termina
 // con código 1 si hay alguna infracción. Uso: npm run licenses
 import { execFileSync } from 'node:child_process';
@@ -21,7 +23,21 @@ const TRANSITIVE_ALLOWED = new Set([
   'BSD-2-Clause',
   'BSD-3-Clause',
   '0BSD',
+  'MIT-0',
+  'CC0-1.0',
+  'BlueOak-1.0.0',
 ]);
+// Licencias que solo se admiten en paquetes concretos y nunca en producción (constitución 1.0.2)
+const CONDITIONAL = {
+  'CC-BY-4.0': {
+    reason: 'paquete de datos',
+    allows: (name) => name === 'caniuse-lite',
+  },
+  'MPL-2.0': {
+    reason: 'herramienta de compilación de Vite y Tailwind CSS',
+    allows: (name) => name === 'lightningcss' || name.startsWith('lightningcss-'),
+  },
+};
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -65,12 +81,11 @@ function checkDirect() {
       const pkg = installedPackage(name, workspace);
       const license = pkg ? licenseOf(pkg) : null;
       const exception = DIRECT_EXCEPTIONS[name] === license;
-      const ok = exception || satisfies(license, DIRECT_ALLOWED);
       rows.push({
         workspace: workspace === '.' ? 'raíz' : workspace,
         name,
         license: license ?? (pkg ? 'sin licencia' : 'no instalada'),
-        ok,
+        ok: exception || satisfies(license, DIRECT_ALLOWED),
         note: exception ? 'excepción de la constitución' : '',
       });
     }
@@ -78,14 +93,13 @@ function checkDirect() {
   return rows;
 }
 
-/** Recorre el árbol de npm ls y devuelve las transitivas que no cumplen, con su cadena. */
-function checkTransitive(directNames) {
-  // Con `npm run licenses`, npm_execpath apunta a su CLI: se lanza con este mismo Node, sin shell
+/** Árbol de `npm ls` en JSON. Con `npm run licenses`, npm_execpath apunta a su CLI. */
+function npmLs(extraArgs = []) {
   const npmCli = process.env.npm_execpath;
-  const lsArgs = ['ls', '--all', '--json', '--long'];
+  const args = ['ls', '--all', '--json', '--long', ...extraArgs];
   const output = execFileSync(
     npmCli ? process.execPath : 'npm',
-    npmCli ? [npmCli, ...lsArgs] : lsArgs,
+    npmCli ? [npmCli, ...args] : args,
     {
       cwd: ROOT,
       encoding: 'utf8',
@@ -95,37 +109,60 @@ function checkTransitive(directNames) {
       stdio: ['ignore', 'pipe', 'ignore'],
     },
   );
-  const tree = JSON.parse(output);
-  const failures = new Map();
-  const seen = new Set();
+  return JSON.parse(output);
+}
+
+/**
+ * Paquetes instalados del árbol, una vez por nombre y versión, con su licencia y las cadenas por
+ * las que llegan. Se saltan las opcionales o peer sin instalar (binarios de otras plataformas,
+ * extras de mongodb o de vite) y los workspaces (@bookia/*), que solo se recorren.
+ */
+function installedPackages(tree) {
+  const packages = new Map();
   const walk = (node, chain) => {
     for (const [name, child] of Object.entries(node.dependencies ?? {})) {
       const via = [...chain, name];
-      // Opcionales o peer sin instalar (binarios de otras plataformas, extras de mongodb o de
-      // vite): no forman parte de lo que se instala ni se ejecuta
-      const file = child.path && path.join(child.path, 'package.json');
-      // Los workspaces (@bookia/*) no tienen versión en npm ls, pero hay que recorrerlos
       const workspace = name.startsWith('@bookia/');
+      const file = child.path && path.join(child.path, 'package.json');
       if (!workspace && (!child.version || child.missing || !file || !existsSync(file))) continue;
-      const id = `${name}@${child.version}`;
-      // Los workspaces no son paquetes de terceros: solo se recorren
-      if (!workspace && !directNames.has(name) && !seen.has(id)) {
-        seen.add(id);
-        const license = child.license ?? licenseOf(readJson(file));
-        if (!satisfies(license, TRANSITIVE_ALLOWED)) {
-          const entry = failures.get(id) ?? { id, license: license ?? 'sin licencia', via: [] };
-          entry.via.push(via.join(' > '));
-          failures.set(id, entry);
+      if (!workspace) {
+        const id = `${name}@${child.version}`;
+        const known = packages.get(id);
+        if (known) known.via.push(via.join(' > '));
+        else {
+          const license = child.license ?? licenseOf(readJson(file));
+          packages.set(id, { id, name, license, via: [via.join(' > ')] });
         }
       }
+      // Siempre se recorre: la primera aparición puede ser un nodo «deduped» sin hijos
       walk(child, via);
     }
   };
   walk(tree, []);
-  return {
-    checked: seen.size,
-    failures: [...failures.values()].sort((a, b) => a.id.localeCompare(b.id)),
-  };
+  return packages;
+}
+
+function checkTransitive(directNames) {
+  const all = installedPackages(npmLs());
+  const production = new Set(installedPackages(npmLs(['--omit=dev'])).keys());
+  const failures = [];
+  const conditional = [];
+  let checked = 0;
+  for (const entry of [...all.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (directNames.has(entry.name)) continue;
+    checked += 1;
+    if (satisfies(entry.license, TRANSITIVE_ALLOWED)) continue;
+    const rule = CONDITIONAL[entry.license];
+    const inProduction = production.has(entry.id);
+    if (rule?.allows(entry.name) && !inProduction) {
+      conditional.push({ ...entry, reason: rule.reason });
+      continue;
+    }
+    let why = 'licencia no permitida';
+    if (rule) why = inProduction ? 'llega a producción' : `solo se admite en: ${rule.reason}`;
+    failures.push({ ...entry, license: entry.license ?? 'sin licencia', why });
+  }
+  return { checked, failures, conditional };
 }
 
 function main() {
@@ -137,14 +174,22 @@ function main() {
       `  ${workspace.padEnd(8)} ${name.padEnd(34)} ${license.padEnd(13)} ${status} ${note}`,
     );
   }
-  const { checked, failures } = checkTransitive(new Set(direct.map(({ name }) => name)));
+  const { checked, failures, conditional } = checkTransitive(
+    new Set(direct.map(({ name }) => name)),
+  );
   console.info(`Transitivas revisadas: ${checked}.`);
+  if (conditional.length > 0) {
+    console.info('Admitidas por la regla condicional (fuera de producción):');
+    for (const { id, license, reason } of conditional) {
+      console.info(`  ${id}: ${license} (${reason})`);
+    }
+  }
   if (failures.length === 0) {
     console.info('Todas las transitivas tienen una licencia permitida.');
   } else {
-    console.info(`Transitivas con una licencia fuera de la lista (${failures.length}):`);
-    for (const { id, license, via } of failures) {
-      console.info(`- ${id}: ${license}`);
+    console.info(`Transitivas que no cumplen (${failures.length}):`);
+    for (const { id, license, why, via } of failures) {
+      console.info(`- ${id}: ${license} (${why})`);
       for (const chain of via.slice(0, 3)) console.info(`    la trae: ${chain}`);
     }
   }
@@ -155,7 +200,7 @@ function main() {
     );
     process.exitCode = 1;
   } else {
-    console.info('Licencias: todo cumple la constitución.');
+    console.info('Licencias: todo cumple la constitución 1.0.2.');
   }
 }
 

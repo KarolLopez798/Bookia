@@ -257,3 +257,18 @@ Detalles que la spec, el contrato y V2-R10 a V2-R13 no fijan, resueltos al imple
   - **Panel `/admin`**: los contadores de solicitudes, reportes y precios pendientes salen del `total` de cada listado de pendientes, sin un endpoint nuevo. Si una cola falla, su tarjeta dice «Pendientes: no disponible» y las demás siguen funcionando.
   - **Menú**: «Mejor calificados» y «Populares» van después de «Catálogo» para todos los roles.
 - **Rationale**: FR-040, FR-046 y FR-048 a FR-053 sin endpoints fuera del contrato. Resolver todos los reportes al ocultar evita dejar en la cola reportes de una reseña que ya no es pública; descartar uno solo respeta los motivos de los demás lectores.
+
+## V2-R21. Cierre de M7: rendimiento, licencias y validación (2026-10-25)
+
+- **Decision**:
+  - **Rendimiento (T098)**: en lugar de repetir en la prueba los filtros de cada controlador, se activa el *profiler* de MongoDB (nivel 2) y se lanzan las peticiones HTTP reales; así se comprueban también los `countDocuments` de la paginación, los `populate` y las consultas auxiliares. La prueba encontró 10 `COLLSCAN`, que se corrigieron:
+    - Los listados desempatan por `_id`, y sin `_id` en el índice el planificador prefería recorrer la colección y ordenar en memoria: los índices de orden pasan a terminar en `_id` (`{title_search, _id}`, `{created_at, _id}`, `{favorites_count, title_search, _id}`, `{rating_avg, rating_users, title_search, _id}`, `{reviews_count, title_search, _id}` y los dos de `audit_logs`).
+    - El recuento de Mejor calificados (`{rating_users: {$gte: n}}`) no tenía índice: `{rating_users: 1}`.
+    - Una igualdad sobre `owner_user_id` no activa el índice parcial único (su filtro es `$type: 'objectId'`): índice normal `owner_user_id_lookup` para `loadOwnStore`.
+    - `paginate` usa `estimatedDocumentCount()` cuando no hay filtro: `countDocuments({})` recorre la colección.
+    - Con el volumen de la tarea, las medianas quedan entre 5 y 18 ms. Ninguna operación supera los 200 ms, así que no hay nada que anotar en Complexity Tracking.
+  - **Licencias (T099)**: `npm run licenses` recorre `npm ls --all` (sin las opcionales y *peer* que no están instaladas, y recorriendo los workspaces) y compara con la constitución. El primer resultado mostró licencias fuera de la lista en herramientas de compilación, lint y pruebas, y el usuario aprobó la enmienda 1.0.2 (MIT-0, CC0-1.0 y BlueOak-1.0.0 en transitivas; CC-BY-4.0 solo en paquetes de datos; MPL-2.0 solo en `lightningcss`; ninguna de las dos en el árbol de producción, que se comprueba con `npm ls --omit=dev`).
+  - **Entorno de validación (T101 y T102)**: por decisión del usuario, los escenarios se recorren contra una base **en memoria** (`npm run dev:memory`) en vez de una base aislada en Atlas. El script fija sus propias variables sensibles con valores de prueba y sube `AUTH_RATE_LIMIT_MAX` para la sesión de validación.
+  - **Fallos corregidos en la validación**: B1, una reseña oculta solo se podía volver a mostrar o eliminar desde un reporte pendiente, y ocultarla resuelve todos sus reportes; ahora las acciones dependen del estado de la reseña. B2, el panel de notificaciones se abría fuera de la pantalla cuando la campana quedaba a la izquierda (menú móvil, cabecera partida); ahora se alinea hacia el lado de la pantalla en el que está la campana.
+  - **Propuestas sin aplicar**: las de accesibilidad y responsive (H1 a H10 de `checklists/validation.md`) se proponen aparte, como pide T101.
+- **Rationale**: SC-002, la constitución § Licencias y la validación de los 12 escenarios sin tocar los datos de Atlas.

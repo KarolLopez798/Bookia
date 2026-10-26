@@ -2,20 +2,32 @@
 
 > Aplicacion web/movil en la cual podremos visualizar los libros y librerias disponibles en tu localidad, fomentando la lectura sin necesidad de tener la incertidumbre de si encontraras lo que buscabas
 
-Aplicación web para consultar libros y saber en qué puntos de venta de Huauchinango, Puebla, están disponibles. Este repositorio es un monorepo con workspaces de npm:
+Aplicación web para consultar libros y saber en qué librerías de Huauchinango, Puebla, están disponibles, reservarlos y recogerlos en la tienda. Este repositorio es un monorepo con workspaces de npm:
 
 - `backend/`: API REST con Node.js, Express 5, Mongoose 8 y MongoDB Atlas.
 - `frontend/`: SPA con React 19, Vite 8, React Router 7 (modo *data*) y Tailwind CSS 4, con iconos Phosphor.
 
-El MVP incluye el catálogo público con búsqueda, filtro por género y detalle con disponibilidad por tienda; el inicio de sesión del administrador; y la gestión de libros, establecimientos e inventario.
+**Bookia V2** incluye:
 
-- Especificación, modelo de datos y contrato de la API: [`specs/001-book-catalog-stores/`](specs/001-book-catalog-stores/).
-- Reglas del proyecto: [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
+- **Catálogo público**: búsqueda sin tildes por título o autor, filtros por categoría, autor, disponibilidad y precio, y ficha con la oferta de cada librería.
+- **Cuentas**: registro, bloqueo tras 5 intentos fallidos, perfil y cambio de contraseña (que cierra las demás sesiones).
+- **Librerías**: un lector solicita una cuenta de librería y el administrador la aprueba o la rechaza con un motivo. La librería gestiona su inventario (stock de hasta 50 unidades por oferta, precio propio y ficha local), propone libros nuevos con detección de duplicados y atiende sus reservas.
+- **Reservas**: el lector reserva, la librería acepta o rechaza, el lector recoge en un plazo y las reservas sin respuesta o sin recoger vencen solas.
+- **Comunidad**: favoritos, reseñas con calificación (cuenta la más reciente de cada lector) y reportes de reseñas.
+- **Rankings**: Populares (por favoritos) y Mejor calificados (con reseñas de al menos 5 lectores).
+- **Notificaciones** internas en la campana de la cabecera.
+- **Administración**: solicitudes, librerías (suspender, reactivar, asignar y retirar), catálogo, revisión de precios de más de $3,000.00, moderación de reseñas, secciones Reseñas y Populares, y registro de acciones.
+
+Documentación:
+
+- Especificación, modelo de datos, contratos y tareas de V2: [`specs/002-bookia-v2/`](specs/002-bookia-v2/). La validación de cierre está en [`checklists/validation.md`](specs/002-bookia-v2/checklists/validation.md).
+- MVP de V1 (histórico): [`specs/001-book-catalog-stores/`](specs/001-book-catalog-stores/).
+- Reglas del proyecto: [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (versión 1.0.2).
 
 ## Requisitos
 
 - Node.js 24 LTS y npm 11.
-- Un clúster de MongoDB Atlas. El nivel gratuito M0 sirve: es un *replica set*, que es lo que necesitan las transacciones.
+- Un clúster de MongoDB Atlas. El nivel gratuito M0 sirve: es un *replica set*, que es lo que necesitan las transacciones (reservas, auditoría y cascadas).
 
 ## 1. Configurar MongoDB Atlas
 
@@ -43,11 +55,18 @@ Edita `backend/.env`. `.gitignore` excluye este archivo: **no lo subas nunca al 
 | `MONGODB_URI` | Sí | Cadena de conexión de Atlas con `/bookia`. Si la contraseña contiene `@ : / ? # [ ]`, codifícalos en la URL (por ejemplo, `@` → `%40`). |
 | `JWT_SECRET` | Sí | Al menos 32 caracteres aleatorios. Genéralo con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Para el seed | Administrador inicial que crea `npm run seed`. La contraseña necesita al menos 8 caracteres con letras y números. |
+| `DEMO_PASSWORD` | No | Contraseña de las cuentas de demostración de `npm run seed:demo` (ver más abajo). Vacía, no se crea ninguna cuenta. Solo para desarrollo. |
 | `CURRENCY` | No | `MXN` por defecto. Los precios se guardan en centavos enteros. |
 | `PORT` | No | `3000` por defecto. |
 | `BCRYPT_ROUNDS` | No | `12` por defecto; el mínimo es 10. |
 | `CORS_ORIGIN` | No | Solo si una SPA en otro origen consume la API. |
 | `AUTH_RATE_LIMIT_MAX` | No | Peticiones a `/api/auth/*` por IP cada 15 minutos (20 por defecto). |
+| `MAX_ACTIVE_RESERVATIONS` | No | Reservas activas (pendientes o aceptadas) por lector; 5 por defecto. |
+| `PENDING_TTL_DAYS` | No | Días que una solicitud de reserva espera la respuesta de la librería antes de vencer; 7 por defecto. |
+| `DEFAULT_PICKUP_DAYS` | No | Plazo de recogida de las librerías nuevas, de 1 a 14 días; 3 por defecto. `PICKUP_TTL_DAYS`, de V1, se acepta como alias. |
+| `EXPIRATION_INTERVAL_MS` | No | Cada cuánto se buscan reservas vencidas; 60 000 ms por defecto. |
+| `MIN_TOP_RATED_USERS` | No | Lectores distintos para entrar en Mejor calificados. La especificación fija 5 (FR-046): cambiarlo se aparta de ella. |
+| `NOTIFICATION_POLL_MS` | No | Cada cuánto consulta la interfaz las notificaciones nuevas; 60 000 ms por defecto (mínimo 10 000). |
 | `COVER_HOSTS` | No | Dominios desde los que se admiten portadas, separados por comas (`covers.openlibrary.org` por defecto). La API rechaza cualquier otro dominio, y `npm run build` usa la misma lista en la *Content Security Policy* de la SPA. Si la cambias, reinicia la API y vuelve a compilar la SPA. |
 
 Si falta una variable obligatoria o tiene un formato incorrecto, la API no arranca y explica qué falta.
@@ -60,19 +79,35 @@ Desde la carpeta `bookia/`:
 npm install          # instala las dependencias de todos los workspaces
 npm run db:check     # comprueba la conexión con Atlas, el replica set y las colecciones
 npm run seed         # crea los índices, los 20 géneros y el administrador inicial
-npm run seed:demo    # opcional: 300 libros (15 por género) y 4 tiendas de demostración
+npm run seed:demo    # opcional: 300 libros, 4 librerías de demostración y, con DEMO_PASSWORD, cuentas demo
 npm run dev          # API en http://localhost:3000/api y SPA en http://localhost:5173
 ```
 
 `npm run dev` arranca a la vez la API y la SPA con `concurrently`; las dos se recargan al guardar. Si prefieres dos terminales, usa `npm run dev:api` y `npm run dev:web`. La SPA envía `/api` a la API a través del proxy de Vite, así que la cookie de sesión funciona sin configurar CORS.
 
-Abre <http://localhost:5173>. El catálogo es público; para gestionar libros y establecimientos, pulsa **Iniciar sesión** y entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
-
-- Los dos seeds son **idempotentes**: buscan cada registro por su clave natural (slug, ISBN, nombre…) y solo crean lo que falta, así que puedes repetirlos sin duplicar nada. Por eso `seed:demo` vuelve a crear los datos de demostración que hayas borrado.
-- `seed:demo` carga **datos de demostración**. `seed:demo` se niega a ejecutarse con `NODE_ENV=production`.
-- Si defines `DEMO_PASSWORD` en `backend/.env`, `seed:demo` crea además tres cuentas de demostración con esa contraseña: `lectora.demo@bookia.test` (lector), `libreria.demo@bookia.test` (librería propietaria de «Librería Demo Centro») y `solicitante.demo@bookia.test` (lector con una solicitud de librería pendiente). Sin `DEMO_PASSWORD` no se crea ninguna cuenta. Si existen las cuentas de lector, añade también algunos favoritos y reseñas de ejemplo (M5). Una cuenta con esos correos y otro rol (por ejemplo, la librería demo que volvió a ser lectora al retirarse su tienda) no se toca ni se usa.
-  - Las 4 tiendas son **ficticias**: tienen nombres y direcciones de ejemplo. Bórralas antes de cargar los establecimientos reales.
+- `npm run seed` también sincroniza los índices: ejecútalo después de actualizar el código para crear los índices nuevos (por ejemplo, los de rendimiento de M7).
+- Los dos seeds son **idempotentes**: buscan cada registro por su clave natural (slug, ISBN, nombre…) y solo crean lo que falta, así que puedes repetirlos sin duplicar nada.
+- `seed:demo` carga **datos de demostración** y se niega a ejecutarse con `NODE_ENV=production`.
+  - Las 4 librerías son **ficticias**: tienen nombres y direcciones de ejemplo. Bórralas antes de cargar los establecimientos reales.
   - Los títulos, autores y años de los libros son reales, pero el ISBN de los 288 libros del catálogo ampliado (`backend/src/scripts/demoCatalog*.js`) **es de ejemplo**: usa el prefijo 979-0, reservado a partituras, para que no coincida con ninguna edición real. Los precios y el inventario también son de ejemplo.
+  - Con `DEMO_PASSWORD`, crea tres cuentas con esa contraseña: `lectora.demo@bookia.test` (lectora), `libreria.demo@bookia.test` (propietaria de «Librería Demo Centro») y `solicitante.demo@bookia.test` (lector con una solicitud de librería pendiente), y algunos favoritos y reseñas de ejemplo. Una cuenta con esos correos y otro rol no se toca ni se usa.
+
+### Probar sin Atlas: `npm run dev:memory`
+
+Arranca un *replica set* de MongoDB **en memoria**, ejecuta `seed` y `seed:demo` y levanta la API y la SPA. No toca Atlas ni usa tus credenciales: fija sus propios `MONGODB_URI`, `JWT_SECRET`, `ADMIN_*` y `DEMO_PASSWORD` con valores de prueba generados al arrancar, que imprime en la terminal junto con las cuentas de prueba. Los datos desaparecen al pararlo con Ctrl+C. Es el entorno con el que se validó M7.
+
+### Roles
+
+| Rol | Cómo se obtiene | Qué puede hacer |
+|---|---|---|
+| Visitante | Sin sesión | Catálogo, fichas, rankings y reseñas |
+| Lector (`user`) | Registro en `/register` | Además: favoritos, reservas, reseñas, reportes, notificaciones y solicitar una cuenta de librería |
+| Librería (`store`) | El administrador aprueba su solicitud | «Mi librería»: inventario, propuesta de libros, reservas y ajustes. Suspendida, solo puede confirmar recogidas |
+| Administrador (`admin`) | `npm run seed` con `ADMIN_*` | Panel de administración completo |
+
+### Migración de una base de V1
+
+`npm run migrate:v2` adapta los datos de V1 al modelo de V2 (data-model.md § Migración). Por defecto **solo simula** y muestra qué cambiaría; `npm run migrate:v2 -- --apply` escribe y `-- --rollback` deshace los pasos reversibles. Ejecútala primero sobre una copia aislada (por ejemplo, una base `bookia_v2_dev` con los datos de V1 copiados con `mongodump` y `mongorestore`), como explica [quickstart.md](specs/002-bookia-v2/quickstart.md). Después, `npm run seed` sincroniza los índices.
 
 Para generar la SPA de producción: `npm run build` (deja el resultado en `frontend/dist/`).
 
@@ -89,19 +124,22 @@ Para generar la SPA de producción: `npm run build` (deja el resultado en `front
 ```powershell
 npm run lint         # ESLint + Prettier
 npm test             # Vitest con cobertura (umbral del 70 %) en backend y frontend
+npm run licenses     # licencias de las dependencias contra la constitución
 ```
 
 Las pruebas no usan Atlas:
 
-- **Backend**: levantan un *replica set* en memoria con `mongodb-memory-server`, que descarga un binario de MongoDB la primera vez.
+- **Backend**: levantan un *replica set* en memoria con `mongodb-memory-server`, que descarga un binario de MongoDB la primera vez. Incluyen la tabla de autorización de todas las rutas y una prueba de rendimiento con 10 000 libros que comprueba con el *profiler* de MongoDB que ningún listado recorre una colección entera.
 - **Frontend**: React Testing Library sobre jsdom, con los servicios de la API simulados.
+
+`npm run licenses` exige MIT o Apache-2.0 en las dependencias directas (con la excepción de `dotenv`) y licencias permisivas en las transitivas; admite CC-BY-4.0 solo en paquetes de datos y MPL-2.0 solo en herramientas de compilación (`lightningcss`), y nunca en el árbol de producción.
 
 ## 5. Probar la API
 
-La sesión viaja en la cookie `bookia_session`, que es `httpOnly`, `secure` y `sameSite=strict`. Los navegadores y curl aceptan cookies `secure` en `http://localhost`. Los ejemplos usan `curl.exe` en PowerShell; `cookies.txt` guarda la sesión entre peticiones.
+La sesión viaja en la cookie `bookia_session`, que es `httpOnly`, `secure` y `sameSite=strict`. Los navegadores y curl aceptan cookies `secure` en `http://localhost`. Los ejemplos usan `curl.exe` en PowerShell; `cookies.txt` guarda la sesión entre peticiones. El contrato completo está en [`contracts/rest-api.md`](specs/002-bookia-v2/contracts/rest-api.md).
 
 ```powershell
-# Iniciar sesión como administrador (los datos del .env)
+# Iniciar sesión (los datos del .env o de una cuenta registrada)
 curl.exe -c cookies.txt -H "Content-Type: application/json" `
   -d '{\"email\":\"admin@ejemplo.com\",\"password\":\"TuPassword123\"}' http://localhost:3000/api/auth/login
 curl.exe -b cookies.txt http://localhost:3000/api/auth/me
@@ -112,61 +150,48 @@ curl.exe -b cookies.txt http://localhost:3000/api/auth/me
 | Operación | Petición |
 |-----------|----------|
 | Listar libros (20 por página) | `GET /api/books?page=1&limit=20` |
-| Buscar por título (sin tildes) | `GET /api/books?q=cien%20anos` |
-| Buscar por autor | `GET /api/books?q=garcia%20marquez` o, con el id, `GET /api/books?author_id=<id>` |
-| Filtrar por género (y combinar) | `GET /api/books?genre=novela&q=soledad` |
-| Detalle con disponibilidad por tienda | `GET /api/books/<id>` |
+| Buscar por título o autor (sin tildes) | `GET /api/books?q=cien%20anos` |
+| Filtros | `GET /api/books?genre=novela&available=true&min_price=10000&max_price=40000` |
+| Ficha con la oferta de cada librería | `GET /api/books/<id>` |
+| Reseñas de un libro | `GET /api/books/<id>/reviews` |
+| Rankings | `GET /api/rankings/popular`, `GET /api/rankings/topRated` |
 | Géneros / configuración | `GET /api/genres`, `GET /api/config` |
-| Autores y editoriales | `GET /api/authors?q=paz`, `GET /api/publishers`, `GET /api/authors/<id>` |
 
-### Gestión (solo administrador; sin sesión responde 401 y con rol `user`, 403)
+### Algunas operaciones con sesión
 
 ```powershell
-# Autor y editorial
-curl.exe -b cookies.txt -H "Content-Type: application/json" -d '{\"name\":\"Juan Rulfo\"}' http://localhost:3000/api/authors
-curl.exe -b cookies.txt -H "Content-Type: application/json" -d '{\"name\":\"Cátedra\"}' http://localhost:3000/api/publishers
-
-# Libro: precios en centavos (21900 = $219.00 MXN); author_ids es una lista ordenada
+# Lector: reservar un libro en una librería y consultar sus reservas
 curl.exe -b cookies.txt -H "Content-Type: application/json" `
-  -d '{\"title\":\"Pedro Páramo\",\"author_ids\":[\"<authorId>\"],\"genre_id\":\"<genreId>\",\"publisher_id\":\"<publisherId>\",\"isbn\":\"978-84-376-0418-3\",\"price_cents\":21900}' `
-  http://localhost:3000/api/books
+  -d '{\"book_id\":\"<bookId>\",\"store_id\":\"<storeId>\"}' http://localhost:3000/api/reservations
+curl.exe -b cookies.txt http://localhost:3000/api/reservations/mine
 
-# Editar (parcial) y borrar
-curl.exe -b cookies.txt -X PATCH -H "Content-Type: application/json" -d '{\"price_cents\":19900}' http://localhost:3000/api/books/<bookId>
-curl.exe -b cookies.txt http://localhost:3000/api/books/<bookId>/deletionImpact
-curl.exe -b cookies.txt -X DELETE http://localhost:3000/api/books/<bookId>
-
-# Punto de venta en Huauchinango
+# Librería: inventario propio (precios en centavos: 18900 = $189.00 MXN)
 curl.exe -b cookies.txt -H "Content-Type: application/json" `
-  -d '{\"name\":\"Librería X\",\"address\":\"Calle y número, Centro, 73160 Huauchinango, Pue.\",\"opening_hours\":\"L–V 9:00–19:00\"}' `
-  http://localhost:3000/api/stores
-curl.exe -b cookies.txt http://localhost:3000/api/stores
-curl.exe -b cookies.txt -X PATCH -H "Content-Type: application/json" -d '{\"phone\":\"776 000 0000\"}' http://localhost:3000/api/stores/<storeId>
+  -d '{\"book_id\":\"<bookId>\",\"stock\":5,\"store_price_cents\":18900}' http://localhost:3000/api/myStore/books
+curl.exe -b cookies.txt -X POST http://localhost:3000/api/myStore/reservations/<reservationId>/accept
 
-# Inventario: asociar un libro a la tienda con stock y precio propio opcional
-curl.exe -b cookies.txt -H "Content-Type: application/json" `
-  -d '{\"book_id\":\"<bookId>\",\"stock\":5,\"store_price_cents\":18500}' http://localhost:3000/api/stores/<storeId>/books
-curl.exe -b cookies.txt http://localhost:3000/api/stores/<storeId>/books
-curl.exe -b cookies.txt -X PATCH -H "Content-Type: application/json" -d '{\"stock\":3}' http://localhost:3000/api/stores/<storeId>/books/<bookId>
-curl.exe -b cookies.txt -X DELETE http://localhost:3000/api/stores/<storeId>/books/<bookId>
-curl.exe -b cookies.txt -X DELETE http://localhost:3000/api/stores/<storeId>
+# Administrador: registro de acciones, filtrado por tipo de objeto
+curl.exe -b cookies.txt "http://localhost:3000/api/auditLogs?entity_type=store"
 ```
 
-Cada alta, cambio y baja de libros, autores, editoriales, tiendas e inventario deja una entrada en la colección `audit_logs` (visible en Atlas → *Browse Collections*). Los errores siguen siempre el formato `{"error": {"code", "message", "details?"}}`; la lista de códigos está en el [contrato](specs/001-book-catalog-stores/contracts/rest-api.md).
+En V2, las librerías ya no se crean con `POST /api/stores`: nacen al aprobar una solicitud, y su inventario lo gestiona la propia librería en `/api/myStore`. Cada acción relevante deja una entrada en `audit_logs`, que el administrador consulta en **Administración → Registro de acciones**. Los errores siguen siempre el formato `{"error": {"code", "message", "details?"}}`.
 
 ## Estructura del backend
 
 ```text
 backend/src/
 ├── config/        # env.js (dotenv + validación) y db.js (conexión única)
-├── models/        # Author, Publisher, Genre, Book, Store, StoreBook, User, AuditLog
+├── models/        # Book, Store, StoreBook, StoreApplication, Reservation, Review, ReviewReport,
+│                  # Favorite, Notification, PriceReview, User, AuditLog, Author, Publisher, Genre
 ├── controllers/   # lógica de cada recurso
 ├── routes/        # endpoints por recurso, montados en /api
-├── middlewares/   # authenticate, requireRole, validate, rateLimit, errores
-├── services/      # transacciones, auditoría, cascadas y referencias de libros
+├── middlewares/   # authenticate, requireRole, loadOwnStore, requireActiveStore, validate…
+├── services/      # transacciones, auditoría, reservas, calificaciones, moderación, cascadas…
 ├── validators/    # esquemas zod de entrada
-├── utils/         # ISBN, búsqueda, paginación, serialización, cookie de sesión
-└── scripts/       # seed, seed:demo (con el catálogo ampliado demoCatalog*.js) y db:check
+├── jobs/          # vencimiento de reservas
+├── utils/         # ISBN, búsqueda, paginación, serialización, CSP, cookie de sesión
+└── scripts/       # seed, seed:demo, db:check y migrateV2
+scripts/           # checkLicenses.js (npm run licenses) y devMemory.js (npm run dev:memory)
 ```
 
 ## Estructura del frontend
@@ -174,26 +199,20 @@ backend/src/
 ```text
 frontend/
 ├── index.html        # lang="es" y fuentes de Google Fonts (Fraunces y Source Sans 3)
-├── vite.config.js    # plugins de React y Tailwind, proxy /api y configuración de Vitest
+├── vite.config.js    # plugins de React y Tailwind, proxy /api, CSP del build y Vitest
 ├── src/
 │   ├── main.jsx      # AuthProvider + RouterProvider
-│   ├── routes.jsx    # tabla de rutas (contracts/ui-routes.md, alcance del MVP)
+│   ├── routes.jsx    # tabla de rutas (contracts/ui-routes.md)
 │   ├── index.css     # Tailwind y el tema visual (colores, fuentes y tonos de género)
-│   ├── components/   # cabecera, tarjetas, filtros, diálogos, campos, selectores…
-│   ├── context/      # AuthContext (sesión)
-│   ├── hooks/        # useAuth, useBooks, useBook, useAdminList, useStore, useToast…
-│   ├── pages/        # catálogo, detalle, login, 404 y sin permiso; admin/ para la gestión
+│   ├── components/   # cabecera, campana, tarjetas, filtros, diálogos, formularios…
+│   ├── context/      # sesión y notificaciones
+│   ├── hooks/        # datos de cada recurso, listas paginadas, configuración…
+│   ├── pages/        # públicas y del lector; store/ (librería) y admin/ (administración)
 │   ├── services/     # apiClient y un servicio por recurso de la API
-│   └── utils/        # formato de precios, colores de género y formularios
+│   └── utils/        # precios, fechas, formularios, etiquetas…
 └── tests/            # pruebas de servicios, utilidades, hooks, componentes y páginas
 ```
 
-## Pendiente
+## Estado
 
-El MVP cubre las historias 1, 2 y 3 y el inicio de sesión. Según `specs/001-book-catalog-stores/tasks.md`, queda pendiente:
-
-- Registro y bloqueo de cuentas (historia 4).
-- Reservas (historia 5).
-- Favoritos (historia 6).
-- Gestión de usuarios y consulta de la auditoría (historia 7).
-- Script de licencias (`npm run licenses`), integración continua y pruebas de autorización y rendimiento (tareas T006, T007, T128 y T129).
+V2 está completa: las ocho historias, la fase 7b de ajustes y el cierre (M7). Las propuestas de mejora de accesibilidad y responsive que salieron de la validación están en [`checklists/validation.md`](specs/002-bookia-v2/checklists/validation.md) § 4, pendientes de decisión.

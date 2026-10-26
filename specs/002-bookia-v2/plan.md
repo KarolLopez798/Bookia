@@ -77,7 +77,7 @@ No se añaden dependencias nuevas.
 | V. Código y estructura | Las convenciones de V1 y las carpetas obligatorias. Servicios divididos para no pasar de 300 líneas. | ✅ (ver Complexity Tracking) |
 | VI. Testing ≥ 70 % | Pruebas unitarias de cada controlador nuevo con mocks e integración de cada endpoint. Además: tabla de autorización por rol, concurrencia y consistencia de resúmenes. | ✅ |
 | VII. Auditoría | `audit_logs` ampliado (nuevos `entity_type` y `action`), escrito dentro de la misma transacción y sin secretos ni textos de reseñas eliminadas | ✅ |
-| Licencias | Sin dependencias nuevas; `npm run licenses` (T006 de V1) se crea en M7 | ✅ |
+| Licencias | Sin dependencias nuevas; `npm run licenses` (T099) comprueba la regla de la constitución 1.0.2 | ✅ |
 | Privacidad | Solo el nombre visible y el correo del lector; los datos de la tienda son públicos. El correo nunca aparece en vistas públicas. | ✅ |
 | Context API, no Redux | `AuthContext` y `NotificationsContext` (contador de no leídas); el resto del estado vive en hooks | ✅ |
 
@@ -188,3 +188,5 @@ La suspensión (FR-036 a FR-038) va en M4 y no en M3 porque sus efectos dependen
 | Lógica de negocio en `services/` (reservas, resúmenes, ciclo de vida de librerías y notificaciones), no solo en `controllers/` (principio V) | La usan varios controladores, el job de vencimiento y la migración, dentro de la misma transacción | Duplicarla en cada controlador repetiría código transaccional crítico y superaría las 300 líneas |
 | Resúmenes desnormalizados en `Book` (`offer_prices`, `available_offers`, `favorites_count`, `rating_avg`, `rating_users`, `reviews_count`) | Filtros por precio y disponibilidad y rankings con índice (principio IV, SC-002) | Agregar en cada petición sobre `store_books`, `favorites` y `reviews` recorre colecciones enteras y no cumple los 200 ms con 10 000 libros |
 | Job de vencimiento dentro del proceso de la API | SC-006 sin infraestructura adicional | Un planificador externo (cron, cola) añade servicios y dependencias al entorno local del curso |
+
+**Rendimiento (T098, 2026-10-25)**: con 10 000 libros, 500 librerías, 200 lectores, 5 000 reservas, 20 000 reseñas y 20 000 entradas de auditoría, ninguna operación medida supera los 200 ms (medianas de 5 a 18 ms), así que no hay ninguna operación de administración que anotar aquí (V2-R21).
