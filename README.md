@@ -67,7 +67,7 @@ Edita `backend/.env`. `.gitignore` excluye este archivo: **no lo subas nunca al 
 | `EXPIRATION_INTERVAL_MS` | No | Cada cuánto se buscan reservas vencidas; 60 000 ms por defecto. |
 | `MIN_TOP_RATED_USERS` | No | Lectores distintos para entrar en Mejor calificados. La especificación fija 5 (FR-046): cambiarlo se aparta de ella. |
 | `NOTIFICATION_POLL_MS` | No | Cada cuánto consulta la interfaz las notificaciones nuevas; 60 000 ms por defecto (mínimo 10 000). |
-| `COVER_HOSTS` | No | Dominios desde los que se admiten portadas, separados por comas (`covers.openlibrary.org` por defecto). La API rechaza cualquier otro dominio, y `npm run build` usa la misma lista en la *Content Security Policy* de la SPA. Si la cambias, reinicia la API y vuelve a compilar la SPA. |
+| `COVER_HOSTS` | No | Dominios desde los que se admiten portadas, separados por comas (`covers.openlibrary.org` por defecto). La API rechaza cualquier otro dominio, y `npm run build` usa la misma lista en la *Content Security Policy* de la SPA, junto con los dominios a los que redirigen (Open Library sirve sus portadas desde `archive.org`; ver `COVER_REDIRECT_HOSTS` en `backend/src/utils/contentSecurityPolicy.js`). Si añades un dominio que redirige a otro, añade también su destino ahí. Si cambias la lista, reinicia la API y vuelve a compilar la SPA. |
 
 Si falta una variable obligatoria o tiene un formato incorrecto, la API no arranca y explica qué falta.
 

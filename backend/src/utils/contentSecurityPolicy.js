@@ -5,6 +5,22 @@
 /** Por defecto, solo las portadas de Open Library (las que usa el catálogo de demostración). */
 export const DEFAULT_COVER_HOSTS = 'covers.openlibrary.org';
 
+/**
+ * Destinos a los que redirige cada dominio de portadas. La CSP también se aplica al destino de una
+ * redirección, así que sin ellos el navegador bloquea la imagen: covers.openlibrary.org responde
+ * con un 302 a archive.org, que redirige a su vez a un servidor ia*.us.archive.org. Solo se
+ * añaden a la CSP: cover_url sigue aceptando únicamente los dominios de COVER_HOSTS.
+ */
+export const COVER_REDIRECT_HOSTS = {
+  'covers.openlibrary.org': ['archive.org', '*.archive.org'],
+};
+
+/** Orígenes de imagen de la CSP: los dominios permitidos y después los destinos de sus redirecciones. */
+export function coverImageSources(hosts) {
+  const redirects = hosts.flatMap((host) => COVER_REDIRECT_HOSTS[host] ?? []);
+  return [...new Set([...hosts, ...redirects])].map((host) => `https://${host}`);
+}
+
 const HOST_PATTERN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 /**
@@ -43,7 +59,7 @@ export function isAllowedCoverUrl(value, hosts) {
 
 /**
  * Directivas de la CSP. Las imágenes solo pueden venir del propio sitio, de data: (la portada
- * genérica) y de los dominios de portadas permitidos.
+ * genérica), de los dominios de portadas permitidos y de los destinos de sus redirecciones.
  */
 export function cspDirectives(hosts) {
   return {
@@ -51,7 +67,7 @@ export function cspDirectives(hosts) {
     'script-src': ["'self'"],
     'style-src': ["'self'", 'https://fonts.googleapis.com'],
     'font-src': ["'self'", 'https://fonts.gstatic.com'],
-    'img-src': ["'self'", 'data:', ...hosts.map((host) => `https://${host}`)],
+    'img-src': ["'self'", 'data:', ...coverImageSources(hosts)],
     'connect-src': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_COVER_HOSTS,
+  coverImageSources,
   cspDirectives,
   cspString,
   isAllowedCoverUrl,
@@ -51,5 +52,28 @@ describe('cspString', () => {
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("object-src 'none'");
     expect(cspDirectives(['a.com'])['default-src']).toEqual(["'self'"]);
+  });
+
+  it('admite los destinos de las redirecciones de Open Library, solo en la CSP', () => {
+    // covers.openlibrary.org → archive.org → ia800703.us.archive.org
+    const imgSrc = cspDirectives(['covers.openlibrary.org'])['img-src'];
+    expect(imgSrc).toEqual([
+      "'self'",
+      'data:',
+      'https://covers.openlibrary.org',
+      'https://archive.org',
+      'https://*.archive.org',
+    ]);
+    // Un dominio sin redirecciones conocidas no añade nada, y no se repiten
+    expect(coverImageSources(['books.google.com'])).toEqual(['https://books.google.com']);
+    expect(
+      coverImageSources(['covers.openlibrary.org', 'archive.org']).filter(
+        (source) => source === 'https://archive.org',
+      ),
+    ).toHaveLength(1);
+    // La validación de cover_url no cambia: archive.org no es un dominio de portadas
+    expect(
+      isAllowedCoverUrl('https://archive.org/download/x.jpg', ['covers.openlibrary.org']),
+    ).toBe(false);
   });
 });
