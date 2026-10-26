@@ -7,6 +7,9 @@ vi.mock('../../../src/models/StoreBook.js', () => ({
   availableOf: (sb) => sb.stock - sb.reserved_count,
   effectivePriceOf: (sb) => sb.store_price_cents,
 }));
+vi.mock('../../../src/models/Book.js', () => ({
+  Book: { findById: vi.fn(() => ({ session: () => ({ lean: async () => ({ title: 'Aura' }) }) })) },
+}));
 vi.mock('../../../src/services/transaction.js', () => ({
   runInTransaction: (fn) => fn('session'),
 }));
@@ -168,7 +171,13 @@ describe('myStoreBooksController', () => {
     expect(offer.deleteOne).toHaveBeenCalledWith({ session: 'session' });
     expect(refreshBookOffers).toHaveBeenCalledWith('b1', 'session');
     expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'delete', entityType: 'store_book', userId: 'u1' }),
+      expect.objectContaining({
+        action: 'delete',
+        entityType: 'store_book',
+        userId: 'u1',
+        // H8: el título del libro, no su id
+        entityLabel: expect.stringMatching(/^Aura @ /),
+      }),
       'session',
     );
     expect(res.status).toHaveBeenCalledWith(204);

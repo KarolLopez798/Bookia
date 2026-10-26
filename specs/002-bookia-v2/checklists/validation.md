@@ -45,20 +45,20 @@ Se recorrieron con un script en el navegador todas las pantallas nuevas de V2 de
 
 **Lo que está bien**: ninguna página desborda en horizontal en los tres anchos; todos los campos tienen etiqueta; no hay imágenes sin `alt` ni controles sin nombre; un `h1` por página; `ConfirmDialog` tiene `role=dialog`, `aria-modal`, título con nombre, foco inicial dentro, atrapa el foco y se cierra con Esc; el grupo de estrellas es un `radiogroup` con «1 estrella»…«5 estrellas»; el foco es visible con el contorno global de 3 px; los avisos usan `role=status` o `role=alert`.
 
-**Propuestas de corrección** (T101 pide proponerlas aparte; no se han aplicado):
+**Propuestas de corrección** (T101 pide proponerlas aparte). **Aplicadas el 2026-10-25** con la aprobación del usuario: H1 a H8 y H10, con la versión mínima de H4 (una región `role=status` que anuncia cuántos resultados hay, no el patrón *combobox* completo). Por el rediseño visual en curso se hicieron con el cambio de estilo mínimo. **Pendiente**: H9 y el tamaño del *build*.
 
-| Id | Tipo | Hallazgo | Propuesta |
-|---|---|---|---|
-| H1 | Usabilidad | Al cerrar sesión desde una página protegida (`/me`, `/me/storeApplication`) se acaba en `/login?next=<página>` en vez de en el inicio. | Navegar al inicio antes de vaciar la sesión, o que `RequireAuth` no añada `next` tras un cierre de sesión. |
-| H2 | Accesibilidad | Botones repetidos sin contexto en las tarjetas: «Aprobar»/«Rechazar» (Solicitudes, Precios), «Aceptar»/«Rechazar» (reservas de la librería) y las acciones de Reportes. | `aria-label` con el nombre de la tienda, del libro o del lector, como ya hacen «Reservar en Librería X» y «Suspender Librería X». |
-| H3 | Accesibilidad | Si el diálogo de confirmación cierra y el control que lo abrió ya no existe (la tarjeta desaparece o la sustituye un aviso), el foco cae en `<body>`. | Mover el foco al aviso resultante o al encabezado de la lista. |
-| H4 | Accesibilidad | `EntityPicker` (libros, autores y editoriales) muestra las sugerencias como botones sueltos, sin `role=combobox`/`listbox` ni `aria-live`: un lector de pantalla no oye que hay resultados. | Patrón *combobox* de ARIA, o al menos una región `aria-live` con «N resultados». |
-| H5 | Accesibilidad | El aviso de posibles duplicados del formulario de libro aparece sin `role=alert` ni foco: no se anuncia que el libro no se guardó. | `role=alert` en el aviso o mover el foco a su encabezado. |
-| H6 | Accesibilidad | Los enlaces «Volver a…» y los botones «Ver comentarios de…» miden 20 px de alto (por debajo de 24 px). Están aislados, así que cumplen la excepción de espaciado de 2.5.8, pero son pequeños para el dedo. | `min-h-6` o `py-1`. |
-| H7 | Responsive | A 360 px la tabla de Populares del panel (`min-w-120`) se desplaza y deja fuera la columna «Favoritos». | Quitar el ancho mínimo o mostrar la cifra junto al título en el móvil. |
-| H8 | Usabilidad | El registro etiqueta las acciones de inventario con el id del libro («6ade… @ Librería Demo Centro»). | Guardar el título en `entity_label` de `store_book`. |
-| H9 | Responsive | A 360 px el inventario de la librería se desplaza en horizontal y «Guardar», «Quitar» y «Ficha local» quedan fuera de la vista. A 768 px cabe. | Tarjetas en lugar de tabla por debajo de `md`. |
-| H10 | Accesibilidad | El foco de `EntityPicker` solo cambia el color del borde (gris a azul marino). | El mismo contorno de 3 px que `FormField` y `SearchBar` (`focus-within:outline-3`). |
+| Id | Tipo | Hallazgo | Propuesta | Estado |
+|---|---|---|---|---|
+| H1 | Usabilidad | Al cerrar sesión desde una página protegida (`/me`, `/me/storeApplication`) se acaba en `/login?next=<página>` en vez de en el inicio. | Navegar al inicio antes de vaciar la sesión, o que `RequireAuth` no añada `next` tras un cierre de sesión. | Aplicada: se navega al inicio antes de vaciar la sesión |
+| H2 | Accesibilidad | Botones repetidos sin contexto en las tarjetas: «Aprobar»/«Rechazar» (Solicitudes, Precios), «Aceptar»/«Rechazar» (reservas de la librería) y las acciones de Reportes. | `aria-label` con el nombre de la tienda, del libro o del lector, como ya hacen «Reservar en Librería X» y «Suspender Librería X». | Aplicada: nombre accesible con la tienda, el libro o el lector (también «Usar este libro») |
+| H3 | Accesibilidad | Si el diálogo de confirmación cierra y el control que lo abrió ya no existe (la tarjeta desaparece o la sustituye un aviso), el foco cae en `<body>`. | Mover el foco al aviso resultante o al encabezado de la lista. | Aplicada: `restoreFocus` lleva el foco al `h1` si el control desaparece, también después de cerrar |
+| H4 | Accesibilidad | `EntityPicker` (libros, autores y editoriales) muestra las sugerencias como botones sueltos, sin `role=combobox`/`listbox` ni `aria-live`: un lector de pantalla no oye que hay resultados. | Patrón *combobox* de ARIA, o al menos una región `aria-live` con «N resultados». | Aplicada (versión mínima): región `role=status` con «N resultados para «…». Pulsa Tab para elegir.» |
+| H5 | Accesibilidad | El aviso de posibles duplicados del formulario de libro aparece sin `role=alert` ni foco: no se anuncia que el libro no se guardó. | `role=alert` en el aviso o mover el foco a su encabezado. | Aplicada: el foco va al encabezado del aviso |
+| H6 | Accesibilidad | Los enlaces «Volver a…» y los botones «Ver comentarios de…» miden 20 px de alto (por debajo de 24 px). Están aislados, así que cumplen la excepción de espaciado de 2.5.8, pero son pequeños para el dedo. | `min-h-6` o `py-1`. | Aplicada: `min-h-6` (24 px) |
+| H7 | Responsive | A 360 px la tabla de Populares del panel (`min-w-120`) se desplaza y deja fuera la columna «Favoritos». | Quitar el ancho mínimo o mostrar la cifra junto al título en el móvil. | Aplicada: sin ancho mínimo |
+| H8 | Usabilidad | El registro etiqueta las acciones de inventario con el id del libro («6ade… @ Librería Demo Centro»). | Guardar el título en `entity_label` de `store_book`. | Aplicada: la etiqueta lleva el título (solo las entradas nuevas: el registro es inmutable) |
+| H9 | Responsive | A 360 px el inventario de la librería se desplaza en horizontal y «Guardar», «Quitar» y «Ficha local» quedan fuera de la vista. A 768 px cabe. | Tarjetas en lugar de tabla por debajo de `md`. | Pendiente |
+| H10 | Accesibilidad | El foco de `EntityPicker` solo cambia el color del borde (gris a azul marino). | El mismo contorno de 3 px que `FormField` y `SearchBar` (`focus-within:outline-3`). | Aplicada: el mismo contorno de 3 px que `FormField` |
 
 **Otro aviso**: el *build* produce un JS de 571 kB (162 kB comprimido) y Vite avisa de que supera 500 kB. Se puede dividir por rutas con `import()` dinámico.
 

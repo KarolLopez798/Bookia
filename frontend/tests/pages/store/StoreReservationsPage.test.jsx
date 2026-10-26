@@ -81,7 +81,9 @@ describe('StoreReservationsPage', () => {
     const user = userEvent.setup();
     await screen.findByText('Lector: Ana Lectora');
     await user.click(
-      within(cardOf('Cien años de soledad')).getByRole('button', { name: 'Aceptar' }),
+      within(cardOf('Cien años de soledad')).getByRole('button', {
+        name: /^Aceptar la reserva de /,
+      }),
     );
     const dialog = screen.getByRole('dialog', {
       name: '¿Aceptar la reserva de «Cien años de soledad»?',
@@ -105,7 +107,9 @@ describe('StoreReservationsPage', () => {
     const user = userEvent.setup();
     await screen.findByText('Lector: Ana Lectora');
     await user.click(
-      within(cardOf('Cien años de soledad')).getByRole('button', { name: 'Aceptar' }),
+      within(cardOf('Cien años de soledad')).getByRole('button', {
+        name: /^Aceptar la reserva de /,
+      }),
     );
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Aceptar reserva' }));
@@ -119,7 +123,9 @@ describe('StoreReservationsPage', () => {
     const user = userEvent.setup();
     await screen.findByText('Lector: Ana Lectora');
     await user.click(
-      within(cardOf('Cien años de soledad')).getByRole('button', { name: 'Rechazar' }),
+      within(cardOf('Cien años de soledad')).getByRole('button', {
+        name: /^Rechazar la reserva de /,
+      }),
     );
     const dialog = screen.getByRole('dialog', {
       name: '¿Rechazar la reserva de «Cien años de soledad»?',
@@ -137,7 +143,15 @@ describe('StoreReservationsPage', () => {
     renderPage();
     const user = userEvent.setup();
     await screen.findByText('Lector: Luis Lector');
-    await user.click(within(cardOf('Pedro Páramo')).getByRole('button', { name: 'Cancelar' }));
+    // H2: cada botón dice de qué lector y libro es la reserva
+    expect(
+      screen.getByRole('button', {
+        name: 'Confirmar la recogida de la reserva de Luis Lector de «Pedro Páramo»',
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      within(cardOf('Pedro Páramo')).getByRole('button', { name: /^Cancelar la reserva de / }),
+    );
     const dialog = screen.getByRole('dialog', { name: '¿Cancelar la reserva de «Pedro Páramo»?' });
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar reserva' }));
     expect(reservations.cancelStoreReservation).not.toHaveBeenCalled();
@@ -153,7 +167,7 @@ describe('StoreReservationsPage', () => {
     const user = userEvent.setup();
     await screen.findByText('Lector: Luis Lector');
     await user.click(
-      within(cardOf('Pedro Páramo')).getByRole('button', { name: 'Confirmar recogida' }),
+      within(cardOf('Pedro Páramo')).getByRole('button', { name: /^Confirmar la recogida de / }),
     );
     const dialog = screen.getByRole('dialog', {
       name: '¿Confirmar la recogida de «Pedro Páramo»?',
@@ -173,10 +187,16 @@ describe('StoreReservationsPage', () => {
     expect(await screen.findByText('Tu librería está suspendida')).toBeInTheDocument();
     expect(screen.getByText(/Solo puedes confirmar las recogidas/)).toBeInTheDocument();
     await screen.findByText('Lector: Luis Lector');
-    expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirmar recogida' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Aceptar la reserva de / }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Rechazar la reserva de / }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Cancelar la reserva de / }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Confirmar la recogida de / })).toBeInTheDocument();
   });
 
   it('muestra un estado vacío sin reservas en el estado elegido', async () => {

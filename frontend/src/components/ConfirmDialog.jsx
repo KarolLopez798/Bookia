@@ -1,6 +1,7 @@
 // Diálogo modal de confirmación (FR-017 y FR-021): foco atrapado, cierre con Esc y el foco
-// vuelve al elemento que lo abrió
+// vuelve al elemento que lo abrió, o al encabezado de la página si ese elemento desaparece (H3)
 import { useEffect, useId, useRef } from 'react';
+import { restoreFocus } from '../utils/focus.js';
 import { ErrorMessage } from './ErrorMessage.jsx';
 
 const FOCUSABLE =
@@ -35,7 +36,7 @@ export function ConfirmDialog({
     if (!open) return undefined;
     const previous = document.activeElement;
     cancelRef.current?.focus();
-    return () => previous?.focus?.();
+    return () => restoreFocus(previous);
   }, [open]);
 
   if (!open) return null;

@@ -117,6 +117,10 @@ describe('inventario /api/myStore/books', () => {
       .sort({ created_at: 1, _id: 1 })
       .lean();
     expect(audited.map((entry) => entry.action)).toEqual(['create', 'update', 'delete']);
+    // H8: el registro nombra el libro por su título, también al retirarlo
+    expect(audited.map((entry) => entry.entity_label)).toEqual(
+      Array(3).fill('Pedro Páramo @ La Esquina'),
+    );
   });
 
   it('el stock admite como mucho 50 unidades y el precio como mucho $10,000 (T109 y T110)', async () => {

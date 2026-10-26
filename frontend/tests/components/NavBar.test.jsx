@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Layout } from '../../src/components/Layout.jsx';
+import { RequireAuth } from '../../src/components/RequireAuth.jsx';
 import { linksFor } from '../../src/components/NavBar.jsx';
 import { AuthProvider } from '../../src/context/AuthContext.jsx';
 import { ApiError } from '../../src/services/apiClient.js';
@@ -19,7 +20,7 @@ vi.mock('../../src/services/configService.js', () => ({
 
 const userWith = (role) => ({ id: '1', name: 'Ana', email: 'ana@ejemplo.com', role, store: null });
 
-function renderNav(user) {
+function renderNav(user, { at = '/' } = {}) {
   if (user) auth.me.mockResolvedValue(user);
   else auth.me.mockRejectedValue(new ApiError({ status: 401, code: 'UNAUTHENTICATED' }));
   const router = createMemoryRouter(
@@ -28,18 +29,27 @@ function renderNav(user) {
         path: '/',
         element: <Layout />,
         children: [
-          { index: true, element: <p>Inicio</p> },
-          { path: 'me', element: <p>Perfil</p> },
+          { index: true, element: <p>Contenido del inicio</p> },
+          {
+            path: 'me',
+            element: (
+              <RequireAuth>
+                <p>Contenido del perfil</p>
+              </RequireAuth>
+            ),
+          },
+          { path: 'login', element: <p>Formulario de acceso</p> },
         ],
       },
     ],
-    { initialEntries: ['/'] },
+    { initialEntries: [at] },
   );
   render(
     <AuthProvider>
       <RouterProvider router={router} />
     </AuthProvider>,
   );
+  return router;
 }
 
 const navLabels = () =>
@@ -136,5 +146,17 @@ describe('NavBar', () => {
       'aria-expanded',
       'false',
     );
+  });
+
+  it('cerrar sesión desde una página protegida lleva al inicio, no al formulario de acceso (H1)', async () => {
+    auth.logout.mockResolvedValue(null);
+    const router = renderNav(userWith('user'), { at: '/me' });
+    const user = userEvent.setup();
+    expect(await screen.findByText('Contenido del perfil')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    expect(await screen.findByText('Contenido del inicio')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(router.state.location.search).toBe('');
+    expect(auth.logout).toHaveBeenCalled();
   });
 });

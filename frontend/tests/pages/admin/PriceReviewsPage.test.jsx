@@ -64,6 +64,10 @@ describe('PriceReviewsPage', () => {
     expect(screen.getByText(/ahora \$2,000\.00/)).toBeInTheDocument();
     expect(screen.getAllByText('La Esquina')).toHaveLength(2);
     expect(service.listPriceReviews).toHaveBeenCalledWith({ status: 'pending', page: 1 });
+    // H2: cada botón dice de qué libro y librería es
+    expect(
+      screen.getByRole('button', { name: 'Aprobar el precio de Pedro Páramo en La Esquina' }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Rechazadas' }));
     expect(service.listPriceReviews).toHaveBeenLastCalledWith({ status: 'rejected', page: 1 });
   });
@@ -71,7 +75,7 @@ describe('PriceReviewsPage', () => {
   it('aprueba tras confirmarlo', async () => {
     renderPage();
     const user = userEvent.setup();
-    const [approve] = await screen.findAllByRole('button', { name: 'Aprobar' });
+    const [approve] = await screen.findAllByRole('button', { name: /^Aprobar el precio de / });
     await user.click(approve);
     const dialog = screen.getByRole('dialog', {
       name: '¿Aprobar $4,000.00 para «Pedro Páramo»?',
@@ -84,7 +88,7 @@ describe('PriceReviewsPage', () => {
   it('el rechazo exige el motivo y lo envía a la librería', async () => {
     renderPage();
     const user = userEvent.setup();
-    const [reject] = await screen.findAllByRole('button', { name: 'Rechazar' });
+    const [reject] = await screen.findAllByRole('button', { name: /^Rechazar el precio de / });
     await user.click(reject);
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Rechazar precio' }));

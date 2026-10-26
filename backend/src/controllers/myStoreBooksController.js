@@ -35,19 +35,22 @@ async function findOwnOfferOr404(req, session) {
   return offer;
 }
 
-const auditOffer = (req, action, offer, before, session) =>
-  record(
+// La etiqueta lleva el título del libro, no su id, para que el registro se entienda (H8)
+async function auditOffer(req, action, offer, before, session) {
+  const book = await Book.findById(offer.book_id, { title: 1 }).session(session).lean();
+  return record(
     {
       userId: req.user._id,
       action,
       entityType: 'store_book',
       entityId: offer._id,
-      entityLabel: `${String(offer.book_id)} @ ${req.store.name}`,
+      entityLabel: `${book?.title ?? String(offer.book_id)} @ ${req.store.name}`,
       before,
       after: action === 'delete' ? null : offer,
     },
     session,
   );
+}
 
 /** Pide la revisión del precio si el plan la necesita o retira la pendiente si ya no hace falta. */
 async function syncOfferReview(req, bookId, price, plan, session) {

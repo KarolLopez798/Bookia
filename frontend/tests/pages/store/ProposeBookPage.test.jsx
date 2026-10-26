@@ -95,7 +95,7 @@ describe('ProposeBookPage', () => {
     const user = userEvent.setup();
     await fillBook(user);
     await user.click(screen.getByRole('button', { name: 'Guardar libro' }));
-    await user.click(await screen.findByRole('button', { name: 'Usar este libro' }));
+    await user.click(await screen.findByRole('button', { name: /^Usar este libro: / }));
     expect(await screen.findByText(/Inventario \?add=b3/)).toBeInTheDocument();
     expect(books.createBook).toHaveBeenCalledTimes(1);
   });

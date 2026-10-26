@@ -34,6 +34,8 @@ function describe(review) {
 }
 
 function PriceReviewCard({ review, currency, onApprove, onReject }) {
+  // Nombre accesible con contexto: cada tarjeta tiene los mismos botones (H2)
+  const target = `${review.book?.title ?? 'libro retirado'} en ${review.store?.name ?? 'librería retirada'}`;
   return (
     <li className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5.5">
       <p className="text-sm font-bold text-muted">{describe(review)}</p>
@@ -70,6 +72,7 @@ function PriceReviewCard({ review, currency, onApprove, onReject }) {
           <button
             type="button"
             onClick={() => onApprove(review)}
+            aria-label={`Aprobar el precio de ${target}`}
             className="min-h-10.5 rounded-full bg-accent px-4.5 font-bold text-white hover:bg-accent-dark"
           >
             Aprobar
@@ -77,6 +80,7 @@ function PriceReviewCard({ review, currency, onApprove, onReject }) {
           <button
             type="button"
             onClick={() => onReject(review)}
+            aria-label={`Rechazar el precio de ${target}`}
             className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
           >
             Rechazar

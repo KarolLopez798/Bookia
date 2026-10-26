@@ -1,6 +1,7 @@
 // Selector de autores (varios, en orden) o editorial (uno) con búsqueda y alta en línea:
 // "Crear autor «…»" lo crea al momento con POST y lo deja seleccionado (decisión del incremento 3).
 // Sin create solo busca y elige (selector de libros del inventario, incremento 4).
+// Una región role=status oculta anuncia cuántos resultados hay (H4 de la validación de M7).
 import { useEffect, useId, useState } from 'react';
 import { PlusIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import { SEARCH_DEBOUNCE_MS } from './SearchBar.jsx';
@@ -81,6 +82,13 @@ export function EntityPicker({
   const exactMatch = results.some((item) => normalize(item.name) === normalize(term));
   const message = error ?? actionError?.message;
   const describedBy = [message && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ');
+  const plural = options.length === 1 ? 'resultado' : 'resultados';
+  let announcement = '';
+  if (canAdd && term && !searching) {
+    announcement = options.length
+      ? `${options.length} ${plural} para «${term}». Pulsa Tab para elegir.`
+      : `No hay coincidencias para «${term}».`;
+  }
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -88,7 +96,7 @@ export function EntityPicker({
         {label}
       </label>
       <div
-        className={`flex min-h-12 flex-wrap items-center gap-2 rounded-[14px] border-2 px-2.5 py-1.5 focus-within:border-navy ${
+        className={`flex min-h-12 flex-wrap items-center gap-2 rounded-[14px] border-2 px-2.5 py-1.5 focus-within:border-navy focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent ${
           message ? 'border-danger bg-red-50' : 'border-field bg-white'
         }`}
       >
@@ -156,6 +164,11 @@ export function EntityPicker({
           )}
         </div>
       )}
+
+      {/* Siempre presente: solo se anuncian los cambios de una región que ya existía */}
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
 
       {hint && (
         <span id={`${id}-hint`} className="text-sm text-muted">

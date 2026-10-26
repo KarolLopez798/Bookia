@@ -48,6 +48,7 @@ function ApplicationCard({ application, onApprove, onReject }) {
           <button
             type="button"
             onClick={() => onApprove(application)}
+            aria-label={`Aprobar la solicitud de ${application.store_name}`}
             className="min-h-10.5 rounded-full bg-accent px-4.5 font-bold text-white hover:bg-accent-dark"
           >
             Aprobar
@@ -55,6 +56,7 @@ function ApplicationCard({ application, onApprove, onReject }) {
           <button
             type="button"
             onClick={() => onReject(application)}
+            aria-label={`Rechazar la solicitud de ${application.store_name}`}
             className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
           >
             Rechazar

@@ -41,7 +41,7 @@ export function AdminPopularPage() {
       ) : (
         <>
           <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
-            <table className="w-full min-w-120 border-collapse text-left">
+            <table className="w-full border-collapse text-left">
               <caption className="sr-only">Libros por número de favoritos</caption>
               <thead className="bg-table-head text-sm">
                 <tr>

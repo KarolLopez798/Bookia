@@ -111,7 +111,7 @@ export function ReviewStatsRow({ row }) {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((current) => !current)}
-        className="flex items-center gap-1.5 self-start text-sm font-bold text-navy"
+        className="flex min-h-6 items-center gap-1.5 self-start text-sm font-bold text-navy"
       >
         <CaretDownIcon
           weight="duotone"

@@ -56,7 +56,9 @@ describe('ApplicationsPage', () => {
   it('aprueba tras confirmarlo', async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Aprobar' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Aprobar la solicitud de La Esquina' }),
+    );
     const dialog = screen.getByRole('dialog', { name: '¿Aprobar «La Esquina»?' });
     await user.click(within(dialog).getByRole('button', { name: 'Aprobar solicitud' }));
     expect(service.approveApplication).toHaveBeenCalledWith('a1');
@@ -66,7 +68,9 @@ describe('ApplicationsPage', () => {
   it('exige un motivo para rechazar', async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Rechazar' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Rechazar la solicitud de La Esquina' }),
+    );
     const dialog = screen.getByRole('dialog', { name: '¿Rechazar «La Esquina»?' });
     await user.click(within(dialog).getByRole('button', { name: 'Rechazar solicitud' }));
     expect(service.rejectApplication).not.toHaveBeenCalled();

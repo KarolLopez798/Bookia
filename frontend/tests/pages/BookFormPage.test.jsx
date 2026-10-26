@@ -144,6 +144,10 @@ describe('BookFormPage', () => {
       name: 'Puede que este libro ya esté en el catálogo',
     });
     expect(within(notice).getByText(/Mismo título y autor/)).toBeInTheDocument();
+    // H5: el libro no se guardó, y el foco va al aviso para que se anuncie
+    expect(
+      within(notice).getByRole('heading', { name: 'Puede que este libro ya esté en el catálogo' }),
+    ).toHaveFocus();
     expect(books.createBook.mock.calls[0][0]).not.toHaveProperty('isbn');
 
     await user.click(

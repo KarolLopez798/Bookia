@@ -60,9 +60,10 @@ export function NavBar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
+  // Primero al inicio: si se vacía antes la sesión, una página protegida redirige a /login (H1)
   async function handleLogout() {
-    await logout();
     navigate('/');
+    await logout();
   }
 
   return (

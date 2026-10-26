@@ -150,7 +150,7 @@ export function StoreApplicationPage() {
 
   return (
     <div className="mx-auto flex max-w-205 flex-col gap-6 px-4 pt-8 pb-16 sm:px-6">
-      <Link to="/me" className="flex items-center gap-1.5 self-start text-sm font-bold">
+      <Link to="/me" className="flex min-h-6 items-center gap-1.5 self-start text-sm font-bold">
         <ArrowLeftIcon weight="duotone" size={18} aria-hidden="true" />
         Volver a mi perfil
       </Link>

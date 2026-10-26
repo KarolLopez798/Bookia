@@ -1,6 +1,9 @@
 // Aviso de posibles duplicados al dar de alta un libro (FR-016): nunca fusiona; la persona elige
-// un libro existente o confirma que el suyo es distinto
+// un libro existente o confirma que el suyo es distinto. Al aparecer recibe el foco: el libro no
+// se ha guardado y quien usa teclado o lector de pantalla tiene que enterarse (H5)
 import { WarningIcon } from '@phosphor-icons/react';
+import { useEffect, useRef } from 'react';
+import { focusElement } from '../utils/focus.js';
 import { authorNames } from './BookCard.jsx';
 
 const MATCH_LABELS = {
@@ -10,12 +13,21 @@ const MATCH_LABELS = {
 };
 
 export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDistinct, busy }) {
+  const headingRef = useRef(null);
+  useEffect(() => {
+    focusElement(headingRef.current);
+  }, [candidates]);
+
   return (
     <section
       aria-labelledby="duplicates-title"
       className="flex flex-col gap-3 rounded-[20px] border-2 border-accent-line bg-accent-soft p-5"
     >
-      <h2 id="duplicates-title" className="flex items-center gap-2 text-lg font-bold">
+      <h2
+        id="duplicates-title"
+        ref={headingRef}
+        className="flex items-center gap-2 text-lg font-bold"
+      >
         <WarningIcon weight="duotone" size={22} aria-hidden="true" />
         Puede que este libro ya esté en el catálogo
       </h2>
@@ -35,6 +47,7 @@ export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDis
             <button
               type="button"
               onClick={() => onUse(book)}
+              aria-label={`${useLabel}: ${book.title}`}
               className="min-h-10 rounded-full border-2 border-navy bg-white px-3.5 font-bold text-navy hover:bg-navy/5"
             >
               {useLabel}

@@ -19,6 +19,18 @@ const REVIEW_STATUS_LABELS = {
 const ACTION_BUTTON = 'min-h-10.5 rounded-full px-4 font-bold';
 
 /**
+ * Nombre accesible de cada acción, con el contexto que le falta al texto visible (H2): todas las
+ * tarjetas tienen los mismos botones, y descartar se refiere a un reporte concreto.
+ */
+export function actionName(report, action, label) {
+  const review = `la reseña de ${report.review.author.name} sobre «${report.review.book.title}»`;
+  if (action === 'dismiss') {
+    return `Descartar el reporte de ${report.reporter?.name ?? 'una cuenta eliminada'} sobre ${review}`;
+  }
+  return `${label}: ${review}`;
+}
+
+/**
  * Acciones según el estado de la reseña. Un reporte pendiente admite todas las que encajan; uno ya
  * resuelto solo las de una reseña que sigue oculta, porque ocultarla resuelve todos sus reportes y
  * esta tarjeta es el único sitio desde el que volver a mostrarla o eliminarla (FR-048)
@@ -88,6 +100,7 @@ export function ReportCard({ report, reasonLabel, onAction }) {
               key={action}
               type="button"
               onClick={() => onAction(report, action)}
+              aria-label={actionName(report, action, label)}
               className={
                 action === 'delete'
                   ? `${ACTION_BUTTON} text-danger hover:bg-danger-bg`

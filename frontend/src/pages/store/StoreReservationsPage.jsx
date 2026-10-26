@@ -69,13 +69,25 @@ const DANGER = `${BUTTON} text-danger hover:bg-danger-bg`;
 
 function Actions({ reservation, suspended, onAction }) {
   const open = (action) => () => onAction(action, reservation);
+  // Nombre accesible con contexto: cada tarjeta tiene los mismos botones (H2)
+  const of = `la reserva de ${reservation.reader?.name ?? 'un lector'} de «${reservation.book?.title}»`;
   if (reservation.status === 'pending' && !suspended) {
     return (
       <>
-        <button type="button" onClick={open('accept')} className={PRIMARY}>
+        <button
+          type="button"
+          onClick={open('accept')}
+          aria-label={`Aceptar ${of}`}
+          className={PRIMARY}
+        >
           Aceptar
         </button>
-        <button type="button" onClick={open('reject')} className={DANGER}>
+        <button
+          type="button"
+          onClick={open('reject')}
+          aria-label={`Rechazar ${of}`}
+          className={DANGER}
+        >
           Rechazar
         </button>
       </>
@@ -84,11 +96,21 @@ function Actions({ reservation, suspended, onAction }) {
   if (reservation.status !== 'accepted') return null;
   return (
     <>
-      <button type="button" onClick={open('pickup')} className={PRIMARY}>
+      <button
+        type="button"
+        onClick={open('pickup')}
+        aria-label={`Confirmar la recogida de ${of}`}
+        className={PRIMARY}
+      >
         Confirmar recogida
       </button>
       {!suspended && (
-        <button type="button" onClick={open('cancel')} className={DANGER}>
+        <button
+          type="button"
+          onClick={open('cancel')}
+          aria-label={`Cancelar ${of}`}
+          className={DANGER}
+        >
           Cancelar
         </button>
       )}

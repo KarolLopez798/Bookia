@@ -63,6 +63,15 @@ describe('ReportsPage', () => {
     expect(screen.getByText('Compra en mi web')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aura' })).toHaveAttribute('href', '/books/b1');
     expect(screen.getByRole('img', { name: '2 de 5 estrellas' })).toBeInTheDocument();
+    // H2: cada acción dice de qué reseña (y, al descartar, de qué reporte) es
+    expect(
+      screen.getByRole('button', { name: 'Ocultar reseña: la reseña de Ana sobre «Aura»' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'Descartar el reporte de Luis sobre la reseña de Ana sobre «Aura»',
+      }),
+    ).toBeInTheDocument();
     expect(service.listReports).toHaveBeenCalledWith({ status: 'pending', page: 1 });
     await user.click(screen.getByRole('button', { name: 'Resueltos' }));
     expect(service.listReports).toHaveBeenLastCalledWith({ status: 'resolved', page: 1 });
@@ -71,7 +80,7 @@ describe('ReportsPage', () => {
   it('oculta la reseña tras confirmarlo, con la nota', async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Ocultar reseña' }));
+    await user.click(await screen.findByRole('button', { name: /^Ocultar reseña: / }));
     const dialog = screen.getByRole('dialog', { name: '¿Ocultar esta reseña?' });
     await user.type(within(dialog).getByLabelText('Nota (opcional)'), ' Publicidad ');
     await user.click(within(dialog).getByRole('button', { name: 'Ocultar reseña' }));
@@ -83,13 +92,13 @@ describe('ReportsPage', () => {
   it('elimina con un aviso de que no se puede deshacer, y descarta un reporte', async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Eliminar definitivamente' }));
+    await user.click(await screen.findByRole('button', { name: /^Eliminar definitivamente: / }));
     const dialog = screen.getByRole('dialog', { name: '¿Eliminar esta reseña definitivamente?' });
     expect(within(dialog).getByText(/no se podrán recuperar/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Eliminar definitivamente' }));
     expect(service.moderateReview).toHaveBeenCalledWith('r1', 'delete', '');
 
-    await user.click(await screen.findByRole('button', { name: 'Descartar reporte' }));
+    await user.click(await screen.findByRole('button', { name: /^Descartar el reporte de / }));
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Descartar reporte' }),
     );
@@ -104,12 +113,12 @@ describe('ReportsPage', () => {
       ]),
     );
     renderPage();
-    expect(await screen.findByRole('button', { name: 'Volver a mostrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Volver a mostrar: / })).toBeInTheDocument();
     expect(screen.getByText('Borrada por su autor')).toBeInTheDocument();
     expect(screen.getByText(/El autor borró esta reseña/)).toBeInTheDocument();
     // Solo la oculta se puede volver a mostrar; ninguna se puede ocultar
-    expect(screen.getAllByRole('button', { name: 'Volver a mostrar' })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Ocultar reseña' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Volver a mostrar: / })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Ocultar reseña: / })).not.toBeInTheDocument();
   });
 
   it('los resueltos muestran la decisión sin acciones', async () => {
@@ -126,8 +135,10 @@ describe('ReportsPage', () => {
     renderPage();
     expect(await screen.findByText('Reporte descartado')).toBeInTheDocument();
     expect(screen.getByText(/Infundado/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Descartar reporte' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ocultar reseña' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Descartar el reporte de / }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Ocultar reseña: / })).not.toBeInTheDocument();
   });
 
   it('desde un reporte resuelto se puede volver a mostrar o eliminar una reseña oculta (B1)', async () => {
@@ -142,9 +153,11 @@ describe('ReportsPage', () => {
     service.moderateReview.mockResolvedValue({ id: 'r1', status: 'visible' });
     renderPage();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Volver a mostrar' }));
-    expect(screen.getByRole('button', { name: 'Eliminar definitivamente' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Descartar reporte' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^Volver a mostrar: / }));
+    expect(screen.getByRole('button', { name: /^Eliminar definitivamente: / })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Descartar el reporte de / }),
+    ).not.toBeInTheDocument();
     const dialog = screen.getByRole('dialog', { name: '¿Volver a mostrar esta reseña?' });
     await user.click(within(dialog).getByRole('button', { name: 'Volver a mostrar' }));
     expect(service.moderateReview).toHaveBeenCalledWith('r1', 'unhide', '');

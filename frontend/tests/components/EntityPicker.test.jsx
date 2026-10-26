@@ -95,4 +95,29 @@ describe('EntityPicker', () => {
     expect(currentValue()).toBeNull();
     expect(screen.getByLabelText('Autores')).toBeInTheDocument();
   });
+
+  it('anuncia en una región role=status cuántos resultados hay, o que no hay ninguno (H4)', async () => {
+    const search = vi
+      .fn()
+      .mockResolvedValueOnce(
+        page([
+          { id: 'a1', name: 'Juan Rulfo' },
+          { id: 'a3', name: 'Juana de Ibarbourou' },
+        ]),
+      )
+      .mockResolvedValue(page([]));
+    render(<Harness search={search} />);
+    const input = screen.getByLabelText('Autores');
+
+    await userEvent.type(input, 'ju');
+    const announcement = await screen.findByText('2 resultados para «ju». Pulsa Tab para elegir.');
+    expect(announcement).toHaveAttribute('role', 'status');
+    expect(announcement).toHaveClass('sr-only');
+
+    await userEvent.type(input, 'zz');
+    expect(await screen.findByText('No hay coincidencias para «juzz».')).toHaveAttribute(
+      'role',
+      'status',
+    );
+  });
 });
