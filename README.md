@@ -109,6 +109,10 @@ Arranca un *replica set* de MongoDB **en memoria**, ejecuta `seed` y `seed:demo`
 
 `npm run migrate:v2` adapta los datos de V1 al modelo de V2 (data-model.md § Migración). Por defecto **solo simula** y muestra qué cambiaría; `npm run migrate:v2 -- --apply` escribe y `-- --rollback` deshace los pasos reversibles. Ejecútala primero sobre una copia aislada (por ejemplo, una base `bookia_v2_dev` con los datos de V1 copiados con `mongodump` y `mongorestore`), como explica [quickstart.md](specs/002-bookia-v2/quickstart.md). Después, `npm run seed` sincroniza los índices.
 
+### Portadas: `npm run covers:fill`
+
+Busca en Open Library la portada de los libros que no tienen y la guarda en `cover_url`: primero por ISBN real, después por título y autor, y por último con una búsqueda libre que solo acepta resultados del mismo autor (recupera las traducciones, que Open Library suele tener con el título original). Por defecto **solo simula** y lista lo que encontró para cada libro; `npm run covers:fill -- --apply` lo guarda, con una entrada en `audit_logs` por libro, y nunca toca un libro que ya tenga portada. `-- --limit 20` revisa solo los 20 primeros. Vuelve a ejecutarlo cuando des de alta libros nuevos. Si una portada no te convence, cámbiala en **Editar libro**.
+
 Para generar la SPA de producción: `npm run build` (deja el resultado en `frontend/dist/`).
 
 ### Mensajes de `db:check`

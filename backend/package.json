@@ -10,6 +10,7 @@
     "seed:demo": "node src/scripts/seedDemo.js",
     "db:check": "node src/scripts/checkDb.js",
     "migrate:v2": "node src/scripts/migrateV2.js",
+    "covers:fill": "node src/scripts/fillCovers.js",
     "test": "vitest run --coverage",
     "test:watch": "vitest"
   },

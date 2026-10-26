@@ -89,3 +89,7 @@ Con la autorización expresa del usuario y con su `npm run dev` parado:
 
 La base `bookia_v2_dev`, que ya existía en el clúster con datos, no se ha tocado. Para volver atrás: `npm run migrate:v2 -- --rollback` o restaurar desde `bookia_v1_backup`, que se conserva. La copia de ensayo `bookia_v2_ensayo` se borró el mismo día a petición del usuario.
 
+## 7. Portadas de la base real (2026-10-26)
+
+Ningún libro de `bookia` tenía `cover_url`: los 8 con ISBN real no la tenían guardada, 288 llevan ISBN de ejemplo (979-0) y 2 no tienen ISBN. Con la autorización del usuario, `npm run covers:fill -- --apply` guardó **290 portadas** de Open Library (9 por ISBN, 197 por título y autor y 84 por autor; se revisaron las 84 a mano y todas son la obra correcta, a menudo con la portada de la edición original). Quedan 12 con la portada genérica: los 2 libros de demostración y 10 que Open Library no tiene con suficiente fiabilidad (por ejemplo, «Ana Karenina» o «El elogio de la sombra»); se pueden poner a mano desde **Editar libro**. Cada portada guardada tiene su entrada en `audit_logs`.
+

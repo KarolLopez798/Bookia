@@ -35,6 +35,6 @@ Lee estos archivos en lugar de fiarte de resúmenes, incluido este.
 Definidos en `specs/002-bookia-v2/plan.md` (y, para la base, en `specs/001-book-catalog-stores/plan.md`). Detalles de uso en `README.md`.
 
 - Monorepo con workspaces de npm: `backend/` (Express 5 + Mongoose 8, ESM) y `frontend/` (React 19 + Vite 8 + React Router 7 en modo *data* + Tailwind 4 + iconos Phosphor *duotone*).
-- Comandos desde `bookia/`: `npm install`, `npm run db:check`, `npm run seed`, `npm run seed:demo`, `npm run dev` (API en :3000 y SPA en :5173), `npm run dev:api`, `npm run dev:web`, `npm run dev:memory` (base en memoria con datos de demostración, sin Atlas), `npm run migrate:v2` (simula; `-- --apply` escribe), `npm run build`, `npm run lint`, `npm test` y `npm run licenses`.
+- Comandos desde `bookia/`: `npm install`, `npm run db:check`, `npm run seed`, `npm run seed:demo`, `npm run dev` (API en :3000 y SPA en :5173), `npm run dev:api`, `npm run dev:web`, `npm run dev:memory` (base en memoria con datos de demostración, sin Atlas), `npm run migrate:v2` (simula; `-- --apply` escribe), `npm run covers:fill` (portadas de Open Library; simula, `-- --apply` escribe), `npm run build`, `npm run lint`, `npm test` y `npm run licenses`.
 - MongoDB tiene que ser un *replica set* (las reservas y la auditoría usan transacciones); las pruebas usan `MongoMemoryReplSet`.
 - La API usa campos JSON en `snake_case` y rutas en `camelCase`. El contrato está en `specs/002-bookia-v2/contracts/`.
