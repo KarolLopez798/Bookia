@@ -87,5 +87,5 @@ Con la autorización expresa del usuario y con su `npm run dev` parado:
 3. **Ensayo**: otra copia en `bookia_v2_ensayo`, `migrate:v2 --apply`, plan a cero y la API contra la copia: 302 libros, 278 con existencias, fichas con sus ofertas, filtros de precio y rankings.
 4. **Base real**: el plan no había cambiado; `migrate:v2 --apply` dio exactamente lo mismo que el ensayo: 4 tiendas, 334 precios heredados del libro (registrados en `audit_logs` para poder revertirlos), 300 libros con sus contadores, 302 libros recalculados y 1 usuario con `token_version`. Ninguna oferta se quedó sin precio. La API contra `bookia` muestra los mismos resultados que el ensayo.
 
-La base `bookia_v2_dev`, que ya existía en el clúster con datos, no se ha tocado. Para volver atrás: `npm run migrate:v2 -- --rollback` o restaurar desde `bookia_v1_backup`.
+La base `bookia_v2_dev`, que ya existía en el clúster con datos, no se ha tocado. Para volver atrás: `npm run migrate:v2 -- --rollback` o restaurar desde `bookia_v1_backup`, que se conserva. La copia de ensayo `bookia_v2_ensayo` se borró el mismo día a petición del usuario.
 
