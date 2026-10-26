@@ -1,0 +1,52 @@
+# Integración continua (T007 de V1): en cada push y pull request, el lint, las pruebas con su
+# umbral de cobertura, la comprobación de licencias de la constitución y el build de la SPA.
+# Las pruebas no usan Atlas: el backend levanta un replica set de MongoDB en memoria.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la ejecución anterior, que ya no sirve
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Lint, pruebas, licencias y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # El binario de MongoDB que descarga mongodb-memory-server (unos cientos de MB). Va después
+      # de npm ci, que borra node_modules
+      - name: Caché del binario de MongoDB
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/mongodb-memory-server
+          key: mongodb-binary-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Lint (ESLint y Prettier)
+        run: npm run lint
+
+      - name: Pruebas del backend y del frontend
+        run: npm test
+
+      - name: Licencias (constitución 1.0.2)
+        run: npm run licenses
+
+      - name: Build de la SPA
+        run: npm run build

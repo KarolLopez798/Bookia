@@ -63,7 +63,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   Crea también `.prettierrc` (`{"singleQuote": true, "semi": true, "printWidth": 100}`) y `.prettierignore` (`coverage`, `dist`, `node_modules`, `specs`).
 - [x] T005 [P] Crea `backend/.env.example` con todas las variables de `quickstart.md` § Configuración (`MONGODB_URI`, `JWT_SECRET`, `BCRYPT_ROUNDS`, `PORT`, `CORS_ORIGIN`, `CURRENCY`, `MAX_ACTIVE_RESERVATIONS`, `PENDING_TTL_DAYS`, `PICKUP_TTL_DAYS`, `EXPIRATION_INTERVAL_MS`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), con valores de ejemplo y un comentario en español sobre cada una.
 - [ ] T006 [P] Crea `scripts/checkLicenses.js`. Debe leer las `dependencies` y `devDependencies` de `backend/package.json` y `frontend/package.json`, consultar el campo `license` de cada una en `node_modules/<pkg>/package.json` y fallar (exit 1) si alguna no es `MIT` ni `Apache-2.0`. La única excepción permitida es `dotenv` (BSD-2-Clause), recogida en la constitución 1.0.1. Además, recorre las dependencias transitivas (`npm ls --all --json`) y falla si alguna no tiene una licencia permisiva (`MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause` o `0BSD`). Al terminar, imprime una tabla con cada dependencia directa y su licencia, y la lista de transitivas que no cumplen. _(Pendiente: fuera del MVP.)_
-- [ ] T007 [P] Crea `.github/workflows/ci.yml`: Node 24, `npm ci`, `npm run lint`, `npm test` y `npm run licenses` en cada push y pull request. _(Pendiente: fuera del MVP.)_
+- [x] T007 [P] Crea `.github/workflows/ci.yml`: Node 24, `npm ci`, `npm run lint`, `npm test` y `npm run licenses` en cada push y pull request. _(Hecha el 2026-10-26 en la rama de V2, junto con el build de la SPA.)_
 
 ---
 

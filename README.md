@@ -127,6 +127,8 @@ npm test             # Vitest con cobertura (umbral del 70 %) en backend y front
 npm run licenses     # licencias de las dependencias contra la constitución
 ```
 
+El flujo de GitHub Actions [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta en cada push y pull request `npm ci`, el lint, las pruebas, `npm run licenses` y el build.
+
 Las pruebas no usan Atlas:
 
 - **Backend**: levantan un *replica set* en memoria con `mongodb-memory-server`, que descarga un binario de MongoDB la primera vez. Incluyen la tabla de autorización de todas las rutas y una prueba de rendimiento con 10 000 libros que comprueba con el *profiler* de MongoDB que ningún listado recorre una colección entera.
