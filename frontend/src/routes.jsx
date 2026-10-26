@@ -1,96 +1,160 @@
-// Tabla de rutas de la SPA (specs/002-bookia-v2/contracts/ui-routes.md; crece en cada módulo)
+// Tabla de rutas de la SPA (specs/002-bookia-v2/contracts/ui-routes.md). Las páginas públicas más
+// visitadas van en el paquete inicial; el resto se carga al entrar en su ruta (`lazy` de React
+// Router), así que quien solo consulta el catálogo no descarga la librería ni la administración.
+// La autorización real la aplica siempre la API: descargar el código de un panel no da acceso
 import { Layout } from './components/Layout.jsx';
+import { PageLoading } from './components/PageLoading.jsx';
 import { RequireAdmin } from './components/RequireAdmin.jsx';
 import { RequireAuth } from './components/RequireAuth.jsx';
 import { RequireRole } from './components/RequireRole.jsx';
 import { BookDetailPage } from './pages/BookDetailPage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
-import { CategoriesPage } from './pages/CategoriesPage.jsx';
-import { PopularPage } from './pages/PopularPage.jsx';
-import { TopRatedPage } from './pages/TopRatedPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
-import { LoginPage } from './pages/LoginPage.jsx';
-import { MyFavoritesPage } from './pages/MyFavoritesPage.jsx';
-import { MyReviewsPage } from './pages/MyReviewsPage.jsx';
-import { MyReservationsPage } from './pages/MyReservationsPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
-import { NotificationsPage } from './pages/NotificationsPage.jsx';
-import { ProfilePage } from './pages/ProfilePage.jsx';
-import { RegisterPage } from './pages/RegisterPage.jsx';
-import { StoreApplicationPage } from './pages/StoreApplicationPage.jsx';
-import { AdminBooksPage } from './pages/admin/AdminBooksPage.jsx';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
-import { AdminStoresPage } from './pages/admin/AdminStoresPage.jsx';
-import { ApplicationsPage } from './pages/admin/ApplicationsPage.jsx';
-import { BookFormPage } from './pages/admin/BookFormPage.jsx';
-import { PriceReviewsPage } from './pages/admin/PriceReviewsPage.jsx';
-import { ReportsPage } from './pages/admin/ReportsPage.jsx';
-import { ReviewStatsPage } from './pages/admin/ReviewStatsPage.jsx';
-import { AdminPopularPage } from './pages/admin/AdminPopularPage.jsx';
-import { AuditLogPage } from './pages/admin/AuditLogPage.jsx';
-import { ProposeBookPage } from './pages/store/ProposeBookPage.jsx';
-import { StoreDashboardPage } from './pages/store/StoreDashboardPage.jsx';
-import { StoreInventoryPage } from './pages/store/StoreInventoryPage.jsx';
-import { StoreReservationsPage } from './pages/store/StoreReservationsPage.jsx';
-import { StoreSettingsPage } from './pages/store/StoreSettingsPage.jsx';
+
+/** Ruta cuya página se carga al visitarla. `name` es la exportación del módulo. */
+export const lazyPage = (load, name) => ({
+  lazy: async () => ({ Component: (await load())[name] }),
+});
 
 export const routes = [
   {
     path: '/',
     element: <Layout />,
+    // Mientras llega la primera página diferida al abrir la aplicación en una de sus rutas
+    hydrateFallbackElement: <PageLoading />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'books', element: <CatalogPage /> },
-      { path: 'categories', element: <CategoriesPage /> },
-      { path: 'rankings/popular', element: <PopularPage /> },
-      { path: 'rankings/top', element: <TopRatedPage /> },
       { path: 'books/:id', element: <BookDetailPage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'register', element: <RegisterPage /> },
+      {
+        path: 'categories',
+        ...lazyPage(() => import('./pages/CategoriesPage.jsx'), 'CategoriesPage'),
+      },
+      {
+        path: 'rankings/popular',
+        ...lazyPage(() => import('./pages/PopularPage.jsx'), 'PopularPage'),
+      },
+      {
+        path: 'rankings/top',
+        ...lazyPage(() => import('./pages/TopRatedPage.jsx'), 'TopRatedPage'),
+      },
+      { path: 'login', ...lazyPage(() => import('./pages/LoginPage.jsx'), 'LoginPage') },
+      { path: 'register', ...lazyPage(() => import('./pages/RegisterPage.jsx'), 'RegisterPage') },
       {
         element: <RequireRole roles={['user']} />,
         children: [
-          { path: 'me', element: <ProfilePage /> },
-          { path: 'me/storeApplication', element: <StoreApplicationPage /> },
-          { path: 'me/favorites', element: <MyFavoritesPage /> },
-          { path: 'me/reviews', element: <MyReviewsPage /> },
-          { path: 'me/reservations', element: <MyReservationsPage /> },
+          { path: 'me', ...lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage') },
+          {
+            path: 'me/storeApplication',
+            ...lazyPage(() => import('./pages/StoreApplicationPage.jsx'), 'StoreApplicationPage'),
+          },
+          {
+            path: 'me/favorites',
+            ...lazyPage(() => import('./pages/MyFavoritesPage.jsx'), 'MyFavoritesPage'),
+          },
+          {
+            path: 'me/reviews',
+            ...lazyPage(() => import('./pages/MyReviewsPage.jsx'), 'MyReviewsPage'),
+          },
+          {
+            path: 'me/reservations',
+            ...lazyPage(() => import('./pages/MyReservationsPage.jsx'), 'MyReservationsPage'),
+          },
         ],
       },
       {
         element: <RequireAuth />,
-        children: [{ path: 'notifications', element: <NotificationsPage /> }],
+        children: [
+          {
+            path: 'notifications',
+            ...lazyPage(() => import('./pages/NotificationsPage.jsx'), 'NotificationsPage'),
+          },
+        ],
       },
       {
         path: 'store',
         element: <RequireRole roles={['store']} />,
         children: [
-          { index: true, element: <StoreDashboardPage /> },
-          { path: 'inventory', element: <StoreInventoryPage /> },
-          { path: 'inventory/propose', element: <ProposeBookPage /> },
-          { path: 'reservations', element: <StoreReservationsPage /> },
-          { path: 'settings', element: <StoreSettingsPage /> },
+          {
+            index: true,
+            ...lazyPage(() => import('./pages/store/StoreDashboardPage.jsx'), 'StoreDashboardPage'),
+          },
+          {
+            path: 'inventory',
+            ...lazyPage(() => import('./pages/store/StoreInventoryPage.jsx'), 'StoreInventoryPage'),
+          },
+          {
+            path: 'inventory/propose',
+            ...lazyPage(() => import('./pages/store/ProposeBookPage.jsx'), 'ProposeBookPage'),
+          },
+          {
+            path: 'reservations',
+            ...lazyPage(
+              () => import('./pages/store/StoreReservationsPage.jsx'),
+              'StoreReservationsPage',
+            ),
+          },
+          {
+            path: 'settings',
+            ...lazyPage(() => import('./pages/store/StoreSettingsPage.jsx'), 'StoreSettingsPage'),
+          },
         ],
       },
       {
         element: <RequireRole roles={['store', 'admin']} />,
-        children: [{ path: 'account', element: <ProfilePage /> }],
+        children: [
+          { path: 'account', ...lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage') },
+        ],
       },
       {
         path: 'admin',
         element: <RequireAdmin />,
         children: [
-          { index: true, element: <AdminDashboardPage /> },
-          { path: 'books', element: <AdminBooksPage /> },
-          { path: 'books/new', element: <BookFormPage /> },
-          { path: 'books/:id/edit', element: <BookFormPage /> },
-          { path: 'stores', element: <AdminStoresPage /> },
-          { path: 'applications', element: <ApplicationsPage /> },
-          { path: 'prices', element: <PriceReviewsPage /> },
-          { path: 'reports', element: <ReportsPage /> },
-          { path: 'reviews', element: <ReviewStatsPage /> },
-          { path: 'popular', element: <AdminPopularPage /> },
-          { path: 'audit', element: <AuditLogPage /> },
+          {
+            index: true,
+            ...lazyPage(() => import('./pages/admin/AdminDashboardPage.jsx'), 'AdminDashboardPage'),
+          },
+          {
+            path: 'books',
+            ...lazyPage(() => import('./pages/admin/AdminBooksPage.jsx'), 'AdminBooksPage'),
+          },
+          {
+            path: 'books/new',
+            ...lazyPage(() => import('./pages/admin/BookFormPage.jsx'), 'BookFormPage'),
+          },
+          {
+            path: 'books/:id/edit',
+            ...lazyPage(() => import('./pages/admin/BookFormPage.jsx'), 'BookFormPage'),
+          },
+          {
+            path: 'stores',
+            ...lazyPage(() => import('./pages/admin/AdminStoresPage.jsx'), 'AdminStoresPage'),
+          },
+          {
+            path: 'applications',
+            ...lazyPage(() => import('./pages/admin/ApplicationsPage.jsx'), 'ApplicationsPage'),
+          },
+          {
+            path: 'prices',
+            ...lazyPage(() => import('./pages/admin/PriceReviewsPage.jsx'), 'PriceReviewsPage'),
+          },
+          {
+            path: 'reports',
+            ...lazyPage(() => import('./pages/admin/ReportsPage.jsx'), 'ReportsPage'),
+          },
+          {
+            path: 'reviews',
+            ...lazyPage(() => import('./pages/admin/ReviewStatsPage.jsx'), 'ReviewStatsPage'),
+          },
+          {
+            path: 'popular',
+            ...lazyPage(() => import('./pages/admin/AdminPopularPage.jsx'), 'AdminPopularPage'),
+          },
+          {
+            path: 'audit',
+            ...lazyPage(() => import('./pages/admin/AuditLogPage.jsx'), 'AuditLogPage'),
+          },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

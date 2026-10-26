@@ -45,7 +45,7 @@ Se recorrieron con un script en el navegador todas las pantallas nuevas de V2 de
 
 **Lo que está bien**: ninguna página desborda en horizontal en los tres anchos; todos los campos tienen etiqueta; no hay imágenes sin `alt` ni controles sin nombre; un `h1` por página; `ConfirmDialog` tiene `role=dialog`, `aria-modal`, título con nombre, foco inicial dentro, atrapa el foco y se cierra con Esc; el grupo de estrellas es un `radiogroup` con «1 estrella»…«5 estrellas»; el foco es visible con el contorno global de 3 px; los avisos usan `role=status` o `role=alert`.
 
-**Propuestas de corrección** (T101 pide proponerlas aparte). **Aplicadas el 2026-10-25** con la aprobación del usuario: H1 a H8 y H10, con la versión mínima de H4 (una región `role=status` que anuncia cuántos resultados hay, no el patrón *combobox* completo). Por el rediseño visual en curso se hicieron con el cambio de estilo mínimo. **Pendiente**: H9 y el tamaño del *build*.
+**Propuestas de corrección** (T101 pide proponerlas aparte). **Aplicadas el 2026-10-25** con la aprobación del usuario: H1 a H8 y H10, con la versión mínima de H4 (una región `role=status` que anuncia cuántos resultados hay, no el patrón *combobox* completo). Por el rediseño visual en curso se hicieron con el cambio de estilo mínimo. **Pendiente**: H9.
 
 | Id | Tipo | Hallazgo | Propuesta | Estado |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Se recorrieron con un script en el navegador todas las pantallas nuevas de V2 de
 | H9 | Responsive | A 360 px el inventario de la librería se desplaza en horizontal y «Guardar», «Quitar» y «Ficha local» quedan fuera de la vista. A 768 px cabe. | Tarjetas en lugar de tabla por debajo de `md`. | Pendiente |
 | H10 | Accesibilidad | El foco de `EntityPicker` solo cambia el color del borde (gris a azul marino). | El mismo contorno de 3 px que `FormField` y `SearchBar` (`focus-within:outline-3`). | Aplicada: el mismo contorno de 3 px que `FormField` |
 
-**Otro aviso**: el *build* produce un JS de 571 kB (162 kB comprimido) y Vite avisa de que supera 500 kB. Se puede dividir por rutas con `import()` dinámico.
+**Otro aviso**: el *build* producía un JS de 571 kB (162 kB comprimido) y Vite avisaba de que superaba 500 kB. **Resuelto el 2026-10-25**: las páginas se cargan por rutas (`lazy` de React Router) salvo inicio, catálogo, ficha y 404. La primera visita descarga 426 kB (137 kB comprimidos) y la administración y la librería solo se descargan al entrar en ellas; el resto del paquete inicial es React, React DOM y React Router.
 
 ## 5. Calidad automática (T100)
 
