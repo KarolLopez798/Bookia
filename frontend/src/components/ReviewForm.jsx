@@ -7,10 +7,8 @@ import { ErrorMessage } from './ErrorMessage.jsx';
 import { FormField } from './FormField.jsx';
 import { RatingInput } from './RatingStars.jsx';
 
-const SUBMIT =
-  'min-h-11.5 rounded-full bg-accent px-6 font-bold text-white hover:bg-accent-dark disabled:opacity-70';
-const CANCEL =
-  'min-h-11.5 rounded-full border-2 border-navy bg-white px-5 font-bold text-navy hover:bg-navy/5';
+const SUBMIT = 'btn btn-primary';
+const CANCEL = 'btn btn-secondary';
 
 /**
  * `onSubmit({rating, comment})` devuelve una promesa; si falla, se muestran sus errores.
@@ -55,9 +53,9 @@ export function ReviewForm({
       onSubmit={handleSubmit}
       noValidate
       aria-label={title}
-      className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-md border border-line bg-white p-5 sm:p-6"
     >
-      {title && <h3 className="font-display text-xl font-semibold">{title}</h3>}
+      {title && <h3 className="font-display text-xl font-medium">{title}</h3>}
       {formError && <ErrorMessage>{formError.message}</ErrorMessage>}
       <RatingInput
         value={values.rating}

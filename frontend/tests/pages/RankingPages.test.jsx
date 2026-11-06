@@ -47,7 +47,7 @@ describe('PopularPage', () => {
     const user = userEvent.setup();
     const list = await screen.findByRole('list', { name: 'Populares' });
     const items = within(list).getAllByRole('listitem');
-    expect(within(items[0]).getByText('Rayuela')).toBeInTheDocument();
+    expect(within(items[0]).getByRole('link', { name: /Rayuela/ })).toBeInTheDocument();
     expect(within(items[0]).getByText('3 favoritos')).toBeInTheDocument();
     expect(within(items[1]).getByText('1 favorito')).toBeInTheDocument();
     expect(rankings.listPopular).toHaveBeenCalledWith({ page: 1 });

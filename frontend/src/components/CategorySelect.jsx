@@ -5,14 +5,14 @@ export function CategorySelect({ genres, value, onChange, label = 'Categoría', 
   const id = useId();
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-sm font-bold">
+      <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12.5 rounded-full border-2 border-navy bg-white px-4.5 text-base text-ink"
+        className="field field-search"
       >
         <option value="">Todas las categorías</option>
         {genres.map((genre) => (

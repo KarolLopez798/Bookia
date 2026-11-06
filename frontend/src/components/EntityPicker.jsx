@@ -161,14 +161,10 @@ export function EntityPicker({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold">
+      <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <div
-        className={`flex min-h-12 flex-wrap items-center gap-2 rounded-[14px] border-2 px-2.5 py-1.5 focus-within:border-navy focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent ${
-          message ? 'border-danger bg-red-50' : 'border-field bg-white'
-        }`}
-      >
+      <div className={`field flex-wrap px-2.5 py-1 ${message ? 'field-invalid' : ''}`}>
         {selected.map((item) => (
           <span
             key={item.id}
@@ -213,7 +209,7 @@ export function EntityPicker({
       </div>
 
       {popupShown && (
-        <div className="flex flex-col overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_8px_20px_rgba(15,23,42,0.12)]">
+        <div className="flex flex-col overflow-hidden rounded-md border border-line bg-white shadow-[0_8px_20px_rgba(15,23,42,0.12)]">
           {searching && <span className="px-4 py-2.5 text-sm text-muted">Buscando…</span>}
           {!searching && options.length === 0 && (
             <span className="px-4 py-2.5 text-sm text-muted">Sin coincidencias</span>
@@ -231,7 +227,7 @@ export function EntityPicker({
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={choice.pick}
                   className={`flex min-h-11 cursor-pointer items-center gap-2 border-t border-line px-4 first:border-t-0 hover:bg-paper ${
-                    choice.create ? 'bg-accent-soft font-bold text-accent-dark' : ''
+                    choice.create ? 'bg-accent-soft font-bold text-ink' : ''
                   } ${index === activeIndex ? 'outline-2 -outline-offset-2 outline-navy' : ''}`}
                 >
                   {choice.create && <PlusIcon weight="duotone" size={18} aria-hidden="true" />}

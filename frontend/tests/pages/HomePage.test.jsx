@@ -51,7 +51,7 @@ describe('HomePage', () => {
     expect(await screen.findByRole('option', { name: 'Novela' })).toBeInTheDocument();
     expect(screen.getByLabelText('Buscar por título o autor')).toBeInTheDocument();
     expect(
-      await within(section('Novedades')).findByText('Cien años de soledad'),
+      await within(section('Novedades')).findByRole('link', { name: /Cien años de soledad/ }),
     ).toBeInTheDocument();
     expect(books.listBooks).toHaveBeenCalledWith({ sort: 'newest', limit: 6 });
     // Rankings vacíos: estados vacíos con una acción sugerida y sin «Ver todos»

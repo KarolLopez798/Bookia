@@ -1,63 +1,81 @@
 @import 'tailwindcss';
 
-/* Identidad visual aprobada (propuesta D): tipografía de A, colores de C y disponibilidad de B */
-@theme {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans: 'Source Sans 3', system-ui, sans-serif;
+/* Fuentes alojadas en public/fonts (OFL 1.1): archivos variables con el subconjunto latino */
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/lora-latin-var.woff2') format('woff2');
+}
 
-  --color-paper: #fdfbf7;
-  --color-ink: #1f2a44;
-  --color-muted: #4b5568;
-  --color-line: #ece6dc;
-  --color-line-strong: #e6e0d6;
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-var.woff2') format('woff2');
+}
+
+/* Identidad visual de Figma (2026-10-29): Lora para la marca y los títulos; azul profundo,
+   marfil y dorado. Los nombres de los tokens se conservan. La interfaz usa Atkinson Hyperlegible
+   Next en lugar de la Inter de Figma (decisión del usuario del 2026-10-29: legibilidad) */
+@theme {
+  --font-display: 'Lora', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  --color-paper: #f5f2ea; /* Marfil cálido */
+  --color-ink: #172b4d; /* Azul profundo */
+  --color-muted: #596579; /* Gris azulado: 5.27:1 sobre marfil */
+  --color-line: #e1e4e8; /* Gris de borde: tarjetas y separadores, no campos */
+  --color-line-strong: #e1e4e8;
   /* Borde de los campos: 3.6:1 sobre blanco (WCAG 1.4.11, revisión del incremento 5) */
   --color-field: #7b8794;
-  --color-navy: #1e3a5f;
+  --color-navy: #172b4d;
+  --color-navy-hover: #243d63;
   --color-navy-soft: #c9d6e8;
-  --color-peach: #fdba74;
-  --color-accent: #c2410c;
-  --color-accent-dark: #9a3412;
-  --color-accent-soft: #fff4ec;
-  --color-accent-line: #f6d9c4;
-  --color-ok-bg: #dcfce7;
-  --color-ok-fg: #166534;
-  --color-out-bg: #f1f5f9;
-  --color-out-fg: #334155;
-  --color-out-line: #cbd5e1;
-  --color-danger: #b91c1c;
-  --color-danger-bg: #fee2e2;
-  --color-danger-fg: #991b1b;
+  --color-gold: #d4a94f;
+  --color-gold-soft: #f1e3bd;
+  /* El dorado sustituye al naranja. Nunca como texto sobre claro (2.19:1): encima, texto azul */
+  --color-peach: #d4a94f;
+  --color-accent: #d4a94f;
+  --color-accent-dark: #c29436; /* Hover de los fondos dorados: 5.09:1 con texto azul */
+  --color-accent-soft: #f1e3bd;
+  --color-accent-line: #d4a94f;
+
+  /* Movimiento (skills de Emil Kowalski): ease-out fuerte para la interfaz */
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Colores funcionales de Figma (lámina 02). Los fondos suaves se derivan de ellos (D5): el verde
+     y el ámbar quedan en 4.55:1 y 4.57:1 sobre su fondo, así que no admiten aclararse más */
+  --color-ok-bg: #e4f2eb;
+  --color-ok-fg: #287a52;
+  --color-warn-bg: #f7edd9;
+  --color-warn-fg: #95600c;
+  --color-out-bg: #eef0f3;
+  --color-out-fg: #596579;
+  --color-out-line: #e1e4e8;
+  --color-danger: #b42332;
+  --color-danger-bg: #f9e6e8;
+  --color-danger-fg: #b42332;
   --color-skeleton: #efeae1;
   --color-skeleton-soft: #f4f0e9;
   --color-chip: #e3eaf3;
   --color-table-head: #f4efe6;
-
-  /* Tonos de género: los 5 de la propuesta C y 3 más con el mismo contraste (texto ≥ 4.5:1) */
-  --color-genre-teal-bg: #d5f0ec;
-  --color-genre-teal-fg: #0f5e57;
-  --color-genre-amber-bg: #fdebc8;
-  --color-genre-amber-fg: #7a4b00;
-  --color-genre-pink-bg: #fbdde6;
-  --color-genre-pink-fg: #8a1f45;
-  --color-genre-purple-bg: #e8defb;
-  --color-genre-purple-fg: #4b2a8c;
-  --color-genre-sky-bg: #d8ecfb;
-  --color-genre-sky-fg: #134e7a;
-  --color-genre-sage-bg: #e1efd8;
-  --color-genre-sage-fg: #3b5a1f;
-  --color-genre-coral-bg: #fde0d6;
-  --color-genre-coral-fg: #8f2d12;
-  --color-genre-slate-bg: #e2e8f0;
-  --color-genre-slate-fg: #334155;
 }
 
 @layer base {
+  /* Color del foco: azul sobre claro; la cabecera azul lo cambia a marfil */
+  :root {
+    --focus-ring: var(--color-ink);
+  }
+
   body {
     @apply bg-paper font-sans text-ink antialiased;
   }
 
   a {
-    @apply text-accent hover:text-accent-dark;
+    @apply text-ink underline underline-offset-3 hover:text-navy-hover;
   }
 
   /* Texto de ejemplo legible (7.5:1); algunos transmiten información, como "Usa el de referencia" */
@@ -66,6 +84,336 @@
   }
 
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-accent;
+    @apply outline-3 outline-offset-2 outline-(--focus-ring);
+  }
+}
+
+/* Botones (Figma, lámina 04: «Acción principal» y «Acción secundaria»): 48 px de alto y radio de
+   8 px. En la capa components, para que las utilidades de cada sitio (ancho, márgenes) manden.
+   Al pulsar, scale(0.97) en 160 ms (skills de Emil Kowalski); sin movimiento si se pide reducirlo.
+   El cursor encima solo cambia el fondo con ratón, para no dejarlo marcado en pantallas táctiles */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-ui),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* 40 px para filas densas: inventario, solicitudes y tablas de los paneles */
+  .btn-sm {
+    min-height: 2.5rem;
+    padding-inline: 0.875rem;
+    font-size: 14px;
+  }
+
+  .btn-primary,
+  .btn-primary:hover {
+    background-color: var(--color-navy);
+    color: #fff;
+  }
+
+  .btn-secondary,
+  .btn-secondary:hover {
+    border-color: var(--color-navy);
+    background-color: #fff;
+    color: var(--color-navy);
+  }
+
+  .btn-ghost,
+  .btn-ghost:hover {
+    background-color: transparent;
+    color: var(--color-navy);
+  }
+
+  .btn-danger,
+  .btn-danger:hover {
+    background-color: transparent;
+    color: var(--color-danger);
+  }
+
+  /* Cabecera azul (opción C de D2): la llamada «Iniciar sesión» es el único botón dorado */
+  .btn-gold,
+  .btn-gold:hover {
+    background-color: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  .btn-on-dark,
+  .btn-on-dark:hover {
+    border-color: #fff;
+    background-color: transparent;
+    color: #fff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--color-navy-hover);
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    .btn-ghost:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-navy) 6%, #fff);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--color-danger-bg);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background-color: var(--color-accent-dark);
+    }
+
+    .btn-on-dark:hover:not(:disabled) {
+      background-color: rgb(255 255 255 / 0.1);
+    }
+  }
+
+  /* Campos (Figma, lámina 04: «Campo de búsqueda en reposo» y «con foco»): radio de 8 px, borde
+     de 1 px con el gris de 3,6:1 (WCAG 1.4.11) y, con el foco, borde azul de 2 px sin contorno
+     exterior (decisión de D3). El borde de 2 px se completa con una sombra interior para no mover
+     el contenido. Texto de 16 px: iOS no amplía la página al escribir. Sirven en el propio control
+     o en un contenedor con icono, prefijo o etiquetas (:focus-within) */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-field);
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+
+  textarea.field {
+    padding-block: 0.75rem;
+  }
+
+  .field:focus-visible,
+  .field:focus,
+  .field:focus-within {
+    border-color: var(--color-navy);
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--color-navy);
+  }
+
+  .field[aria-invalid='true'],
+  .field:has([aria-invalid='true']),
+  .field-invalid {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-bg);
+  }
+
+  .field[aria-invalid='true']:focus,
+  .field:has([aria-invalid='true']):focus-within,
+  .field-invalid:focus,
+  .field-invalid:focus-within {
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+
+  .field:disabled {
+    cursor: not-allowed;
+    background-color: #f1f3f5;
+    color: var(--color-muted);
+  }
+
+  /* Búsqueda: 56 px, como el campo de Figma */
+  .field-search {
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding-inline: 1.125rem;
+  }
+
+  /* Filas densas (stock y precio del inventario): 40 px, como sus botones */
+  .field-sm {
+    min-height: 2.5rem;
+    padding-inline: 0.625rem;
+  }
+
+  /* Movimiento (D6, skills de Emil Kowalski): solo transform y opacity. Las entradas parten de
+     @starting-style; quien no lo admita las ve sin animar. Las salidas las hace una copia inerte
+     con .is-leaving (hooks/useExitGhost.js), más cortas que las entradas */
+  .dialog-backdrop {
+    transition: opacity 200ms var(--ease-ui);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .dialog-surface {
+    transition:
+      opacity 200ms var(--ease-ui),
+      transform 200ms var(--ease-ui);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .panel-surface {
+    transition:
+      opacity 150ms var(--ease-ui),
+      transform 150ms var(--ease-ui);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  .toast-card {
+    transition:
+      opacity 300ms var(--ease-ui),
+      transform 300ms var(--ease-ui);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  .is-leaving,
+  .is-leaving * {
+    pointer-events: none;
+    transition: none;
+  }
+
+  .dialog-backdrop.is-leaving {
+    animation: fade-out 150ms var(--ease-ui) forwards;
+  }
+
+  .dialog-backdrop.is-leaving .dialog-surface {
+    animation: surface-out 150ms var(--ease-ui) forwards;
+  }
+
+  .panel-surface.is-leaving {
+    animation: panel-out 120ms var(--ease-ui) forwards;
+  }
+
+  /* Fuera del flujo: si llega otro aviso mientras sale este, ocupan el mismo sitio. Sin bottom, el
+     contenedor se queda con alto 0 y la copia saltaría hacia abajo su propia altura */
+  .toast-card.is-leaving {
+    position: absolute;
+    bottom: 0;
+    animation: toast-out 200ms var(--ease-ui) forwards;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* El corazón del favorito encoge al pulsar y vuelve al soltar (opción A de D6) */
+    .press-icon {
+      transition: transform 160ms var(--ease-ui);
+    }
+
+    button:active:not(:disabled) > .press-icon {
+      transform: scale(0.95);
+    }
+  }
+
+  /* Solo con ratón, para que no se quede levantada en pantallas táctiles */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .book-card {
+      transition: transform 200ms var(--ease-ui);
+    }
+
+    .book-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Rellena el hueco que deja al subir: con el cursor en el borde inferior, la tarjeta saldría de
+       debajo, bajaría y volvería a subir sin parar. 3 px: los 2 que sube y su borde de 1 px */
+    .book-card:hover::after {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      height: 3px;
+      content: '';
+    }
+  }
+
+  /* Movimiento reducido: se quita el desplazamiento y la escala, y se conserva el fundido */
+  @media (prefers-reduced-motion: reduce) {
+    .dialog-surface,
+    .panel-surface,
+    .toast-card {
+      transition-property: opacity;
+
+      @starting-style {
+        transform: none;
+      }
+    }
+
+    .dialog-backdrop.is-leaving .dialog-surface,
+    .panel-surface.is-leaving,
+    .toast-card.is-leaving {
+      animation-name: fade-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes surface-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(100% + 1.5rem));
   }
 }

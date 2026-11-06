@@ -5,7 +5,7 @@ export function StoreSuspendedNotice({ reason }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-[20px] border-2 border-danger bg-danger-bg px-5 py-4 text-danger-fg"
+      className="flex items-start gap-3 rounded-md border-2 border-danger bg-danger-bg px-5 py-4 text-danger-fg"
     >
       <ProhibitIcon weight="duotone" size={26} className="mt-0.5 flex-none" aria-hidden="true" />
       <div>

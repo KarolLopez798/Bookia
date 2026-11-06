@@ -55,9 +55,9 @@ export function AddInventoryBookForm({ initialBook, onAdded }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-wrap items-start gap-3.5 rounded-[20px] border border-accent-line bg-accent-soft p-5.5"
+      className="flex flex-wrap items-start gap-3.5 rounded-md border border-accent-line bg-accent-soft p-5.5"
     >
-      <h2 className="flex-[1_1_100%] font-display text-[22px] font-semibold">Añadir libro</h2>
+      <h2 className="flex-[1_1_100%] font-display text-[22px] font-medium">Añadir libro</h2>
       <p className="-mt-2 flex-[1_1_100%] text-sm text-muted">{PRICE_REVIEW_NOTICE}</p>
       <div className="min-w-0 flex-[999_1_320px]">
         <EntityPicker
@@ -85,11 +85,7 @@ export function AddInventoryBookForm({ initialBook, onAdded }) {
         onChange={(event) => setForm({ ...form, price: event.target.value })}
         error={errors.store_price_cents}
       />
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-6.5 min-h-12 rounded-full bg-accent px-5.5 font-bold text-white hover:bg-accent-dark disabled:opacity-70"
-      >
+      <button type="submit" disabled={submitting} className="btn btn-primary mt-6.5">
         {submitting ? 'Añadiendo…' : 'Añadir'}
       </button>
     </form>

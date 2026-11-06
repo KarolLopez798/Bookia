@@ -10,7 +10,6 @@ import { FavoriteButton } from '../components/FavoriteButton.jsx';
 import { OfferList } from '../components/OfferList.jsx';
 import { useBook } from '../hooks/useBook.js';
 import { useCurrency } from '../hooks/useCurrency.js';
-import { genreTone } from '../utils/genreColors.js';
 import { NotFoundPage } from './NotFoundPage.jsx';
 
 function BookFacts({ book }) {
@@ -66,11 +65,7 @@ export function BookDetailPage() {
       {error ? (
         <ErrorMessage
           action={
-            <button
-              type="button"
-              onClick={reload}
-              className="min-h-11.5 rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy"
-            >
+            <button type="button" onClick={reload} className="btn btn-secondary">
               Reintentar
             </button>
           }
@@ -92,20 +87,15 @@ export function BookDetailPage() {
 }
 
 function BookDetail({ book, currency }) {
-  const tone = genreTone(book.genre?.slug);
   return (
     <article className="flex flex-wrap items-start gap-8">
-      <div
-        className={`flex flex-[1_1_340px] flex-wrap gap-5 rounded-3xl p-6 text-ink sm:flex-nowrap ${tone.tint}`}
-      >
-        <BookCover book={book} className="w-32 flex-none self-start bg-white" />
+      <div className="flex flex-[1_1_340px] flex-wrap gap-5 rounded-md border border-line bg-white p-6 text-ink sm:flex-nowrap">
+        <BookCover book={book} className="w-32 flex-none self-start" />
         <div className="flex min-w-0 flex-col gap-3">
-          <span
-            className={`self-start rounded-full bg-white px-3 py-1 text-sm font-bold ${tone.text}`}
-          >
+          <span className="text-xs font-semibold tracking-wider text-muted uppercase">
             {book.genre?.name ?? 'Sin categoría'}
           </span>
-          <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[38px]">
+          <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[38px]">
             {book.title}
           </h1>
           <p className="text-lg font-semibold">{authorNames(book.authors)}</p>
@@ -119,7 +109,7 @@ function BookDetail({ book, currency }) {
       </div>
 
       <section className="flex flex-[1_1_420px] flex-col gap-3">
-        <h2 className="font-display text-[26px] font-semibold">Dónde conseguirlo</h2>
+        <h2 className="font-display text-[26px] font-medium">Dónde conseguirlo</h2>
         <OfferList offers={book.offers} currency={currency} book={book} />
       </section>
     </article>

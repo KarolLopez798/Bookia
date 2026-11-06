@@ -6,3 +6,4 @@ specs
 .claude
 package-lock.json
 *.md
+.impeccable

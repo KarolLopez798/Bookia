@@ -14,10 +14,10 @@ import {
   validateApplicationForm,
 } from '../utils/storeForm.js';
 
-const CARD = 'flex flex-col gap-4 rounded-3xl border border-line bg-white p-6 sm:p-7';
+const CARD = 'flex flex-col gap-4 rounded-md border border-line bg-white p-6 sm:p-7';
 
 const STATUS = {
-  pending: { label: 'Pendiente de revisión', icon: HourglassIcon, tone: 'bg-out-bg text-out-fg' },
+  pending: { label: 'Pendiente de revisión', icon: HourglassIcon, tone: 'bg-warn-bg text-warn-fg' },
   approved: { label: 'Aprobada', icon: CheckCircleIcon, tone: 'bg-ok-bg text-ok-fg' },
   rejected: { label: 'Rechazada', icon: XCircleIcon, tone: 'bg-danger-bg text-danger-fg' },
 };
@@ -25,9 +25,9 @@ const STATUS = {
 function ApplicationStatus({ application }) {
   const { label, icon: Icon, tone } = STATUS[application.status];
   return (
-    <li className="flex flex-col gap-1.5 rounded-[18px] border border-line px-5 py-4">
+    <li className="flex flex-col gap-1.5 rounded-md border border-line px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-display text-xl font-semibold">{application.store_name}</span>
+        <span className="font-display text-xl font-medium">{application.store_name}</span>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${tone}`}
         >
@@ -73,7 +73,7 @@ function ApplicationForm({ onSent }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className={CARD} aria-labelledby="apply-title">
-      <h2 id="apply-title" className="font-display text-2xl font-semibold">
+      <h2 id="apply-title" className="font-display text-2xl font-medium">
         Datos del establecimiento
       </h2>
       <p className="text-[15px] text-muted">
@@ -125,11 +125,7 @@ function ApplicationForm({ onSent }) {
         onChange={setField('message')}
         error={errors.message}
       />
-      <button
-        type="submit"
-        disabled={sending}
-        className="min-h-12 self-start rounded-full bg-accent px-6.5 font-bold text-white hover:bg-accent-dark disabled:opacity-70"
-      >
+      <button type="submit" disabled={sending} className="btn btn-primary self-start">
         {sending ? 'Enviando…' : 'Enviar solicitud'}
       </button>
     </form>
@@ -154,7 +150,7 @@ export function StoreApplicationPage() {
         <ArrowLeftIcon weight="duotone" size={18} aria-hidden="true" />
         Volver a mi perfil
       </Link>
-      <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+      <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
         Solicitar cuenta de librería
       </h1>
 
@@ -176,7 +172,7 @@ export function StoreApplicationPage() {
         <>
           {applications.length > 0 && (
             <section aria-labelledby="mine-title" className={CARD}>
-              <h2 id="mine-title" className="font-display text-2xl font-semibold">
+              <h2 id="mine-title" className="font-display text-2xl font-medium">
                 Mis solicitudes
               </h2>
               <ul className="flex flex-col gap-3">

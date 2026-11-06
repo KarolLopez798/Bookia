@@ -63,9 +63,9 @@ const ACTIONS = {
   },
 };
 
-const BUTTON = 'min-h-10.5 rounded-full px-4 font-bold';
-const PRIMARY = `${BUTTON} bg-accent text-white hover:bg-accent-dark`;
-const DANGER = `${BUTTON} text-danger hover:bg-danger-bg`;
+const BUTTON = 'btn btn-sm';
+const PRIMARY = `${BUTTON} btn-primary`;
+const DANGER = `${BUTTON} btn-danger`;
 
 function Actions({ reservation, suspended, onAction }) {
   const open = (action) => () => onAction(action, reservation);
@@ -151,7 +151,7 @@ export function StoreReservationsPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Reservas</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Reservas</h1>
       {suspended && (
         <div className="flex flex-col gap-2">
           <StoreSuspendedNotice reason={store.suspension_reason} />

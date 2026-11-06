@@ -15,8 +15,7 @@ import { useToast } from '../hooks/useToast.js';
 import { deleteReview, updateReview } from '../services/reviewsService.js';
 import { OUTLINE_BUTTON } from './CatalogPage.jsx';
 
-const SMALL_BUTTON =
-  'min-h-10 rounded-full border-2 px-4 text-sm font-bold disabled:opacity-60 bg-white';
+const SMALL_BUTTON = 'btn btn-sm';
 
 export function MyReviewsPage() {
   const { page, setPage, data, error, reload } = useMyReviews();
@@ -64,14 +63,14 @@ export function MyReviewsPage() {
           <button
             type="button"
             onClick={() => setEditingId(review.id)}
-            className={`${SMALL_BUTTON} border-navy text-navy hover:bg-navy/5`}
+            className={`${SMALL_BUTTON} btn-secondary`}
           >
             Editar
           </button>
           <button
             type="button"
             onClick={() => setDeletion({ review, busy: false, error: null })}
-            className={`${SMALL_BUTTON} border-danger text-danger hover:bg-danger-bg`}
+            className={`${SMALL_BUTTON} btn-danger border-danger`}
           >
             Borrar
           </button>
@@ -86,7 +85,7 @@ export function MyReviewsPage() {
         <ArrowLeftIcon weight="duotone" size={18} aria-hidden="true" />
         Volver a mi perfil
       </Link>
-      <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+      <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
         Mis reseñas
       </h1>
 

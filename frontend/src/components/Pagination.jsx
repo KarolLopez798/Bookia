@@ -1,6 +1,5 @@
 // Paginación: se oculta cuando solo hay una página (decisión del incremento 2)
-const BUTTON =
-  'min-h-11 rounded-full border-2 px-4 font-bold border-navy text-navy hover:bg-navy/5 disabled:border-out-line disabled:text-muted disabled:hover:bg-transparent';
+const BUTTON = 'btn btn-secondary disabled:border-out-line disabled:text-muted';
 
 export function Pagination({ page, totalPages, onChange }) {
   if (!totalPages || totalPages <= 1) return null;

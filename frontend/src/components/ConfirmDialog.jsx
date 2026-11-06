@@ -1,6 +1,7 @@
 // Diálogo modal de confirmación (FR-017 y FR-021): foco atrapado, cierre con Esc y el foco
 // vuelve al elemento que lo abrió, o al encabezado de la página si ese elemento desaparece (H3)
 import { useEffect, useId, useRef } from 'react';
+import { useExitGhost } from '../hooks/useExitGhost.js';
 import { restoreFocus } from '../utils/focus.js';
 import { ErrorMessage } from './ErrorMessage.jsx';
 
@@ -10,8 +11,8 @@ const FOCUSABLE =
 
 // danger para bajas y rechazos; primary para confirmar algo que no destruye datos
 const TONES = {
-  danger: 'bg-danger hover:bg-red-800',
-  primary: 'bg-accent hover:bg-accent-dark',
+  danger: 'bg-danger text-white hover:bg-danger-fg',
+  primary: 'btn-primary',
 };
 
 export function ConfirmDialog({
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   error = null,
   tone = 'danger',
 }) {
+  const ghostRef = useExitGhost(open, { toBody: true });
   const titleId = useId();
   const bodyId = useId();
   const dialogRef = useRef(null);
@@ -62,7 +64,10 @@ export function ConfirmDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/45 px-4 pt-[18vh]">
+    <div
+      ref={ghostRef}
+      className="dialog-backdrop fixed inset-0 z-50 flex items-start justify-center bg-navy/45 px-4 pt-[18vh]"
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -70,9 +75,9 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={bodyId}
         onKeyDown={handleKeyDown}
-        className="flex max-h-[78vh] w-full max-w-115 flex-col gap-3.5 overflow-y-auto rounded-3xl bg-white p-7 shadow-[0_20px_40px_rgba(15,23,42,0.25)]"
+        className="dialog-surface flex max-h-[78vh] w-full max-w-115 flex-col gap-3.5 overflow-y-auto rounded-md bg-white p-7 shadow-[0_20px_40px_rgba(15,23,42,0.25)]"
       >
-        <h2 id={titleId} className="font-display text-[26px] leading-tight font-semibold">
+        <h2 id={titleId} className="font-display text-[26px] leading-tight font-medium">
           {title}
         </h2>
         <div id={bodyId}>{children}</div>
@@ -83,7 +88,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="min-h-11.5 rounded-full border-2 border-navy bg-white px-5 font-bold text-navy hover:bg-navy/5 disabled:opacity-60"
+            className="btn btn-secondary"
           >
             Cancelar
           </button>
@@ -91,7 +96,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy || confirmDisabled}
-            className={`min-h-11.5 rounded-full px-5 font-bold text-white disabled:opacity-60 ${TONES[tone]}`}
+            className={`btn ${TONES[tone]}`}
           >
             {busy ? busyLabel : confirmLabel}
           </button>

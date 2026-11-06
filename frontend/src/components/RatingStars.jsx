@@ -29,7 +29,7 @@ export function RatingInput({ value, onChange, error, label = 'Calificación' })
   const errorId = `${id}-error`;
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={`${id}-label`} className="text-sm font-bold">
+      <span id={`${id}-label`} className="text-sm font-semibold">
         {label}
       </span>
       <div
@@ -42,7 +42,7 @@ export function RatingInput({ value, onChange, error, label = 'Calificación' })
         {RATING_VALUES.map((star) => (
           <label
             key={star}
-            className="cursor-pointer rounded-lg p-1 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent"
+            className="cursor-pointer rounded-lg p-1 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--focus-ring)"
           >
             <input
               type="radio"

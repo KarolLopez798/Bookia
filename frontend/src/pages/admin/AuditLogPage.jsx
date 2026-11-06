@@ -14,7 +14,7 @@ import { formatDateTime } from '../../utils/formatDate.js';
 const Snapshot = ({ title, value }) => (
   <div className="min-w-0 flex-1">
     <p className="text-sm font-bold">{title}</p>
-    <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-paper p-3 text-xs whitespace-pre-wrap">
+    <pre className="mt-1 max-h-72 overflow-auto rounded-md bg-paper p-3 text-xs whitespace-pre-wrap">
       {value ? JSON.stringify(value, null, 2) : '—'}
     </pre>
   </div>
@@ -22,7 +22,7 @@ const Snapshot = ({ title, value }) => (
 
 function AuditEntry({ entry }) {
   return (
-    <li className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-white p-4.5">
+    <li className="flex flex-col gap-1.5 rounded-md border border-line bg-white p-4.5">
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <strong>{actionLabel(entry.action)}</strong>
         <span className="rounded-full bg-chip px-2.5 py-0.5 text-sm font-bold">
@@ -55,15 +55,15 @@ export function AuditLogPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Registro de acciones</h1>
-      <label className="flex max-w-90 flex-col gap-1.5 text-sm font-bold">
+      <h1 className="font-display text-[40px] leading-tight font-medium">Registro de acciones</h1>
+      <label className="flex max-w-90 flex-col gap-1.5 text-sm font-semibold">
         Tipo de objeto
         <select
           value={entityType}
           onChange={(event) =>
             setSearchParams(event.target.value ? { entity_type: event.target.value } : {})
           }
-          className="min-h-12.5 rounded-full border-2 border-navy bg-white px-4 text-base font-normal"
+          className="field font-normal"
         >
           <option value="">Todos</option>
           {Object.entries(ENTITY_TYPE_LABELS).map(([code, label]) => (

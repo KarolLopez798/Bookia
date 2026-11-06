@@ -100,7 +100,7 @@ function PendingBadge({ count }) {
   return (
     <span
       className={`self-start rounded-full px-3 py-0.5 text-sm font-bold ${
-        count > 0 ? 'bg-accent text-white' : 'bg-chip text-ink'
+        count > 0 ? 'bg-warn-bg text-warn-fg' : 'bg-chip text-ink'
       }`}
     >
       {count === 1 ? '1 pendiente' : `${count} pendientes`}
@@ -112,16 +112,16 @@ export function AdminDashboardPage() {
   const counts = usePendingCounts();
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-6 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Administración</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Administración</h1>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SECTIONS.map(({ to, label, text, icon: Icon, queue }) => (
           <li key={to}>
             <Link
               to={to}
-              className="flex h-full flex-col gap-2 rounded-[20px] border border-line bg-white p-5.5 text-ink no-underline shadow-[0_2px_0_var(--color-line-strong)] hover:border-navy hover:text-ink"
+              className="flex h-full flex-col gap-2 rounded-md border border-line bg-white p-5.5 text-ink no-underline shadow-[0_2px_0_var(--color-line-strong)] hover:border-navy hover:text-ink"
             >
               <Icon weight="duotone" size={32} className="text-accent" aria-hidden="true" />
-              <span className="font-display text-[22px] font-semibold">{label}</span>
+              <span className="font-display text-[22px] font-medium">{label}</span>
               <span className="text-[15px] text-muted">{text}</span>
               {queue && <PendingBadge count={counts[queue]} />}
             </Link>

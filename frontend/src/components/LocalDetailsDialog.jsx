@@ -60,14 +60,14 @@ export function LocalDetailsDialog({ item, onClose, onSaved }) {
             Solo la ve quien consulte tu oferta; la ficha general del libro no cambia.
           </p>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={conditionId} className="text-sm font-bold">
+            <label htmlFor={conditionId} className="text-sm font-semibold">
               Estado del ejemplar
             </label>
             <select
               id={conditionId}
               value={values.item_condition}
               onChange={setField('item_condition')}
-              className="min-h-12 rounded-[14px] border-2 border-field bg-white px-3 text-base text-ink"
+              className="field"
             >
               {Object.entries(ITEM_CONDITION_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>

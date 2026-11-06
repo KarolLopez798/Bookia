@@ -8,14 +8,14 @@ import { useFavoriteToggle } from '../hooks/useFavorites.js';
 
 const VARIANTS = {
   // Ficha del libro: icono y texto
-  full: 'min-h-11 gap-2 rounded-full border-2 px-4.5 font-bold',
+  full: 'btn',
   // Tarjeta del catálogo: solo el icono, con el título en el nombre accesible
   icon: 'size-11 justify-center rounded-full',
 };
 
 function ToggleButton({ book, variant, pressed, disabled, onClick }) {
   const tone = pressed
-    ? 'border-accent bg-accent-soft text-accent-dark'
+    ? 'border-accent bg-accent-soft text-ink'
     : 'border-navy bg-white text-navy hover:bg-navy/5';
   return (
     <button
@@ -29,7 +29,12 @@ function ToggleButton({ book, variant, pressed, disabled, onClick }) {
       onClick={onClick}
       className={`inline-flex items-center disabled:opacity-70 ${VARIANTS[variant]} ${tone}`}
     >
-      <HeartIcon weight={pressed ? 'fill' : 'duotone'} size={22} aria-hidden="true" />
+      <HeartIcon
+        weight={pressed ? 'fill' : 'duotone'}
+        size={22}
+        className="press-icon"
+        aria-hidden="true"
+      />
       {variant === 'full' && <span>Favorito</span>}
     </button>
   );

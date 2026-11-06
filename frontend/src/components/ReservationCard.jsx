@@ -28,10 +28,10 @@ function closeText({ close_reason: reason, close_note: note }) {
 export function ReservationCard({ reservation, currency, showReader = false, children }) {
   const reason = closeText(reservation);
   return (
-    <li className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5.5">
+    <li className="flex flex-col gap-2.5 rounded-md border border-line bg-white p-5.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="font-display text-[22px] leading-tight font-semibold">
-          <Link to={`/books/${reservation.book.id}`} className="text-ink hover:text-accent">
+        <h2 className="font-display text-[22px] leading-tight font-medium">
+          <Link to={`/books/${reservation.book.id}`} className="text-ink hover:text-navy-hover">
             {reservation.book.title}
           </Link>
         </h2>

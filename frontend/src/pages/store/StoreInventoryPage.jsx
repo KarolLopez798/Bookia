@@ -89,7 +89,7 @@ export function StoreInventoryPage() {
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+          <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
             Inventario{store ? ` · ${store.name}` : ''}
           </h1>
           {data && (
@@ -99,10 +99,7 @@ export function StoreInventoryPage() {
           )}
         </div>
         {!suspended && (
-          <Link
-            to="/store/inventory/propose"
-            className="inline-flex min-h-11.5 items-center gap-2 rounded-full border-2 border-navy px-5 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
-          >
+          <Link to="/store/inventory/propose" className="btn btn-secondary">
             <PlusIcon weight="duotone" size={18} aria-hidden="true" />
             Proponer un libro nuevo
           </Link>
@@ -142,9 +139,9 @@ export function StoreInventoryPage() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar por título o autor"
-          className="min-h-11.5 min-w-0 flex-[1_1_260px] rounded-full border-2 border-field bg-white px-4.5"
+          className="field min-w-0 flex-[1_1_260px]"
         />
-        <button type="submit" className="min-h-11.5 rounded-full bg-navy px-5 font-bold text-white">
+        <button type="submit" className="btn btn-primary">
           Buscar
         </button>
       </form>
@@ -170,7 +167,7 @@ export function StoreInventoryPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+          <div className="overflow-x-auto rounded-md border border-line bg-white">
             <table className="w-full min-w-215 border-collapse text-[15px]">
               <thead>
                 <tr className="bg-table-head text-left">

@@ -3,7 +3,7 @@
 // FR-011 y FR-013)
 import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router';
-import { BookCard } from '../components/BookCard.jsx';
+import { BOOK_GRID, BookCard } from '../components/BookCard.jsx';
 import { CatalogFilters } from '../components/CatalogFilters.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
@@ -14,8 +14,7 @@ import { useBooks } from '../hooks/useBooks.js';
 import { useCurrency } from '../hooks/useCurrency.js';
 import { useGenres } from '../hooks/useGenres.js';
 
-export const OUTLINE_BUTTON =
-  'inline-flex min-h-11.5 items-center rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy';
+export const OUTLINE_BUTTON = 'btn btn-secondary';
 
 export function CatalogPage() {
   const catalog = useBooks();
@@ -33,9 +32,7 @@ export function CatalogPage() {
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-7 px-4 pt-9 pb-16 sm:px-6">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl leading-tight font-semibold sm:text-[44px]">
-          Catálogo
-        </h1>
+        <h1 className="font-display text-4xl leading-tight font-medium sm:text-[44px]">Catálogo</h1>
         {data && (
           <p className="text-muted">
             {total} {total === 1 ? 'libro' : 'libros'}
@@ -85,10 +82,7 @@ export function CatalogPage() {
         />
       ) : (
         <>
-          <section
-            aria-label="Libros"
-            className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5"
-          >
+          <section aria-label="Libros" className={BOOK_GRID}>
             {data.items.map((book) => (
               <BookCard
                 key={book.id}

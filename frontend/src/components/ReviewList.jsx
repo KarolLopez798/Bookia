@@ -40,11 +40,11 @@ export function ReviewList({ reviews, showBook = false, renderActions }) {
       {reviews.map((review) => (
         <li
           key={review.id}
-          className="flex flex-col gap-2 rounded-[20px] border border-line bg-white px-5 py-4.5"
+          className="flex flex-col gap-2 rounded-md border border-line bg-white px-5 py-4.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             {showBook ? (
-              <Link to={`/books/${review.book.id}`} className="font-display text-xl font-semibold">
+              <Link to={`/books/${review.book.id}`} className="font-display text-xl font-medium">
                 {review.book.title}
               </Link>
             ) : (

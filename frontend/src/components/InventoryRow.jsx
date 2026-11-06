@@ -8,13 +8,13 @@ import { AvailabilityBadge } from './AvailabilityBadge.jsx';
 import { authorNames } from './BookCard.jsx';
 
 const CELL = 'px-4.5 py-3 align-top';
-const INPUT = 'min-h-10.5 rounded-xl border-2 px-2.5 text-ink';
+const INPUT = 'field field-sm';
 
 function PriceReviewStatus({ item, currency }) {
   if (item.pending_price_cents == null) return null;
   const pending = formatPrice(item.pending_price_cents, currency);
   return (
-    <span className="mt-1 block text-sm font-semibold text-accent-dark">
+    <span className="mt-1 block text-sm font-semibold text-ink">
       {item.is_listed === false
         ? `Sin publicar: el precio de ${pending} espera la revisión del administrador`
         : `Precio de ${pending} en revisión; se sigue mostrando ${formatPrice(item.store_price_cents, currency)}`}
@@ -49,7 +49,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
   return (
     <tr className="border-t border-line">
       <td className={CELL}>
-        <span className="block font-display text-[17px] font-semibold">{item.title}</span>
+        <span className="block font-display text-[17px] font-medium">{item.title}</span>
         <span className="text-sm text-muted">
           {authorNames(item.authors)}
           {item.isbn && ` · ISBN ${item.isbn}`}
@@ -74,7 +74,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           onChange={(event) => setForm({ ...form, stock: event.target.value })}
           aria-label={`Stock de ${item.title}`}
           aria-invalid={errors.stock ? true : undefined}
-          className={`${INPUT} w-21 ${errors.stock ? 'border-danger bg-red-50' : 'border-field'}`}
+          className={`${INPUT} w-21 ${errors.stock ? 'field-invalid' : ''}`}
         />
       </td>
       <td className={CELL}>
@@ -86,7 +86,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           onChange={(event) => setForm({ ...form, price: event.target.value })}
           aria-label={`Precio de ${item.title}`}
           aria-invalid={errors.store_price_cents ? true : undefined}
-          className={`${INPUT} w-28 ${errors.store_price_cents ? 'border-danger bg-red-50' : 'border-field'}`}
+          className={`${INPUT} w-28 ${errors.store_price_cents ? 'field-invalid' : ''}`}
         />
       </td>
       <td className={`${CELL} text-right font-bold tabular-nums`}>
@@ -103,7 +103,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
               onClick={handleSave}
               disabled={saving}
               aria-label={`Guardar ${item.title}`}
-              className="min-h-10 rounded-full border-2 border-navy bg-white px-3.5 font-bold text-navy hover:bg-navy/5 disabled:opacity-60"
+              className="btn btn-secondary btn-sm"
             >
               {saving ? 'Guardando…' : 'Guardar'}
             </button>
@@ -111,7 +111,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
               type="button"
               onClick={() => onRemove(item)}
               aria-label={`Quitar ${item.title}`}
-              className="min-h-10 rounded-full px-3 font-bold text-danger hover:bg-danger-bg"
+              className="btn btn-danger btn-sm"
             >
               Quitar
             </button>
@@ -119,7 +119,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
               type="button"
               onClick={() => onEditLocal(item)}
               aria-label={`Ficha local de ${item.title}`}
-              className="min-h-10 rounded-full px-3 font-bold text-navy hover:bg-navy/5"
+              className="btn btn-ghost btn-sm"
             >
               Ficha local
             </button>

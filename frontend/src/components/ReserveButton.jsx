@@ -9,8 +9,7 @@ import { createReservation } from '../services/reservationsService.js';
 import { formatPrice } from '../utils/formatPrice.js';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
 
-const ACTION =
-  'inline-flex min-h-10.5 items-center gap-1.5 rounded-full bg-accent px-4 font-bold text-white no-underline hover:bg-accent-dark hover:text-white';
+const ACTION = 'btn btn-primary';
 
 export function ReserveButton({ book, offer, currency }) {
   const { user, status } = useAuth();

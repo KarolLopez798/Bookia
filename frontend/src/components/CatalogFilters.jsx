@@ -50,7 +50,7 @@ export function CatalogFilters({ catalog, genres, genresError, setParams, childr
             active ? `Filtros: ${active} ${active === 1 ? 'activo' : 'activos'}` : 'Filtros'
           }
           onClick={() => setOpen((current) => !current)}
-          className="inline-flex min-h-12.5 items-center gap-2 rounded-full border-2 border-navy bg-white px-5 font-bold text-navy hover:bg-navy/5"
+          className="btn btn-secondary"
         >
           <FunnelIcon weight="duotone" size={20} aria-hidden="true" />
           Filtros{active > 0 && ` (${active})`}
@@ -61,7 +61,7 @@ export function CatalogFilters({ catalog, genres, genresError, setParams, childr
         id={panelId}
         hidden={!open}
         onKeyDown={(event) => event.key === 'Escape' && close()}
-        className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-5"
+        className="flex flex-col gap-4 rounded-md border border-line bg-white p-5"
       >
         {open && (
           <>
@@ -101,16 +101,12 @@ export function CatalogFilters({ catalog, genres, genresError, setParams, childr
                 <button
                   type="button"
                   onClick={() => setParams(NO_FILTERS)}
-                  className="min-h-10.5 rounded-full px-4 font-bold text-navy underline hover:bg-navy/5"
+                  className="btn btn-ghost btn-sm underline"
                 >
                   Limpiar filtros
                 </button>
               )}
-              <button
-                type="button"
-                onClick={close}
-                className="min-h-10.5 rounded-full px-4 font-bold text-navy hover:bg-navy/5"
-              >
+              <button type="button" onClick={close} className="btn btn-ghost btn-sm">
                 Cerrar filtros
               </button>
             </div>

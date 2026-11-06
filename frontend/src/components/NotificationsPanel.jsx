@@ -4,6 +4,7 @@
 // lado de la campana se abre, para que no se salga de la pantalla
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useExitGhost } from '../hooks/useExitGhost.js';
 import { useNotifications } from '../hooks/useNotifications.js';
 import {
   listNotifications,
@@ -19,13 +20,13 @@ function NotificationCard({ notification, onOpen }) {
       <button
         type="button"
         onClick={() => onOpen(notification)}
-        className={`flex w-full flex-col gap-1 rounded-[14px] border px-3.5 py-2.5 text-left text-[15px] text-ink hover:bg-navy/5 ${
+        className={`flex w-full flex-col gap-1 rounded-md border px-3.5 py-2.5 text-left text-[15px] text-ink hover:bg-navy/5 ${
           unread ? 'border-accent bg-accent-soft' : 'border-line bg-white'
         }`}
       >
         <span className="flex items-center gap-2 text-xs text-muted">
           {unread && (
-            <span className="rounded-full bg-accent px-2 py-0.5 font-bold text-white">Nueva</span>
+            <span className="rounded-full bg-accent px-2 py-0.5 font-bold text-ink">Nueva</span>
           )}
           {formatDateTime(notification.created_at)}
         </span>
@@ -38,6 +39,7 @@ function NotificationCard({ notification, onOpen }) {
 export function NotificationsPanel({ id, align = 'right', onClose }) {
   const { count, refresh } = useNotifications();
   const navigate = useNavigate();
+  const ghostRef = useExitGhost();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -91,18 +93,15 @@ export function NotificationsPanel({ id, align = 'right', onClose }) {
   const hasUnread = count > 0 || items.some((item) => !item.read_at);
   return (
     <section
+      ref={ghostRef}
       id={id}
       aria-label="Notificaciones"
-      className={`absolute top-full ${align === 'left' ? 'left-0' : 'right-0'} z-40 mt-2 flex max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] flex-col gap-2.5 overflow-y-auto rounded-[20px] border border-line bg-paper p-3.5 text-ink shadow-[0_16px_32px_rgba(15,23,42,0.22)]`}
+      className={`panel-surface absolute top-full ${align === 'left' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'} z-40 mt-2 flex max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] flex-col gap-2.5 overflow-y-auto rounded-md border border-line bg-paper [--focus-ring:var(--color-ink)] p-3.5 text-ink shadow-[0_16px_32px_rgba(15,23,42,0.22)]`}
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-semibold">Notificaciones</h2>
+        <h2 className="font-display text-lg font-medium">Notificaciones</h2>
         {hasUnread && (
-          <button
-            type="button"
-            onClick={markAll}
-            className="rounded-full px-2.5 py-1 text-sm font-bold text-navy hover:bg-navy/5"
-          >
+          <button type="button" onClick={markAll} className="btn btn-ghost btn-sm">
             Marcar todas como leídas
           </button>
         )}
@@ -131,11 +130,7 @@ export function NotificationsPanel({ id, align = 'right', onClose }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
         {page < totalPages && !loading ? (
-          <button
-            type="button"
-            onClick={() => load(page + 1)}
-            className="rounded-full border-2 border-navy px-3.5 py-1 text-sm font-bold text-navy hover:bg-navy/5"
-          >
+          <button type="button" onClick={() => load(page + 1)} className="btn btn-secondary btn-sm">
             Cargar más
           </button>
         ) : (

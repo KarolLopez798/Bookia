@@ -15,7 +15,7 @@ import { ReviewForm } from './ReviewForm.jsx';
 import { ReviewList } from './ReviewList.jsx';
 import { Toast } from './Toast.jsx';
 
-const LINK_BUTTON = 'min-h-11 font-bold text-accent underline hover:text-accent-dark';
+const LINK_BUTTON = 'min-h-11 font-bold text-ink underline hover:text-navy-hover';
 
 function WriteReview({ book, onPublished }) {
   const { user, status } = useAuth();
@@ -24,7 +24,7 @@ function WriteReview({ book, onPublished }) {
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);
     return (
-      <p className="rounded-[18px] border border-line bg-white px-5 py-4">
+      <p className="rounded-md border border-line bg-white px-5 py-4">
         Para escribir una reseña, <Link to={`/login?next=${next}`}>inicia sesión</Link> o{' '}
         <Link to={`/register?next=${next}`}>crea una cuenta de lector</Link>.
       </p>
@@ -81,7 +81,7 @@ export function BookReviewsSection({ book, onChanged }) {
   const total = data?.total ?? book.reviews_count ?? 0;
   return (
     <section aria-labelledby="reviews-title" className="flex flex-col gap-4">
-      <h2 id="reviews-title" className="font-display text-[26px] font-semibold">
+      <h2 id="reviews-title" className="font-display text-[26px] font-medium">
         Reseñas {data && <span className="text-muted">({total})</span>}
       </h2>
       <WriteReview book={book} onPublished={handlePublished} />

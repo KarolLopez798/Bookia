@@ -46,7 +46,7 @@ function SettingsForm({ store, disabled, onSaved }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 sm:p-7"
+      className="flex flex-col gap-5 rounded-md border border-line bg-white p-6 sm:p-7"
     >
       {formError && <ErrorMessage>{formError.message}</ErrorMessage>}
       <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
@@ -81,11 +81,7 @@ function SettingsForm({ store, disabled, onSaved }) {
             error={errors.pickup_window_days}
           />
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-12 self-start rounded-full bg-accent px-6.5 font-bold text-white hover:bg-accent-dark disabled:opacity-70"
-        >
+        <button type="submit" disabled={saving} className="btn btn-primary self-start">
           {saving ? 'Guardando…' : 'Guardar ajustes'}
         </button>
       </fieldset>
@@ -103,7 +99,7 @@ export function StoreSettingsPage() {
         <ArrowLeftIcon weight="duotone" size={18} aria-hidden="true" />
         Volver a mi librería
       </Link>
-      <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+      <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
         Ajustes de la librería
       </h1>
       {error ? (

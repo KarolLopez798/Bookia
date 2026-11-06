@@ -25,8 +25,8 @@ const FILTERS = [
 
 function ApplicationCard({ application, onApprove, onReject }) {
   return (
-    <li className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5.5">
-      <h2 className="font-display text-[22px] leading-tight font-semibold">
+    <li className="flex flex-col gap-2 rounded-md border border-line bg-white p-5.5">
+      <h2 className="font-display text-[22px] leading-tight font-medium">
         {application.store_name}
       </h2>
       <p className="text-[15px]">
@@ -49,7 +49,7 @@ function ApplicationCard({ application, onApprove, onReject }) {
             type="button"
             onClick={() => onApprove(application)}
             aria-label={`Aprobar la solicitud de ${application.store_name}`}
-            className="min-h-10.5 rounded-full bg-accent px-4.5 font-bold text-white hover:bg-accent-dark"
+            className="btn btn-primary btn-sm"
           >
             Aprobar
           </button>
@@ -57,7 +57,7 @@ function ApplicationCard({ application, onApprove, onReject }) {
             type="button"
             onClick={() => onReject(application)}
             aria-label={`Rechazar la solicitud de ${application.store_name}`}
-            className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
+            className="btn btn-danger btn-sm"
           >
             Rechazar
           </button>
@@ -98,7 +98,7 @@ export function ApplicationsPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">
+      <h1 className="font-display text-[40px] leading-tight font-medium">
         Solicitudes de librería
       </h1>
       <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">

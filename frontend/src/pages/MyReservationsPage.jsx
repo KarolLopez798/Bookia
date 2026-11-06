@@ -15,8 +15,7 @@ import { useToast } from '../hooks/useToast.js';
 import { cancelMyReservation, listMyReservations } from '../services/reservationsService.js';
 import { isActiveReservation } from '../utils/reservationStatusLabel.js';
 
-const CATALOG_LINK =
-  'inline-flex min-h-11.5 items-center rounded-full bg-accent px-5.5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white';
+const CATALOG_LINK = 'btn btn-primary';
 
 export function MyReservationsPage() {
   const { status, setStatus, page, data, loading, error, setPage, reload } =
@@ -40,7 +39,7 @@ export function MyReservationsPage() {
   const target = cancelling?.reservation;
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Mis reservas</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Mis reservas</h1>
       <ReservationFilters status={status} onChange={setStatus} />
 
       {error ? (
@@ -81,7 +80,7 @@ export function MyReservationsPage() {
                     type="button"
                     onClick={() => setCancelling({ reservation, busy: false, error: null })}
                     aria-label={`Cancelar la reserva de «${reservation.book.title}»`}
-                    className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
+                    className="btn btn-danger btn-sm"
                   >
                     Cancelar reserva
                   </button>

@@ -5,7 +5,7 @@ export function ErrorMessage({ children, action }) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-danger-bg px-4 py-3 text-danger-fg"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-danger-bg px-4 py-3 text-danger-fg"
     >
       <span className="flex items-start gap-2.5">
         <WarningCircleIcon

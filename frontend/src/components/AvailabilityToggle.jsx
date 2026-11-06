@@ -6,7 +6,7 @@ export function AvailabilityToggle({ checked, onChange }) {
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-5 accent-accent"
+        className="size-5 accent-navy"
       />
       Solo con existencias
     </label>

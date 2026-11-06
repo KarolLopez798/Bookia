@@ -77,7 +77,7 @@ export function AdminStoresPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Librerías</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Librerías</h1>
       <label className="flex items-center gap-2.5 self-start font-bold">
         <input
           type="checkbox"
@@ -115,10 +115,10 @@ export function AdminStoresPage() {
             {data.items.map((store) => (
               <li
                 key={store.id}
-                className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5.5 shadow-[0_2px_0_var(--color-line-strong)]"
+                className="flex flex-col gap-2.5 rounded-md border border-line bg-white p-5.5 shadow-[0_2px_0_var(--color-line-strong)]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-display text-[22px] leading-tight font-semibold">
+                  <h2 className="font-display text-[22px] leading-tight font-medium">
                     {store.name}
                   </h2>
                   <span
@@ -147,10 +147,8 @@ export function AdminStoresPage() {
                     type="button"
                     onClick={() => setChangingStatus(store)}
                     aria-label={`${store.status === 'active' ? 'Suspender' : 'Activar'} ${store.name}`}
-                    className={`min-h-10.5 rounded-full border-2 px-4 font-bold ${
-                      store.status === 'active'
-                        ? 'border-danger text-danger hover:bg-danger-bg'
-                        : 'border-navy text-navy hover:bg-navy/5'
+                    className={`btn btn-sm ${
+                      store.status === 'active' ? 'btn-danger border-danger' : 'btn-secondary'
                     }`}
                   >
                     {store.status === 'active' ? 'Suspender' : 'Activar'}
@@ -160,7 +158,7 @@ export function AdminStoresPage() {
                       type="button"
                       onClick={() => setAssigning(store)}
                       aria-label={`Asignar propietario a ${store.name}`}
-                      className="min-h-10.5 rounded-full bg-navy px-4 font-bold text-white hover:bg-navy/90"
+                      className="btn btn-primary btn-sm"
                     >
                       Asignar propietario
                     </button>
@@ -169,7 +167,7 @@ export function AdminStoresPage() {
                     type="button"
                     onClick={() => askDelete(store)}
                     aria-label={`Retirar ${store.name}`}
-                    className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
+                    className="btn btn-danger btn-sm"
                   >
                     Retirar
                   </button>

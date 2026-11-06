@@ -22,7 +22,7 @@ function ReasonOptions({ reasons, value, onChange, error }) {
             value={code}
             checked={value === code}
             onChange={() => onChange(code)}
-            className="mt-1 size-4.5 flex-none accent-accent"
+            className="mt-1 size-4.5 flex-none accent-navy"
           />
           <span>{label}</span>
         </label>

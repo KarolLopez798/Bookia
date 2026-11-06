@@ -64,7 +64,7 @@ export function AssignOwnerDialog({ store, onClose, onAssigned }) {
           {candidates.map((application) => (
             <label
               key={application.id}
-              className="flex cursor-pointer items-start gap-3 rounded-[14px] border-2 border-line px-4 py-3 has-[:checked]:border-navy"
+              className="flex cursor-pointer items-start gap-3 rounded-md border-2 border-line px-4 py-3 has-[:checked]:border-navy"
             >
               <input
                 type="radio"

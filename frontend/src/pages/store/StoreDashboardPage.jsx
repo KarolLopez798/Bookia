@@ -15,9 +15,9 @@ import { StoreSuspendedNotice } from '../../components/StoreSuspendedNotice.jsx'
 import { useMyStore } from '../../hooks/useMyStore.js';
 import { listStoreReservations } from '../../services/reservationsService.js';
 
-const CARD = 'flex flex-col gap-3 rounded-3xl border border-line bg-white p-6 sm:p-7';
+const CARD = 'flex flex-col gap-3 rounded-md border border-line bg-white p-6 sm:p-7';
 const ACTION =
-  'flex min-h-20 items-center gap-3 rounded-[18px] border-2 border-navy px-5 py-4 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy';
+  'flex min-h-20 items-center gap-3 rounded-md border-2 border-navy px-5 py-4 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy';
 
 function InfoLine({ icon: Icon, children }) {
   return (
@@ -87,15 +87,15 @@ export function StoreDashboardPage() {
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-6 px-4 pt-8 pb-16 sm:px-6">
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-bold tracking-wide text-accent uppercase">Mi librería</p>
-        <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+        <p className="text-sm font-bold tracking-wide text-ink uppercase">Mi librería</p>
+        <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
           {store.name}
         </h1>
       </div>
       {suspended && <StoreSuspendedNotice reason={store.suspension_reason} />}
 
       <section aria-labelledby="data-title" className={CARD}>
-        <h2 id="data-title" className="font-display text-2xl font-semibold">
+        <h2 id="data-title" className="font-display text-2xl font-medium">
           Datos del establecimiento
         </h2>
         <InfoLine icon={MapPinIcon}>{store.address}</InfoLine>

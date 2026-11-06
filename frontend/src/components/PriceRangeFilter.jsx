@@ -37,7 +37,7 @@ export function PriceRangeFilter({ min, max, onApply }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-wrap items-start gap-2.5">
       <fieldset className="flex flex-wrap items-start gap-2.5">
-        <legend className="mb-1.5 text-sm font-bold">Precio (MXN)</legend>
+        <legend className="mb-1.5 text-sm font-semibold">Precio (MXN)</legend>
         <FormField
           label="Mínimo"
           prefix="$"
@@ -57,10 +57,7 @@ export function PriceRangeFilter({ min, max, onApply }) {
           onChange={(event) => setForm({ ...form, max: event.target.value })}
         />
       </fieldset>
-      <button
-        type="submit"
-        className="mt-13 min-h-12 rounded-full border-2 border-navy bg-white px-4.5 font-bold text-navy hover:bg-navy/5"
-      >
+      <button type="submit" className="btn btn-secondary mt-13">
         Aplicar precio
       </button>
     </form>

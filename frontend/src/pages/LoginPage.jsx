@@ -37,9 +37,9 @@ export function LoginPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="flex w-full max-w-105 flex-col gap-4.5 rounded-3xl border border-line bg-white p-6 shadow-[0_2px_0_var(--color-line-strong)] sm:p-8"
+        className="flex w-full max-w-105 flex-col gap-4.5 rounded-md border border-line bg-white p-6 shadow-[0_2px_0_var(--color-line-strong)] sm:p-8"
       >
-        <h1 className="font-display text-[34px] leading-tight font-semibold">Iniciar sesión</h1>
+        <h1 className="font-display text-[34px] leading-tight font-medium">Iniciar sesión</h1>
 
         {error && <ErrorMessage>{error.message}</ErrorMessage>}
 
@@ -64,11 +64,7 @@ export function LoginPage() {
           error={errorsByField.password}
         />
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="min-h-12.5 rounded-full bg-accent text-[17px] font-bold text-white hover:bg-accent-dark disabled:opacity-70"
-        >
+        <button type="submit" disabled={submitting} className="btn btn-primary">
           {submitting ? 'Entrando…' : 'Entrar'}
         </button>
         <p className="self-center text-muted">

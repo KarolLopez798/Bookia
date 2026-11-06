@@ -16,7 +16,7 @@ const REVIEW_STATUS_LABELS = {
   deleted: 'Borrada por su autor',
 };
 
-const ACTION_BUTTON = 'min-h-10.5 rounded-full px-4 font-bold';
+const ACTION_BUTTON = 'btn btn-sm';
 
 /**
  * Nombre accesible de cada acción, con el contexto que le falta al texto visible (H2): todas las
@@ -51,9 +51,9 @@ export function actionsFor(report) {
 export function ReportCard({ report, reasonLabel, onAction }) {
   const { review } = report;
   return (
-    <li className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5.5">
+    <li className="flex flex-col gap-2.5 rounded-md border border-line bg-white p-5.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-[20px] leading-tight font-semibold">{reasonLabel}</h2>
+        <h2 className="font-display text-[20px] leading-tight font-medium">{reasonLabel}</h2>
         <span className="text-sm text-muted">{formatDateTime(report.created_at)}</span>
       </div>
       <p className="text-[15px]">
@@ -62,7 +62,7 @@ export function ReportCard({ report, reasonLabel, onAction }) {
       {report.description && <p className="text-[15px] italic">«{report.description}»</p>}
 
       {review ? (
-        <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-paper p-4">
+        <div className="flex flex-col gap-1.5 rounded-md border border-line bg-paper p-4">
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-full bg-chip px-2.5 py-0.5 font-bold">
               {REVIEW_STATUS_LABELS[review.status] ?? review.status}
@@ -103,10 +103,10 @@ export function ReportCard({ report, reasonLabel, onAction }) {
               aria-label={actionName(report, action, label)}
               className={
                 action === 'delete'
-                  ? `${ACTION_BUTTON} text-danger hover:bg-danger-bg`
+                  ? `${ACTION_BUTTON} btn-danger`
                   : action === 'dismiss'
-                    ? `${ACTION_BUTTON} border-2 border-navy text-navy hover:bg-navy/5`
-                    : `${ACTION_BUTTON} bg-accent text-white hover:bg-accent-dark`
+                    ? `${ACTION_BUTTON} btn-secondary`
+                    : `${ACTION_BUTTON} btn-primary`
               }
             >
               {label}

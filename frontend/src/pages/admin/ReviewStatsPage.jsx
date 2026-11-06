@@ -22,14 +22,14 @@ export function ReviewStatsPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Reseñas</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Reseñas</h1>
       <p className="text-muted">
         Por libro: el promedio con la reseña más reciente de cada lector, los lectores que cuentan y
         el total de reseñas visibles.
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <SearchBar value={q} onSearch={setQuery} />
-        <label className="flex flex-[1_1_200px] flex-col gap-1.5 text-sm font-bold">
+        <label className="flex flex-[1_1_200px] flex-col gap-1.5 text-sm font-semibold">
           Ordenar por
           <select
             value={sort}
@@ -37,7 +37,7 @@ export function ReviewStatsPage() {
               setSort(event.target.value);
               setPage(1);
             }}
-            className="min-h-12.5 rounded-full border-2 border-navy bg-white px-4 text-base font-normal"
+            className="field font-normal"
           >
             {SORTS.map((option) => (
               <option key={option.value} value={option.value}>

@@ -2,7 +2,7 @@
 // actual. Al quitar un favorito desde aquí, la lista se actualiza
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
-import { BookCard } from '../components/BookCard.jsx';
+import { BOOK_GRID, BookCard } from '../components/BookCard.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { Pagination } from '../components/Pagination.jsx';
@@ -23,7 +23,7 @@ export function MyFavoritesPage() {
         Volver a mi perfil
       </Link>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[34px] leading-tight font-semibold sm:text-[40px]">
+        <h1 className="font-display text-[34px] leading-tight font-medium sm:text-[40px]">
           Mis favoritos
         </h1>
         {data && total > 0 && (
@@ -57,10 +57,7 @@ export function MyFavoritesPage() {
         />
       ) : (
         <>
-          <section
-            aria-label="Libros favoritos"
-            className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5"
-          >
+          <section aria-label="Libros favoritos" className={BOOK_GRID}>
             {data.items.map((book) => (
               <BookCard
                 key={book.id}

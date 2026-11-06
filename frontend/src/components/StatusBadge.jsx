@@ -2,12 +2,12 @@
 import { reservationStatusLabel } from '../utils/reservationStatusLabel.js';
 
 const TONES = {
-  pending: 'bg-genre-amber-bg text-genre-amber-fg',
+  pending: 'bg-warn-bg text-warn-fg',
   accepted: 'bg-ok-bg text-ok-fg',
-  picked_up: 'bg-genre-sky-bg text-genre-sky-fg',
+  picked_up: 'bg-chip text-ink',
   rejected: 'bg-danger-bg text-danger-fg',
-  cancelled: 'border border-out-line bg-out-bg text-out-fg',
-  expired: 'border border-out-line bg-out-bg text-out-fg',
+  cancelled: 'bg-out-bg text-out-fg',
+  expired: 'bg-out-bg text-out-fg',
 };
 
 export function StatusBadge({ status }) {

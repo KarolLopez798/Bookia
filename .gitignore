@@ -12,3 +12,5 @@ coverage/
 !.env.example
 .DS_Store
 Thumbs.db
+# Caché local de los hooks de la skill impeccable
+.impeccable/

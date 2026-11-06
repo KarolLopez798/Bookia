@@ -164,7 +164,7 @@ describe('CatalogPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar');
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByText('Cien años de soledad')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Cien años de soledad/ })).toBeInTheDocument();
   });
 
   it('los filtros están en un menú desplegable que se cierra con Esc (petición del 2026-10-26)', async () => {

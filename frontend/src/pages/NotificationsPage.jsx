@@ -16,20 +16,19 @@ import {
 } from '../services/notificationsService.js';
 import { formatDateTime } from '../utils/formatDate.js';
 
-const SECONDARY =
-  'min-h-10.5 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy hover:bg-navy/5';
+const SECONDARY = 'btn btn-secondary btn-sm';
 
 function NotificationItem({ notification, onRead, onOpen }) {
   const unread = !notification.read_at;
   return (
     <li
-      className={`flex flex-col gap-2 rounded-[20px] border bg-white p-5 ${
+      className={`flex flex-col gap-2 rounded-md border bg-white p-5 ${
         unread ? 'border-2 border-accent' : 'border-line'
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
         {unread && (
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-bold text-accent-dark">
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-bold text-ink">
             Nueva
           </span>
         )}
@@ -41,7 +40,7 @@ function NotificationItem({ notification, onRead, onOpen }) {
           <Link
             to={notification.link}
             onClick={(event) => onOpen(event, notification)}
-            className="inline-flex min-h-10.5 items-center rounded-full bg-navy px-4 font-bold text-white no-underline hover:bg-navy/90 hover:text-white"
+            className="btn btn-primary btn-sm"
           >
             Ver
           </Link>
@@ -99,7 +98,7 @@ export function NotificationsPage() {
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-[40px] leading-tight font-semibold">Notificaciones</h1>
+        <h1 className="font-display text-[40px] leading-tight font-medium">Notificaciones</h1>
         {hasUnread && (
           <button type="button" onClick={markAll} className={SECONDARY}>
             Marcar todas como leídas
@@ -127,10 +126,7 @@ export function NotificationsPage() {
           title="No tienes notificaciones"
           description="Aquí verás los avisos sobre tus reservas y tus solicitudes."
           action={
-            <Link
-              to="/books"
-              className="inline-flex min-h-11.5 items-center rounded-full bg-accent px-5.5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white"
-            >
+            <Link to="/books" className="btn btn-primary">
               Explorar el catálogo
             </Link>
           }

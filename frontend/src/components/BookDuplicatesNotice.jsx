@@ -21,7 +21,7 @@ export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDis
   return (
     <section
       aria-labelledby="duplicates-title"
-      className="flex flex-col gap-3 rounded-[20px] border-2 border-accent-line bg-accent-soft p-5"
+      className="flex flex-col gap-3 rounded-md border-2 border-accent-line bg-accent-soft p-5"
     >
       <h2
         id="duplicates-title"
@@ -35,7 +35,7 @@ export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDis
         {candidates.map(({ match, book }) => (
           <li
             key={book.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-white px-4 py-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white px-4 py-3"
           >
             <span className="min-w-0">
               <span className="block font-semibold">{book.title}</span>
@@ -48,7 +48,7 @@ export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDis
               type="button"
               onClick={() => onUse(book)}
               aria-label={`${useLabel}: ${book.title}`}
-              className="min-h-10 rounded-full border-2 border-navy bg-white px-3.5 font-bold text-navy hover:bg-navy/5"
+              className="btn btn-secondary btn-sm"
             >
               {useLabel}
             </button>
@@ -59,7 +59,7 @@ export function BookDuplicatesNotice({ candidates, useLabel, onUse, onConfirmDis
         type="button"
         onClick={onConfirmDistinct}
         disabled={busy}
-        className="min-h-11 self-start rounded-full bg-navy px-5 font-bold text-white disabled:opacity-70"
+        className="btn btn-primary self-start"
       >
         Es un libro distinto: guardarlo
       </button>

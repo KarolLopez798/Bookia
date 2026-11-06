@@ -83,7 +83,7 @@ export function ReportsPage() {
   const rule = decision && DECISIONS[decision.action];
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Reportes de reseñas</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Reportes de reseñas</h1>
       <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
           <button

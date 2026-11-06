@@ -37,9 +37,9 @@ function PriceReviewCard({ review, currency, onApprove, onReject }) {
   // Nombre accesible con contexto: cada tarjeta tiene los mismos botones (H2)
   const target = `${review.book?.title ?? 'libro retirado'} en ${review.store?.name ?? 'librería retirada'}`;
   return (
-    <li className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5.5">
+    <li className="flex flex-col gap-2 rounded-md border border-line bg-white p-5.5">
       <p className="text-sm font-bold text-muted">{describe(review)}</p>
-      <h2 className="font-display text-[22px] leading-tight font-semibold">
+      <h2 className="font-display text-[22px] leading-tight font-medium">
         {review.book ? (
           <Link to={`/books/${review.book.id}`}>{review.book.title}</Link>
         ) : (
@@ -73,7 +73,7 @@ function PriceReviewCard({ review, currency, onApprove, onReject }) {
             type="button"
             onClick={() => onApprove(review)}
             aria-label={`Aprobar el precio de ${target}`}
-            className="min-h-10.5 rounded-full bg-accent px-4.5 font-bold text-white hover:bg-accent-dark"
+            className="btn btn-primary btn-sm"
           >
             Aprobar
           </button>
@@ -81,7 +81,7 @@ function PriceReviewCard({ review, currency, onApprove, onReject }) {
             type="button"
             onClick={() => onReject(review)}
             aria-label={`Rechazar el precio de ${target}`}
-            className="min-h-10.5 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
+            className="btn btn-danger btn-sm"
           >
             Rechazar
           </button>
@@ -124,7 +124,7 @@ export function PriceReviewsPage() {
   const price = decision ? formatPrice(decision.review.requested_price_cents, currency) : '';
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Revisión de precios</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Revisión de precios</h1>
       <p className="text-muted">
         Precios de más de $3,000.00 que proponen las librerías. Hasta que decidas, una oferta nueva
         no se publica y una subida mantiene el precio anterior.

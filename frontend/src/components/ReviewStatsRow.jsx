@@ -46,7 +46,7 @@ function Comments({ bookId }) {
       )}
       <ul className="flex flex-col gap-2">
         {state.items.map((review) => (
-          <li key={review.id} className="rounded-2xl border border-line bg-white p-3.5">
+          <li key={review.id} className="rounded-md border border-line bg-white p-3.5">
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <strong>{review.author.name}</strong>
               <RatingStars value={review.rating} size={16} />
@@ -66,7 +66,7 @@ function Comments({ bookId }) {
         <button
           type="button"
           onClick={() => load(state.page + 1)}
-          className="self-start rounded-full border-2 border-navy px-3.5 py-1 text-sm font-bold text-navy hover:bg-navy/5"
+          className="btn btn-secondary btn-sm self-start"
         >
           Cargar más comentarios
         </button>
@@ -81,10 +81,10 @@ export function ReviewStatsRow({ row }) {
   const { book } = row;
   const users = row.rating_users === 1 ? '1 lector' : `${row.rating_users} lectores`;
   return (
-    <li className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
+    <li className="flex flex-col gap-3 rounded-md border border-line bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Link to={`/books/${book.id}`} className="font-display text-[20px] font-semibold">
+          <Link to={`/books/${book.id}`} className="font-display text-[20px] font-medium">
             {book.title}
           </Link>
           <span className="text-sm text-muted">{authorNames(book.authors)}</span>
@@ -122,7 +122,7 @@ export function ReviewStatsRow({ row }) {
         {open ? 'Ocultar comentarios' : `Ver comentarios de «${book.title}»`}
       </button>
       {open && (
-        <div id={panelId} className="rounded-2xl bg-paper p-3.5">
+        <div id={panelId} className="rounded-md bg-paper p-3.5">
           <Comments bookId={book.id} />
         </div>
       )}

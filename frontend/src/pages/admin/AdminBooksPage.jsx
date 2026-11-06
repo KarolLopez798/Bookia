@@ -14,7 +14,6 @@ import { useCurrency } from '../../hooks/useCurrency.js';
 import { useToast } from '../../hooks/useToast.js';
 import { deleteBook, getBookDeletionImpact, listBooks } from '../../services/booksService.js';
 import { formatPrice } from '../../utils/formatPrice.js';
-import { genreTone } from '../../utils/genreColors.js';
 
 const fetchBooks = ({ q, page }) => listBooks({ q, page });
 const CELL = 'px-4.5 py-3';
@@ -72,11 +71,8 @@ export function AdminBooksPage() {
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-[40px] leading-tight font-semibold">Libros</h1>
-        <Link
-          to="/admin/books/new"
-          className="inline-flex min-h-11.5 items-center gap-2 rounded-full bg-accent px-5 font-bold text-white no-underline hover:bg-accent-dark hover:text-white"
-        >
+        <h1 className="font-display text-[40px] leading-tight font-medium">Libros</h1>
+        <Link to="/admin/books/new" className="btn btn-primary">
           <PlusIcon weight="duotone" size={18} aria-hidden="true" />
           Nuevo libro
         </Link>
@@ -105,11 +101,7 @@ export function AdminBooksPage() {
           title="No hay libros que coincidan"
           action={
             q && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="min-h-11.5 rounded-full border-2 border-navy bg-white px-5.5 font-bold text-navy"
-              >
+              <button type="button" onClick={() => setQuery('')} className="btn btn-secondary">
                 Limpiar búsqueda
               </button>
             )
@@ -117,7 +109,7 @@ export function AdminBooksPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+          <div className="overflow-x-auto rounded-md border border-line bg-white">
             <table className="w-full min-w-190 border-collapse text-[15px]">
               <thead>
                 <tr className="bg-table-head text-left">
@@ -142,47 +134,38 @@ export function AdminBooksPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((book) => {
-                  const tone = genreTone(book.genre?.slug);
-                  return (
-                    <tr key={book.id} className="border-t border-line">
-                      <td className={`${CELL} font-display text-[17px] font-semibold`}>
-                        {book.title}
-                      </td>
-                      <td className={`${CELL} text-muted`}>{authorNames(book.authors)}</td>
-                      <td className={CELL}>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap ${tone.tint} ${tone.text}`}
-                        >
-                          {book.genre?.name}
-                        </span>
-                      </td>
-                      <td className={`${CELL} text-muted tabular-nums`}>
-                        {book.isbn ?? 'Sin ISBN'}
-                      </td>
-                      <td className={`${CELL} text-right font-bold tabular-nums`}>
-                        {book.price_cents == null ? '—' : formatPrice(book.price_cents, currency)}
-                      </td>
-                      <td className="px-4.5 py-2 text-right whitespace-nowrap">
-                        <Link
-                          to={`/admin/books/${book.id}/edit`}
-                          aria-label={`Editar ${book.title}`}
-                          className="inline-flex min-h-10 items-center rounded-full px-3.5 font-bold"
-                        >
-                          Editar
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => askDelete(book)}
-                          aria-label={`Eliminar ${book.title}`}
-                          className="min-h-10 rounded-full px-3.5 font-bold text-danger hover:bg-danger-bg"
-                        >
-                          Eliminar
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {data.items.map((book) => (
+                  <tr key={book.id} className="border-t border-line">
+                    <td className={`${CELL} font-display text-[17px] font-medium`}>{book.title}</td>
+                    <td className={`${CELL} text-muted`}>{authorNames(book.authors)}</td>
+                    <td className={CELL}>
+                      <span className="rounded-full bg-chip px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap text-ink">
+                        {book.genre?.name}
+                      </span>
+                    </td>
+                    <td className={`${CELL} text-muted tabular-nums`}>{book.isbn ?? 'Sin ISBN'}</td>
+                    <td className={`${CELL} text-right font-bold tabular-nums`}>
+                      {book.price_cents == null ? '—' : formatPrice(book.price_cents, currency)}
+                    </td>
+                    <td className="px-4.5 py-2 text-right whitespace-nowrap">
+                      <Link
+                        to={`/admin/books/${book.id}/edit`}
+                        aria-label={`Editar ${book.title}`}
+                        className="btn btn-ghost btn-sm"
+                      >
+                        Editar
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => askDelete(book)}
+                        aria-label={`Eliminar ${book.title}`}
+                        className="btn btn-danger btn-sm"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

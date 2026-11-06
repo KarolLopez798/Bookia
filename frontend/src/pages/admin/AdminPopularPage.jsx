@@ -17,7 +17,7 @@ export function AdminPopularPage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-semibold">Populares</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">Populares</h1>
       <p className="text-muted">
         Libros ordenados por favoritos activos y, con empate, por título.
       </p>
@@ -40,7 +40,7 @@ export function AdminPopularPage() {
         <EmptyState title="Ningún libro tiene favoritos todavía" />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+          <div className="overflow-x-auto rounded-md border border-line bg-white">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">Libros por número de favoritos</caption>
               <thead className="bg-table-head text-sm">

@@ -18,7 +18,7 @@ function InfoLine({ icon: Icon, children }) {
 
 export function NoStockNotice() {
   return (
-    <p className="flex items-start gap-3 rounded-[18px] border border-out-line bg-out-bg px-4.5 py-4 text-out-fg">
+    <p className="flex items-start gap-3 rounded-md border border-out-line bg-out-bg px-4.5 py-4 text-out-fg">
       <StorefrontIcon weight="duotone" size={22} className="mt-0.5 flex-none" aria-hidden="true" />
       Actualmente no hay existencias en ninguna librería.
     </p>
@@ -36,7 +36,7 @@ export function OfferList({ offers, currency, book }) {
           {offers.map((offer) => (
             <li
               key={offer.store_id}
-              className="flex flex-wrap justify-between gap-3 rounded-[20px] border border-line bg-white px-5 py-4.5"
+              className="flex flex-wrap justify-between gap-3 rounded-md border border-line bg-white px-5 py-4.5"
             >
               <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
                 <h3 className="text-[17px] font-bold">{offer.store_name}</h3>

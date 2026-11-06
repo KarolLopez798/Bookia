@@ -2,7 +2,7 @@
 // Populares y Novedades (M6: los dos rankings, con su cifra y su estado vacío)
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BookCard } from '../components/BookCard.jsx';
+import { BOOK_GRID, BookCard } from '../components/BookCard.jsx';
 import { CategorySelect } from '../components/CategorySelect.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
@@ -44,7 +44,7 @@ function SectionBooks({ state, currency, empty, statOf }) {
   if (!state.books) return <SkeletonCards />;
   if (state.books.length === 0) return empty;
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
+    <div className={BOOK_GRID}>
       {state.books.map((book) => (
         <BookCard key={book.id} book={book} currency={currency} stat={statOf?.(book)} />
       ))}
@@ -56,7 +56,7 @@ function HomeSection({ id, title, moreTo, children }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="font-display text-[28px] font-semibold">
+        <h2 id={id} className="font-display text-[28px] font-medium">
           {title}
         </h2>
         {moreTo && (
@@ -91,13 +91,16 @@ export function HomePage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-10 px-4 pt-9 pb-16 sm:px-6">
-      <div className="flex flex-col gap-5 rounded-3xl bg-navy px-6 py-8 text-white sm:px-9">
-        <h1 className="font-display text-4xl leading-tight font-semibold sm:text-[46px]">
-          Encuentra tu próximo libro en Huauchinango
-        </h1>
+      <div className="flex flex-col gap-5 rounded-lg bg-navy px-6 py-8 text-white sm:px-9">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-4xl leading-tight font-medium sm:text-[46px]">
+            Encuentra tu próximo libro en Huauchinango
+          </h1>
+          <p className="font-display text-lg text-paper">Historias para ti. Librerías de aquí.</p>
+        </div>
         <search
           aria-label="Buscar libros"
-          className="flex flex-wrap items-end gap-3 rounded-[20px] bg-white p-4 text-ink"
+          className="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 text-ink"
         >
           <SearchBar value="" onSearch={search} />
           <CategorySelect

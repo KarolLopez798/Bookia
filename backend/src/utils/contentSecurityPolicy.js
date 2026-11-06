@@ -65,8 +65,9 @@ export function cspDirectives(hosts) {
   return {
     'default-src': ["'self'"],
     'script-src': ["'self'"],
-    'style-src': ["'self'", 'https://fonts.googleapis.com'],
-    'font-src': ["'self'", 'https://fonts.gstatic.com'],
+    // Lora e Inter se sirven desde /fonts de la propia SPA: sin Google Fonts
+    'style-src': ["'self'"],
+    'font-src': ["'self'"],
     'img-src': ["'self'", 'data:', ...coverImageSources(hosts)],
     'connect-src': ["'self'"],
     'object-src': ["'none'"],

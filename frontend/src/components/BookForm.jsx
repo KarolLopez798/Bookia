@@ -76,9 +76,7 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
     save();
   }
 
-  const selectClass = `min-h-12 rounded-[14px] border-2 px-3 text-base text-ink ${
-    errors.genre_id ? 'border-danger bg-red-50' : 'border-field bg-white'
-  }`;
+  const selectClass = `field ${errors.genre_id ? 'field-invalid' : ''}`;
 
   return (
     <div className="mx-auto flex max-w-205 flex-col gap-5 px-4 pt-8 pb-16 sm:px-6">
@@ -86,13 +84,13 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
         <ArrowLeftIcon weight="duotone" size={18} aria-hidden="true" />
         {back.label}
       </Link>
-      <h1 className="font-display text-[40px] leading-tight font-semibold">{heading}</h1>
+      <h1 className="font-display text-[40px] leading-tight font-medium">{heading}</h1>
       <p className="text-sm text-muted">Los campos con * son obligatorios.</p>
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-5 sm:p-7"
+        className="flex flex-col gap-5 rounded-md border border-line bg-white p-5 sm:p-7"
       >
         {formError && (
           <ErrorMessage
@@ -144,7 +142,7 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={genreId} className="text-sm font-bold">
+            <label htmlFor={genreId} className="text-sm font-semibold">
               Categoría *
             </label>
             <select
@@ -238,17 +236,10 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
         />
 
         <div className="flex flex-wrap justify-end gap-2.5 pt-1">
-          <Link
-            to={back.to}
-            className="inline-flex min-h-12 items-center rounded-full border-2 border-navy px-5.5 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
-          >
+          <Link to={back.to} className="btn btn-secondary">
             Cancelar
           </Link>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="min-h-12 rounded-full bg-accent px-6.5 font-bold text-white hover:bg-accent-dark disabled:opacity-70"
-          >
+          <button type="submit" disabled={submitting} className="btn btn-primary">
             {submitting ? 'Guardando…' : 'Guardar libro'}
           </button>
         </div>

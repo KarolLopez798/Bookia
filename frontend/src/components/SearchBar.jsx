@@ -20,10 +20,10 @@ export function SearchBar({ value, onSearch, label = 'Buscar por título o autor
 
   return (
     <div className="flex flex-[999_1_360px] flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold">
+      <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <span className="flex min-h-12.5 items-center gap-2 rounded-full border-2 border-navy bg-white px-4.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent">
+      <span className="field field-search">
         <MagnifyingGlassIcon
           weight="duotone"
           size={20}

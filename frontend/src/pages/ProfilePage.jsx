@@ -15,9 +15,8 @@ import {
   validatePasswordChange,
 } from '../utils/accountForms.js';
 
-const CARD = 'flex flex-col gap-4 rounded-3xl border border-line bg-white p-6 sm:p-7';
-const SUBMIT =
-  'min-h-11.5 self-start rounded-full bg-accent px-6 font-bold text-white hover:bg-accent-dark disabled:opacity-70';
+const CARD = 'flex flex-col gap-4 rounded-md border border-line bg-white p-6 sm:p-7';
+const SUBMIT = 'btn btn-primary self-start';
 
 // Secciones del lector: con `to` ya existen; las demás llegan en los módulos siguientes
 const READER_SECTIONS = [
@@ -50,7 +49,7 @@ function NameForm({ user, onSaved }) {
   const byField = apiFieldErrors(error);
   return (
     <form onSubmit={handleSubmit} noValidate className={CARD} aria-labelledby="name-title">
-      <h2 id="name-title" className="font-display text-2xl font-semibold">
+      <h2 id="name-title" className="font-display text-2xl font-medium">
         Nombre visible
       </h2>
       {error && !byField.name && <ErrorMessage>{error.message}</ErrorMessage>}
@@ -108,7 +107,7 @@ function PasswordForm({ onSaved }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className={CARD} aria-labelledby="password-title">
-      <h2 id="password-title" className="font-display text-2xl font-semibold">
+      <h2 id="password-title" className="font-display text-2xl font-medium">
         Contraseña
       </h2>
       {error && <ErrorMessage>{error.message}</ErrorMessage>}
@@ -146,12 +145,12 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-6 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-4xl leading-tight font-semibold">
+      <h1 className="font-display text-4xl leading-tight font-medium">
         {user.role === 'user' ? 'Mi perfil' : 'Mi cuenta'}
       </h1>
 
       <section aria-labelledby="account-title" className={CARD}>
-        <h2 id="account-title" className="font-display text-2xl font-semibold">
+        <h2 id="account-title" className="font-display text-2xl font-medium">
           Datos de la cuenta
         </h2>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
@@ -166,7 +165,7 @@ export function ProfilePage() {
 
       {user.role === 'user' && (
         <section aria-labelledby="sections-title" className={CARD}>
-          <h2 id="sections-title" className="font-display text-2xl font-semibold">
+          <h2 id="sections-title" className="font-display text-2xl font-medium">
             Mi actividad
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -175,7 +174,7 @@ export function ProfilePage() {
                 <li key={label}>
                   <Link
                     to={to}
-                    className="block rounded-[14px] border-2 border-navy px-4 py-3 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
+                    className="block rounded-md border-2 border-navy px-4 py-3 font-bold text-navy no-underline hover:bg-navy/5 hover:text-navy"
                   >
                     {label}
                   </Link>
@@ -184,7 +183,7 @@ export function ProfilePage() {
                 <li
                   key={label}
                   aria-disabled="true"
-                  className="rounded-[14px] border-2 border-dashed border-line px-4 py-3 text-muted"
+                  className="rounded-md border-2 border-dashed border-line px-4 py-3 text-muted"
                 >
                   {label} <span className="text-sm">(próximamente)</span>
                 </li>
