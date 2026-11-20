@@ -1,16 +1,16 @@
 // Fila editable del inventario de la librería: stock y precio de la tienda en línea, y acceso a la
 // ficha local (FR-021). En V2 el precio es obligatorio. readOnly: librería suspendida (FR-037).
-// Un precio en revisión (T111) se anuncia bajo el título
-import { useState } from 'react';
+// Un precio en revisión (T111) se anuncia bajo el título. En el móvil se usa InventoryCard (H9)
+import { useInventoryItem } from '../hooks/useInventoryItem.js';
 import { formatPrice } from '../utils/formatPrice.js';
-import { ITEM_CONDITION_LABELS, inventoryToForm, parseInventoryInput } from '../utils/storeForm.js';
+import { ITEM_CONDITION_LABELS } from '../utils/storeForm.js';
 import { AvailabilityBadge } from './AvailabilityBadge.jsx';
 import { authorNames } from './BookCard.jsx';
 
 const CELL = 'px-4.5 py-3 align-top';
-const INPUT = 'field field-sm';
+export const INVENTORY_INPUT = 'field field-sm';
 
-function PriceReviewStatus({ item, currency }) {
+export function PriceReviewStatus({ item, currency }) {
   if (item.pending_price_cents == null) return null;
   const pending = formatPrice(item.pending_price_cents, currency);
   return (
@@ -22,46 +22,34 @@ function PriceReviewStatus({ item, currency }) {
   );
 }
 
+/** Autores, ISBN, estado del ejemplar y notas de la edición. */
+export function InventoryItemDetails({ item }) {
+  return (
+    <>
+      <span className="text-sm text-muted">
+        {authorNames(item.authors)}
+        {item.isbn && ` · ISBN ${item.isbn}`}
+      </span>
+      <span className="block text-sm text-muted">
+        {ITEM_CONDITION_LABELS[item.item_condition] ?? 'Nuevo'}
+        {item.edition_notes && ` · ${item.edition_notes}`}
+      </span>
+    </>
+  );
+}
+
 export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, readOnly = false }) {
-  const [form, setForm] = useState(inventoryToForm(item));
-  const [errors, setErrors] = useState({});
-  const [saveError, setSaveError] = useState(null);
-  const [saving, setSaving] = useState(false);
-
-  async function handleSave() {
-    const { errors: inputErrors, input } = parseInventoryInput(form);
-    setErrors(inputErrors);
-    setSaveError(null);
-    if (Object.keys(inputErrors).length > 0) return;
-    setSaving(true);
-    try {
-      const saved = await onSave(item, input);
-      setForm(inventoryToForm(saved));
-    } catch (error) {
-      setSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const rowError = errors.stock ?? errors.store_price_cents ?? saveError?.message;
+  const { form, errors, error, saving, save, setField } = useInventoryItem(item, onSave);
 
   return (
     <tr className="border-t border-line">
       <td className={CELL}>
         <span className="block font-display text-[17px] font-medium">{item.title}</span>
-        <span className="text-sm text-muted">
-          {authorNames(item.authors)}
-          {item.isbn && ` · ISBN ${item.isbn}`}
-        </span>
-        <span className="block text-sm text-muted">
-          {ITEM_CONDITION_LABELS[item.item_condition] ?? 'Nuevo'}
-          {item.edition_notes && ` · ${item.edition_notes}`}
-        </span>
+        <InventoryItemDetails item={item} />
         <PriceReviewStatus item={item} currency={currency} />
-        {rowError && (
+        {error && (
           <span role="alert" className="mt-1 block text-sm font-semibold text-danger-fg">
-            {rowError}
+            {error}
           </span>
         )}
       </td>
@@ -71,10 +59,10 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           inputMode="numeric"
           value={form.stock}
           readOnly={readOnly}
-          onChange={(event) => setForm({ ...form, stock: event.target.value })}
+          onChange={setField('stock')}
           aria-label={`Stock de ${item.title}`}
           aria-invalid={errors.stock ? true : undefined}
-          className={`${INPUT} w-21 ${errors.stock ? 'field-invalid' : ''}`}
+          className={`${INVENTORY_INPUT} w-21 ${errors.stock ? 'field-invalid' : ''}`}
         />
       </td>
       <td className={CELL}>
@@ -83,10 +71,10 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           inputMode="decimal"
           value={form.price}
           readOnly={readOnly}
-          onChange={(event) => setForm({ ...form, price: event.target.value })}
+          onChange={setField('price')}
           aria-label={`Precio de ${item.title}`}
           aria-invalid={errors.store_price_cents ? true : undefined}
-          className={`${INPUT} w-28 ${errors.store_price_cents ? 'field-invalid' : ''}`}
+          className={`${INVENTORY_INPUT} w-28 ${errors.store_price_cents ? 'field-invalid' : ''}`}
         />
       </td>
       <td className={`${CELL} text-right font-bold tabular-nums`}>
@@ -100,7 +88,7 @@ export function InventoryRow({ item, currency, onSave, onRemove, onEditLocal, re
           <>
             <button
               type="button"
-              onClick={handleSave}
+              onClick={save}
               disabled={saving}
               aria-label={`Guardar ${item.title}`}
               className="btn btn-secondary btn-sm"

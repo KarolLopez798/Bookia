@@ -1,6 +1,7 @@
 // Inventario de la librería de la sesión (/store/inventory; FR-021 y FR-022): añadir libros del
 // catálogo, editar stock y precio en línea, la ficha local y retirar ofertas. Trasladada desde la
-// página de administración de V1. Con la librería suspendida es de solo lectura (FR-037)
+// página de administración de V1. Con la librería suspendida es de solo lectura (FR-037).
+// Por debajo de 1024 px cada libro es una tarjeta en lugar de una fila de la tabla (H9)
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeftIcon, PlusIcon } from '@phosphor-icons/react';
 import { Link, useSearchParams } from 'react-router';
@@ -8,6 +9,7 @@ import { AddInventoryBookForm, toBookOption } from '../../components/AddInventor
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
+import { InventoryCard } from '../../components/InventoryCard.jsx';
 import { InventoryRow } from '../../components/InventoryRow.jsx';
 import { LocalDetailsDialog } from '../../components/LocalDetailsDialog.jsx';
 import { Pagination } from '../../components/Pagination.jsx';
@@ -15,6 +17,7 @@ import { StoreSuspendedNotice } from '../../components/StoreSuspendedNotice.jsx'
 import { Toast } from '../../components/Toast.jsx';
 import { useAdminList } from '../../hooks/useAdminList.js';
 import { useCurrency } from '../../hooks/useCurrency.js';
+import { WIDE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useMyStore } from '../../hooks/useMyStore.js';
 import { useToast } from '../../hooks/useToast.js';
 import { getBook } from '../../services/booksService.js';
@@ -47,6 +50,7 @@ export function StoreInventoryPage() {
   const { q, page, data, loading, error, setQuery, setPage, reload } = useAdminList(fetchItems);
   const preselected = usePreselectedBook();
   const currency = useCurrency();
+  const wide = useMediaQuery(WIDE_QUERY);
   const toast = useToast();
   const [removal, setRemoval] = useState(null);
   const [localItem, setLocalItem] = useState(null);
@@ -80,6 +84,15 @@ export function StoreInventoryPage() {
   }
 
   const total = data?.total ?? 0;
+  const itemProps = (item) => ({
+    item,
+    currency,
+    readOnly: suspended,
+    onSave: saveItem,
+    onEditLocal: setLocalItem,
+    onRemove: (target) => setRemoval({ item: target, busy: false, error: null }),
+  });
+  const itemKey = (item) => `${item.book_id}-${item.stock}-${item.store_price_cents}`;
 
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5.5 px-4 pt-8 pb-16 sm:px-6">
@@ -167,35 +180,35 @@ export function StoreInventoryPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-md border border-line bg-white">
-            <table className="w-full min-w-215 border-collapse text-[15px]">
-              <thead>
-                <tr className="bg-table-head text-left">
-                  {HEADERS.map((header) => (
-                    <th key={header} scope="col" className={CELL}>
-                      {header}
+          {wide ? (
+            <div className="overflow-x-auto rounded-md border border-line bg-white">
+              <table className="w-full min-w-215 border-collapse text-[15px]">
+                <thead>
+                  <tr className="bg-table-head text-left">
+                    {HEADERS.map((header) => (
+                      <th key={header} scope="col" className={CELL}>
+                        {header}
+                      </th>
+                    ))}
+                    <th scope="col" className={`${CELL} text-right`}>
+                      Acciones
                     </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((item) => (
+                    <InventoryRow key={itemKey(item)} {...itemProps(item)} />
                   ))}
-                  <th scope="col" className={`${CELL} text-right`}>
-                    Acciones
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((item) => (
-                  <InventoryRow
-                    key={`${item.book_id}-${item.stock}-${item.store_price_cents}`}
-                    item={item}
-                    currency={currency}
-                    readOnly={suspended}
-                    onSave={saveItem}
-                    onEditLocal={setLocalItem}
-                    onRemove={(target) => setRemoval({ item: target, busy: false, error: null })}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <ul aria-label="Libros del inventario" className="grid gap-3 sm:grid-cols-2">
+              {data.items.map((item) => (
+                <InventoryCard key={itemKey(item)} {...itemProps(item)} />
+              ))}
+            </ul>
+          )}
           <Pagination page={page} totalPages={data.total_pages} onChange={setPage} />
         </>
       )}

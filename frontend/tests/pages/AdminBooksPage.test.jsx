@@ -144,3 +144,34 @@ describe('reservationsImpactText (M4)', () => {
     );
   });
 });
+
+// H9: por debajo de 1024 px los libros se muestran en tarjetas
+describe('AdminBooksPage en el móvil', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    books.listBooks.mockReset().mockResolvedValue(page([PEDRO]));
+    books.getBookDeletionImpact.mockReset().mockResolvedValue({ stores: 0 });
+    config.getConfig.mockReset().mockResolvedValue({ currency: 'MXN' });
+  });
+
+  it('muestra cada libro como tarjeta con sus datos y acciones', async () => {
+    renderPage();
+    const list = await screen.findByRole('list', { name: 'Libros' });
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const [card] = within(list).getAllByRole('listitem');
+    expect(within(card).getByText('Pedro Páramo')).toBeInTheDocument();
+    expect(within(card).getByText('$219.00')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Editar Pedro Páramo' })).toHaveAttribute(
+      'href',
+      '/admin/books/b2/edit',
+    );
+    const user = userEvent.setup();
+    await user.click(within(card).getByRole('button', { name: 'Eliminar Pedro Páramo' }));
+    expect(screen.getByRole('dialog', { name: '¿Eliminar «Pedro Páramo»?' })).toBeInTheDocument();
+  });
+});
