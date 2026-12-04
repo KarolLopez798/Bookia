@@ -33,7 +33,7 @@ async function main() {
   if (ENV.NODE_ENV === 'production' && !process.argv.includes('--force')) {
     throw new Error('migrate:v3 no se ejecuta con NODE_ENV=production sin --force');
   }
-  await connectDb();
+  await connectDb(undefined, { autoSync: false });
   console.info(`Conectado a ${describeConnection()} · modo: ${apply ? 'apply' : 'simulación'}`);
   console.info(JSON.stringify(apply ? await applyMigration() : await planMigration(), null, 2));
   if (!apply) console.info('Simulación: no se ha escrito nada. Usa --apply para migrar.');

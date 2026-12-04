@@ -202,7 +202,7 @@ No hay tareas que bloqueen a todos los módulos. Las dependencias entre módulos
 - [x] T055 [P] [US9] Escribe `backend/tests/integration/demoPurge.test.js`: simula por defecto, `--apply` borra solo lo de demostración y lo relacionado, `--keep-stores` conserva las librerías y el catálogo real no cambia. _(2026-12-04: las 4 librerías pasan a tener datos reales, así que se conservan por defecto y `--with-stores` las retira. `npm run stores:rename` pone esos datos en una base ya sembrada.)_
 - [x] T056 [US9] Crea `backend/src/scripts/demoPurge.js` (`npm run demo:purge`).
 - [x] T057 [US9] Marca en `specs/001-book-catalog-stores/tasks.md` cada tarea resuelta por V2, con su referencia, y las descartadas, con su decisión.
-- [ ] T058 [US9] **Con autorización del usuario en el momento, también para la copia**: una sola copia de la base real, simulación de `migrate:v3` y de `stores:rename`, y después aplicarlas. No ejecutar `seed:demo` contra Atlas antes de `stores:rename`: crearía cuatro librerías duplicadas. El catálogo y el inventario de ejemplo se quedan (decidido el 2026-12-04), así que `demo:purge` no se aplica salvo que el usuario lo pida.
+- [x] T058 [US9] **Con autorización del usuario en el momento, también para la copia**: una sola copia de la base real, simulación de `migrate:v3` y de `stores:rename`, y después aplicarlas. No ejecutar `seed:demo` contra Atlas antes de `stores:rename`: crearía cuatro librerías duplicadas. El catálogo y el inventario de ejemplo se quedan (decidido el 2026-12-04), así que `demo:purge` no se aplica salvo que el usuario lo pida.
 - [ ] T059 [US9] **Con autorización del usuario**: portadas de los 10 libros reales que no la tienen.
 
 **Checkpoint**: quickstart.md, escenario 10.

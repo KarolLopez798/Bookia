@@ -6,7 +6,7 @@ import { describeDbError } from '../utils/dbErrors.js';
 
 async function main() {
   const startedAt = Date.now();
-  await connectDb();
+  await connectDb(undefined, { autoSync: false });
   const db = mongoose.connection.db;
   await db.admin().command({ ping: 1 });
   console.info(`✔ Conexión correcta con ${describeConnection()} (${Date.now() - startedAt} ms)`);

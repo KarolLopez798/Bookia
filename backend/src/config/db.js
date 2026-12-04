@@ -19,15 +19,21 @@ function attachListeners() {
 
 /**
  * Abre la conexión si todavía no existe. Devuelve la conexión de Mongoose.
- * La URI se puede sobrescribir en las pruebas (base de datos en memoria).
+ * La URI se puede sobrescribir en las pruebas (base de datos en memoria). Con `autoSync`, Mongoose
+ * crea al conectar las colecciones y los índices que falten: los scripts que simulan lo desactivan,
+ * porque eso ya es escribir.
  */
-export async function connectDb(uri = ENV.MONGODB_URI) {
+export async function connectDb(
+  uri = ENV.MONGODB_URI,
+  { autoSync = ENV.NODE_ENV !== 'production' } = {},
+) {
   if (mongoose.connection.readyState === 1) return mongoose.connection;
   attachListeners();
   await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 10000,
     // En producción los índices se crean con `npm run seed` (syncIndexes), no al arrancar
-    autoIndex: ENV.NODE_ENV !== 'production',
+    autoIndex: autoSync,
+    autoCreate: autoSync,
   });
   return mongoose.connection;
 }

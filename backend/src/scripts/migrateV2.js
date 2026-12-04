@@ -182,7 +182,7 @@ async function main() {
   if (ENV.NODE_ENV === 'production' && !force) {
     throw new Error('migrate:v2 no se ejecuta con NODE_ENV=production sin --force');
   }
-  await connectDb();
+  await connectDb(undefined, { autoSync: false });
   console.info(`Conectado a ${describeConnection()} · modo: ${mode}`);
   const run = { 'dry-run': planMigration, apply: applyMigration, rollback: rollbackMigration };
   console.info(JSON.stringify(await run[mode](), null, 2));

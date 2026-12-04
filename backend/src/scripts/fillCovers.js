@@ -185,7 +185,7 @@ async function main() {
   }
   // La API de Open Library a veces no responde por IPv6 desde Windows
   dns.setDefaultResultOrder('ipv4first');
-  await connectDb();
+  await connectDb(undefined, { autoSync: false });
   console.info(`Conectado a ${describeConnection()} · modo: ${apply ? 'apply' : 'simulación'}`);
   const report = await fillCovers({ apply, limit });
   console.info(JSON.stringify(report, null, 2));

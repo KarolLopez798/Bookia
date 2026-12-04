@@ -58,7 +58,7 @@ async function main() {
   if (ENV.NODE_ENV === 'production' && !process.argv.includes('--force')) {
     throw new Error('stores:rename no se ejecuta con NODE_ENV=production sin --force');
   }
-  await connectDb();
+  await connectDb(undefined, { autoSync: false });
   console.info(`Conectado a ${describeConnection()} · modo: ${apply ? 'apply' : 'simulación'}`);
   const changes = await renameDemoStores({ apply });
   for (const [before, after] of changes) console.info(`  ${before} → ${after}`);

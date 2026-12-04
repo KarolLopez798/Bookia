@@ -23,7 +23,7 @@
 | 7 | Portadas | Correcto: una foto de 3000 × 4000 px con ubicación se guarda en 600 × 800 px, 7 kB y sin ese dato; un archivo falso se rechaza; al sustituirla o quitarla, el archivo anterior desaparece |
 | 8 | Restaurar y recuperar reseñas | Correcto: el promedio y los totales vuelven al valor anterior |
 | 9 | Google Maps | Correcto: el usuario comprobó que los enlaces de las 4 librerías llevan a su sitio |
-| 10 | Limpieza | `demo:purge` y `stores:rename` comprobados con pruebas sobre los datos de `seed:demo`. **Sin aplicar en la base real** |
+| 10 | Limpieza | `demo:purge` y `stores:rename` comprobados con pruebas sobre los datos de `seed:demo`. `stores:rename` aplicado en la base real (§ 5); `demo:purge`, no: el catálogo de ejemplo se queda |
 | 11 | Origen | Correcto: desde otra web, leer, escribir y cerrar la sesión se bloquean, y la sesión sigue abierta |
 | 12 | Cabeceras | Correcto con la compilación servida por Express: todas presentes, sin errores de CSP en la consola y sin poder mostrarse en un marco. El analizador público, cuando la web esté publicada |
 | 13 | Propiedad | Correcto: consultas, cambios, borrados y agregaciones sin filtro sobre las 14 colecciones con regla |
@@ -40,10 +40,18 @@
 
 | Qué | Para qué |
 |---|---|
-| Autorizar en Atlas: copia de la base y `migrate:v3 -- --apply` | Sin ella, las cuentas existentes aparecen sin confirmar y no pueden reservar ni reseñar si el correo está activo |
-| Autorizar en Atlas `stores:rename -- --apply`, con la misma copia (T058) | Nombres y direcciones reales de las 4 librerías |
 | Portadas de los libros reales que no la tienen (T059) | SC-010 |
 | Cuenta de Brevo: clave y remitente verificado en `backend/.env` | Correos reales |
 | `npm run vapid:keys` y copiar las claves en `backend/.env` | Avisos push |
 | Usuario de permisos mínimos y lista de IP en Atlas (README § 6) | FR-040 |
 | Publicar en el alojamiento y pasar el analizador de cabeceras | SC-013 |
+
+## 5. Base real de Atlas (2026-12-04, con autorización del usuario)
+
+1. Copia de `bookia` en `bookia_respaldo_v3`: 15 colecciones con los mismos documentos e índices, comprobado con un resumen SHA-256 de cada una.
+2. Simulación de `migrate:v3` y de `stores:rename`.
+3. `migrate:v3 -- --apply`: 11 índices y el correo de las 2 cuentas existentes confirmado.
+4. `stores:rename -- --apply`: nombre, dirección, horario y teléfono de las 4 librerías.
+5. Comparación con la copia: solo cambian esos campos, y el registro de acciones suma 4 entradas. Repetir las dos simulaciones no encuentra nada por hacer.
+
+El usuario borró la copia de V1 (`bookia_v1_backup`). Antes de simular se corrigió la conexión de los scripts: Mongoose creaba al conectar las colecciones y los índices que faltaran, y eso ya era escribir (`connectDb`, opción `autoSync`).
