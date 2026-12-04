@@ -1,5 +1,6 @@
 // Entrada de auditoría inmutable (principio VII, FR-026 a FR-028)
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 
 const { ObjectId, Mixed } = mongoose.Schema.Types;
 
@@ -18,6 +19,7 @@ export const AUDIT_ACTIONS = [
   'hide',
   'unhide',
   'delete_permanent',
+  'restore',
   'dismiss',
   'password_change',
 ];
@@ -74,5 +76,7 @@ for (const operation of IMMUTABLE_OPERATIONS) {
 auditLogSchema.pre('save', function rejectUpdateOnSave() {
   if (!this.isNew) throw new Error('audit_logs es inmutable');
 });
+
+auditLogSchema.plugin(ownerPolicy, { anyoneInserts: true });
 
 export const AuditLog = mongoose.model('AuditLog', auditLogSchema, 'audit_logs');

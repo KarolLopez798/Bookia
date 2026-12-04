@@ -24,6 +24,7 @@ describe('POST /api/auth/login', () => {
       name: user.name,
       email: user.email,
       role: 'user',
+      email_verified: true,
       store: null,
     });
     const cookie = res.headers['set-cookie'][0];

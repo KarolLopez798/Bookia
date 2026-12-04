@@ -1,6 +1,7 @@
 // Reserva de una unidad de un libro en una librería (FR-026 a FR-033, data-model.md § Reservation).
 // Conserva copias del título y de la librería para que el historial siga siendo legible
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { TIMESTAMPS, isInteger, jsonOptions } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -23,6 +24,8 @@ export const CLOSE_REASONS = [
   'pickup_expired',
   'book_removed',
   'store_removed',
+  'account_deactivated',
+  'account_role_changed',
   'picked_up',
 ];
 
@@ -77,5 +80,7 @@ reservationSchema.index({ user_id: 1, created_at: -1 });
 reservationSchema.index({ store_id: 1, status: 1, created_at: -1 });
 reservationSchema.index({ is_active: 1, expires_at: 1 });
 reservationSchema.index({ book_id: 1, is_active: 1 });
+
+reservationSchema.plugin(ownerPolicy, { owners: { user_id: 'userId', store_id: 'storeId' } });
 
 export const Reservation = mongoose.model('Reservation', reservationSchema, 'reservations');

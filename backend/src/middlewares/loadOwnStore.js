@@ -1,6 +1,7 @@
 // Resuelve la librería de la sesión (research V2-R1). Va después de authenticate y
 // requireRole('store'): las rutas de librería nunca aceptan un store_id del cliente
 import { Store } from '../models/Store.js';
+import { identifyStore } from '../security/requestContext.js';
 import { HttpError } from '../utils/httpError.js';
 
 export async function loadOwnStore(req, _res, next) {
@@ -9,6 +10,7 @@ export async function loadOwnStore(req, _res, next) {
     throw new HttpError(403, 'NO_STORE', 'Tu cuenta no tiene un establecimiento asociado');
   }
   req.store = store;
+  identifyStore(store);
   next();
 }
 

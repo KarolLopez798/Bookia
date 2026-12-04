@@ -14,10 +14,10 @@ const toNotification = (notification) => ({
 });
 
 export async function listNotifications(req, res) {
-  const { page, limit } = req.validated.query;
+  const { unread, page, limit } = req.validated.query;
   const result = await paginate(
     Notification,
-    { user_id: req.user._id },
+    { user_id: req.user._id, ...(unread ? { read_at: null } : {}) },
     { sort: { created_at: -1, _id: -1 }, page, limit },
   );
   res.json({ ...result, items: result.items.map(toNotification) });

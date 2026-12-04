@@ -27,7 +27,8 @@ export const ACTION_LABELS = {
   assign_owner: 'Asignación de propietario',
   hide: 'Ocultación',
   unhide: 'Vuelta a mostrar',
-  delete_permanent: 'Eliminación definitiva',
+  delete_permanent: 'Eliminación por moderación',
+  restore: 'Restauración',
   dismiss: 'Reporte descartado',
   password_change: 'Cambio de contraseña',
 };

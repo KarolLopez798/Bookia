@@ -10,6 +10,7 @@ import { StoreBook } from '../models/StoreBook.js';
 import { record } from '../services/auditService.js';
 import { resolveBookRefs } from '../services/bookRefsService.js';
 import { deleteBookCascade } from '../services/cascadeService.js';
+import { deleteCover, resolveCover } from '../services/coverStorage.js';
 import { findDuplicates } from '../services/duplicateService.js';
 import { needsReview, requestPriceReview } from '../services/priceReviewService.js';
 import { lockActiveOwnStore } from '../services/storeGuardService.js';
@@ -78,8 +79,9 @@ export async function createBook(req, res) {
     // (amplía la corrección B1 de la revisión de seguridad de M3)
     if (req.store) await lockActiveOwnStore(req.store._id, req.user._id, session);
     const { authorSearch } = await resolveBookRefs(input, session);
+    const fields = await resolveCover(input, { userId: req.user._id }, session);
     const [created] = await Book.create(
-      [{ ...input, author_search: authorSearch, created_by_store_id: req.store?._id ?? null }],
+      [{ ...fields, author_search: authorSearch, created_by_store_id: req.store?._id ?? null }],
       { session },
     );
     await record(
@@ -113,13 +115,13 @@ export async function createBook(req, res) {
 export async function updateBook(req, res) {
   const { id } = req.validated.params;
   const changes = req.validated.body;
-  await runInTransaction(async (session) => {
+  const previousCover = await runInTransaction(async (session) => {
     const book = await Book.findById(id).session(session);
     if (!book) throw notFound('Libro no encontrado');
     const before = book.toObject();
     const { authorSearch } = await resolveBookRefs(changes, session);
     // null quita los campos opcionales; en el ISBN el setter lo convierte en undefined ($unset)
-    book.set(changes);
+    book.set(await resolveCover(changes, { userId: req.user._id, bookId: book._id }, session));
     if (authorSearch !== undefined) book.author_search = authorSearch;
     await book.save({ session });
     await record(
@@ -134,7 +136,11 @@ export async function updateBook(req, res) {
       },
       session,
     );
+    const replaced = String(before.cover_file_id) !== String(book.cover_file_id);
+    return replaced ? before.cover_file_id : null;
   });
+  // Con el cambio ya confirmado, la imagen anterior deja de existir (FR-021)
+  await deleteCover(previousCover);
   res.json(await loadBookDetail(id));
 }
 
@@ -145,14 +151,18 @@ export async function getBookDeletionImpact(req, res) {
     StoreBook.countDocuments({ book_id: id }),
     Reservation.countDocuments({ book_id: id, is_active: true }),
     Favorite.countDocuments({ book_id: id }),
-    // Las reseñas borradas por su autor ya no existen para nadie (FR-044)
-    Review.countDocuments({ book_id: id, status: mongoose.trusted({ $ne: 'deleted' }) }),
+    // Las borradas por su autor o eliminadas por la moderación ya no se ven en ningún libro
+    Review.countDocuments({
+      book_id: id,
+      status: mongoose.trusted({ $in: ['visible', 'hidden'] }),
+    }),
   ]);
   res.json({ stores, active_reservations: activeReservations, favorites, reviews });
 }
 
 export async function deleteBook(req, res) {
   const { id } = req.validated.params;
-  await runInTransaction((session) => deleteBookCascade(id, req.user._id, session));
+  const book = await runInTransaction((session) => deleteBookCascade(id, req.user._id, session));
+  await deleteCover(book.cover_file_id);
   res.status(204).end();
 }

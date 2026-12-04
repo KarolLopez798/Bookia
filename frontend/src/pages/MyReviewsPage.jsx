@@ -1,5 +1,6 @@
 // «Mis reseñas» del lector (FR-043 y FR-044; US6 escenarios 3 a 5): sus reseñas visibles y en
-// revisión, con edición en línea y borrado definitivo con confirmación
+// revisión, con edición en línea y borrado con confirmación. Las borradas siguen aquí 30 días, con
+// la opción de recuperarlas (V3, FR-028)
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -12,10 +13,48 @@ import { ReviewList } from '../components/ReviewList.jsx';
 import { Toast } from '../components/Toast.jsx';
 import { useMyReviews } from '../hooks/useReviews.js';
 import { useToast } from '../hooks/useToast.js';
-import { deleteReview, updateReview } from '../services/reviewsService.js';
+import { deleteReview, recoverReview, updateReview } from '../services/reviewsService.js';
+import { formatDateTime } from '../utils/formatDate.js';
 import { OUTLINE_BUTTON } from './CatalogPage.jsx';
 
 const SMALL_BUTTON = 'btn btn-sm';
+
+/** Acción de una reseña borrada: recuperarla antes de la fecha límite. */
+function RecoverAction({ review, onRecovered }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function recover() {
+    setBusy(true);
+    setError(null);
+    try {
+      await recoverReview(review.id);
+      onRecovered();
+    } catch (recoverError) {
+      setError(recoverError);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <p className="text-sm text-muted">
+        Solo la ves tú. Puedes recuperarla hasta el {formatDateTime(review.recoverable_until)};
+        después su texto se eliminará para siempre.
+      </p>
+      {error && <ErrorMessage>{error.message}</ErrorMessage>}
+      <button
+        type="button"
+        onClick={recover}
+        disabled={busy}
+        aria-label={`Recuperar tu reseña de «${review.book.title}»`}
+        className={`${SMALL_BUTTON} btn-secondary self-start`}
+      >
+        {busy ? 'Recuperando…' : 'Recuperar'}
+      </button>
+    </>
+  );
+}
 
 export function MyReviewsPage() {
   const { page, setPage, data, error, reload } = useMyReviews();
@@ -42,7 +81,20 @@ export function MyReviewsPage() {
     }
   }
 
-  const renderActions = (review) => (
+  const renderActions = (review) =>
+    review.status === 'deleted' ? (
+      <RecoverAction
+        review={review}
+        onRecovered={() => {
+          reload();
+          toast.show('Reseña recuperada');
+        }}
+      />
+    ) : (
+      renderOwnActions(review)
+    );
+
+  const renderOwnActions = (review) => (
     <>
       {review.status === 'hidden' && (
         <p className="text-sm text-muted">
@@ -135,8 +187,8 @@ export function MyReviewsPage() {
         error={deletion?.error}
       >
         <p>
-          Se borrará de forma definitiva y no se podrá recuperar. Si tienes una reseña anterior de
-          este libro, volverá a contar para su promedio.
+          Dejará de mostrarse y de contar para el promedio; si tienes una reseña anterior de este
+          libro, volverá a contar. Podrás recuperarla desde esta página durante 30 días.
         </p>
       </ConfirmDialog>
       <Toast message={toast.message} onDismiss={toast.dismiss} />

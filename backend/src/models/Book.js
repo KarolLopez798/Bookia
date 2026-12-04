@@ -51,6 +51,8 @@ const bookSchema = new mongoose.Schema(
       maxlength: [500, 'La dirección de la portada no puede superar 500 caracteres'],
       match: [/^https:\/\/\S+$/, 'La portada debe ser una dirección https://'],
     },
+    // V3: portada subida (archivo del bucket GridFS `covers`). Excluyente con cover_url
+    cover_file_id: { type: ObjectId, default: null },
     created_by_store_id: { type: ObjectId, ref: 'Store', default: null },
     description: {
       type: String,
@@ -104,6 +106,10 @@ bookSchema.index({ title_search: 1, _id: 1 });
 bookSchema.index({ author_search: 1 });
 bookSchema.index({ author_ids: 1, title_search: 1 });
 bookSchema.index({ publisher_id: 1 });
+bookSchema.index(
+  { cover_file_id: 1 },
+  { partialFilterExpression: { cover_file_id: { $type: 'objectId' } } },
+);
 bookSchema.index({ created_at: -1, _id: -1 });
 bookSchema.index({ offer_prices: 1 });
 bookSchema.index({ available_offers: 1, title_search: 1 });

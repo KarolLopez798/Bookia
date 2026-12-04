@@ -79,7 +79,7 @@ describe('BookFormPage', () => {
   it('indica los dominios de portadas permitidos (T108)', async () => {
     renderAt('/admin/books/new');
     expect(
-      await screen.findByText('Opcional. Dominios permitidos: covers.openlibrary.org.'),
+      await screen.findByText('Dominios permitidos: covers.openlibrary.org.'),
     ).toBeInTheDocument();
   });
 

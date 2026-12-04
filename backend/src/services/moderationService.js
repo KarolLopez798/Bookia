@@ -1,5 +1,6 @@
-// Moderación de reseñas por el administrador (FR-048 a FR-050, US7). Cada decisión recalcula la
-// calificación del libro, resuelve los reportes y se audita en la misma transacción
+// Moderación de reseñas por el administrador (FR-048 a FR-050, US7; restaurar, V3 FR-026 y FR-027).
+// Cada decisión recalcula la calificación del libro, resuelve los reportes y se audita en la misma
+// transacción
 import { Book } from '../models/Book.js';
 import { Review } from '../models/Review.js';
 import { ReviewReport } from '../models/ReviewReport.js';
@@ -7,25 +8,31 @@ import { HttpError, notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
 import { recomputeBookRating } from './ratingService.js';
 
-// Estado desde el que se permite cada acción; eliminar vale para cualquiera, también para una
-// reseña ya borrada por su autor que conserva reportes pendientes (research V2-R20)
+const NOT_HIDDEN = { hidden_at: null, hidden_by: null };
+
+// Estado desde el que se permite cada acción, y lo que cambia. Eliminar conserva el texto para
+// poder restaurar la reseña; si ya la había borrado su autor, desaparece (research V2-R20)
 const ACTIONS = {
   hide: {
     from: ['visible'],
+    changes: (actorId) => ({ status: 'hidden', hidden_at: new Date(), hidden_by: actorId }),
     resolution: 'hidden',
     auditAction: 'hide',
     invalid: 'Solo se puede ocultar una reseña visible',
   },
   unhide: {
     from: ['hidden'],
+    changes: () => ({ status: 'visible', ...NOT_HIDDEN }),
     resolution: 'unhidden',
     auditAction: 'unhide',
     invalid: 'Solo se puede volver a mostrar una reseña oculta',
   },
   delete: {
     from: ['visible', 'hidden', 'deleted'],
+    changes: (actorId) => ({ status: 'removed', removed_at: new Date(), removed_by: actorId }),
     resolution: 'deleted',
     auditAction: 'delete_permanent',
+    invalid: 'La reseña ya está eliminada',
   },
 };
 
@@ -43,10 +50,21 @@ const resolutionOf = (resolution, actorId, note) => ({
   resolution_note: note ?? null,
 });
 
-/**
- * Oculta, vuelve a mostrar o elimina una reseña. Devuelve la reseña modificada, o null si se
- * eliminó: entonces desaparecen también sus reportes (data-model.md § Review).
- */
+const auditReview = async (review, { action, before, after, actorId }, session) =>
+  record(
+    {
+      userId: actorId,
+      action,
+      entityType: 'review',
+      entityId: review._id,
+      entityLabel: `Moderación de la ${await reviewLabel(review, session)}`,
+      before,
+      after,
+    },
+    session,
+  );
+
+/** Oculta, vuelve a mostrar o elimina una reseña. Devuelve la reseña, o null si ya no existe. */
 export async function moderateReview(reviewId, action, note, actorId, session) {
   const rule = ACTIONS[action];
   const review = await Review.findById(reviewId).session(session);
@@ -55,19 +73,14 @@ export async function moderateReview(reviewId, action, note, actorId, session) {
     throw new HttpError(409, 'INVALID_TRANSITION', rule.invalid);
   }
   const before = review.toObject();
-  const entityLabel = `Moderación de la ${await reviewLabel(review, session)}`;
 
   let after = null;
-  if (action === 'delete') {
+  if (review.status === 'deleted') {
+    // Su autor la borró: nadie puede restaurarla por él, y así tampoco la recupera
     await ReviewReport.deleteMany({ review_id: review._id }, { session });
     await review.deleteOne({ session });
   } else {
-    const hidden = action === 'hide';
-    review.set({
-      status: hidden ? 'hidden' : 'visible',
-      hidden_at: hidden ? new Date() : null,
-      hidden_by: hidden ? actorId : null,
-    });
+    review.set(rule.changes(actorId));
     await review.save({ session });
     await ReviewReport.updateMany(
       { review_id: review._id, status: 'pending' },
@@ -77,21 +90,38 @@ export async function moderateReview(reviewId, action, note, actorId, session) {
     after = review;
   }
   await recomputeBookRating(review.book_id, session);
-  // La nota del administrador queda en el registro; en delete_permanent sin el comentario (FR-050)
+  // La nota del administrador queda en el registro
   const noteSnapshot = note ? { moderation_note: note } : {};
-  await record(
+  await auditReview(
+    review,
     {
-      userId: actorId,
       action: rule.auditAction,
-      entityType: 'review',
-      entityId: review._id,
-      entityLabel,
       before,
       after: after ? { ...after.toObject(), ...noteSnapshot } : note ? noteSnapshot : null,
+      actorId,
     },
     session,
   );
   return after;
+}
+
+/** Restaura una reseña eliminada por la moderación: vuelve a verse y a contar (V3, FR-027). */
+export async function restoreReview(reviewId, actorId, session) {
+  const review = await Review.findById(reviewId).session(session);
+  if (!review) throw notFound('La reseña ya no existe. Puede que se retirara su libro');
+  if (review.status !== 'removed') {
+    throw new HttpError(
+      409,
+      'NOT_REMOVED',
+      'Solo se puede restaurar una reseña eliminada por la moderación',
+    );
+  }
+  const before = review.toObject();
+  review.set({ status: 'visible', removed_at: null, removed_by: null, ...NOT_HIDDEN });
+  await review.save({ session });
+  await recomputeBookRating(review.book_id, session);
+  await auditReview(review, { action: 'restore', before, after: review, actorId }, session);
+  return review;
 }
 
 /** Descarta un reporte pendiente: la reseña no cambia (US7 escenario 6). */

@@ -89,13 +89,26 @@ describe('ReportsPage', () => {
     expect(service.listReports).toHaveBeenCalledTimes(2);
   });
 
-  it('elimina con un aviso de que no se puede deshacer, y descarta un reporte', async () => {
+  it('la que ya borró su autor se elimina con el aviso de que no se puede deshacer', async () => {
+    service.listReports.mockResolvedValue(page([report({}, { status: 'deleted', comment: null })]));
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: /^Eliminar definitivamente: / }));
     const dialog = screen.getByRole('dialog', { name: '¿Eliminar esta reseña definitivamente?' });
     expect(within(dialog).getByText(/no se podrán recuperar/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Eliminar definitivamente' }));
+  });
+
+  it('elimina diciendo que se puede restaurar (V3), y descarta un reporte', async () => {
+    renderPage();
+    const user = userEvent.setup();
+    expect(screen.getByRole('link', { name: 'Reseñas eliminadas' })).toHaveAttribute(
+      'href',
+      '/admin/reviews/removed',
+    );
+    await user.click(await screen.findByRole('button', { name: /^Eliminar reseña: / }));
+    const dialog = screen.getByRole('dialog', { name: '¿Eliminar esta reseña?' });
+    expect(within(dialog).getByText(/podrás restaurarla/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar reseña' }));
     expect(service.moderateReview).toHaveBeenCalledWith('r1', 'delete', '');
 
     await user.click(await screen.findByRole('button', { name: /^Descartar el reporte de / }));
@@ -154,7 +167,7 @@ describe('ReportsPage', () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: /^Volver a mostrar: / }));
-    expect(screen.getByRole('button', { name: /^Eliminar definitivamente: / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Eliminar reseña: / })).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /^Descartar el reporte de / }),
     ).not.toBeInTheDocument();

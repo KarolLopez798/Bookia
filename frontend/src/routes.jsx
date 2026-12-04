@@ -42,6 +42,18 @@ export const routes = [
       { path: 'login', ...lazyPage(() => import('./pages/LoginPage.jsx'), 'LoginPage') },
       { path: 'register', ...lazyPage(() => import('./pages/RegisterPage.jsx'), 'RegisterPage') },
       {
+        path: 'forgotPassword',
+        ...lazyPage(() => import('./pages/ForgotPasswordPage.jsx'), 'ForgotPasswordPage'),
+      },
+      {
+        path: 'resetPassword/:token',
+        ...lazyPage(() => import('./pages/ResetPasswordPage.jsx'), 'ResetPasswordPage'),
+      },
+      {
+        path: 'verifyEmail/:token',
+        ...lazyPage(() => import('./pages/VerifyEmailPage.jsx'), 'VerifyEmailPage'),
+      },
+      {
         element: <RequireRole roles={['user']} />,
         children: [
           { path: 'me', ...lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage') },
@@ -132,6 +144,10 @@ export const routes = [
             ...lazyPage(() => import('./pages/admin/AdminStoresPage.jsx'), 'AdminStoresPage'),
           },
           {
+            path: 'users',
+            ...lazyPage(() => import('./pages/admin/AdminUsersPage.jsx'), 'AdminUsersPage'),
+          },
+          {
             path: 'applications',
             ...lazyPage(() => import('./pages/admin/ApplicationsPage.jsx'), 'ApplicationsPage'),
           },
@@ -142,6 +158,10 @@ export const routes = [
           {
             path: 'reports',
             ...lazyPage(() => import('./pages/admin/ReportsPage.jsx'), 'ReportsPage'),
+          },
+          {
+            path: 'reviews/removed',
+            ...lazyPage(() => import('./pages/admin/RemovedReviewsPage.jsx'), 'RemovedReviewsPage'),
           },
           {
             path: 'reviews',

@@ -18,6 +18,8 @@ export const CLOSE_REASON_LABELS = {
   pickup_expired: 'No se recogió dentro del plazo',
   book_removed: 'El libro se retiró del catálogo',
   store_removed: 'La librería ya no está en Bookia',
+  account_deactivated: 'Se desactivó la cuenta del lector',
+  account_role_changed: 'La cuenta del lector ya no puede reservar',
   picked_up: 'Recogida en la librería',
 };
 

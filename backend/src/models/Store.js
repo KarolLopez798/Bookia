@@ -1,6 +1,7 @@
 // Librería (establecimiento) donde se puede conseguir un libro (FR-019 a FR-025, FR-036)
 import mongoose from 'mongoose';
 import { ENV } from '../config/env.js';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { TIMESTAMPS, isInteger, jsonOptions } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -61,5 +62,7 @@ storeSchema.index(
 // T098: una igualdad sobre owner_user_id no activa el índice parcial anterior (su filtro es
 // $type: 'objectId'); loadOwnStore busca la tienda de la sesión en cada petición de librería
 storeSchema.index({ owner_user_id: 1 }, { name: 'owner_user_id_lookup' });
+
+storeSchema.plugin(ownerPolicy, { owners: { owner_user_id: 'userId' }, publicRead: true });
 
 export const Store = mongoose.model('Store', storeSchema, 'stores');

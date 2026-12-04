@@ -5,7 +5,12 @@ import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 export const SEARCH_DEBOUNCE_MS = 300;
 const MAX_SEARCH_LENGTH = 100; // límite de q en la API
 
-export function SearchBar({ value, onSearch, label = 'Buscar por título o autor' }) {
+export function SearchBar({
+  value,
+  onSearch,
+  label = 'Buscar por título o autor',
+  placeholder = 'Ej. Cien años, Rulfo…',
+}) {
   const id = useId();
   const [text, setText] = useState(value);
 
@@ -35,7 +40,7 @@ export function SearchBar({ value, onSearch, label = 'Buscar por título o autor
           type="search"
           value={text}
           maxLength={MAX_SEARCH_LENGTH}
-          placeholder="Ej. Cien años, Rulfo…"
+          placeholder={placeholder}
           onChange={(event) => setText(event.target.value)}
           className="min-w-0 flex-1 bg-transparent text-ink outline-none"
         />

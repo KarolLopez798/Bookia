@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { NotificationSettings } from '../components/NotificationSettings.jsx';
 import { Toast } from '../components/Toast.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useToast } from '../hooks/useToast.js';
@@ -157,7 +158,14 @@ export function ProfilePage() {
           <dt className="font-bold">Nombre</dt>
           <dd>{user.name}</dd>
           <dt className="font-bold">Correo</dt>
-          <dd className="break-all">{user.email}</dd>
+          <dd className="break-all">
+            {user.email}
+            {user.email_verified === false && (
+              <span className="ml-2 rounded-full bg-warn-bg px-2.5 py-0.5 text-sm font-bold whitespace-nowrap text-warn-fg">
+                Sin confirmar
+              </span>
+            )}
+          </dd>
           <dt className="font-bold">Tipo de cuenta</dt>
           <dd>{ROLE_LABELS[user.role] ?? user.role}</dd>
         </dl>
@@ -197,6 +205,8 @@ export function ProfilePage() {
         <NameForm key={user.name} user={user} onSaved={handleSaved} />
         <PasswordForm onSaved={handleSaved} />
       </div>
+
+      <NotificationSettings email={user.email} onSaved={toast.show} className={CARD} />
 
       <Toast message={toast.message} onDismiss={toast.dismiss} />
     </div>

@@ -13,6 +13,7 @@ vi.mock('../../../src/services/transaction.js', () => ({
 }));
 vi.mock('../../../src/utils/pagination.js', () => ({ paginate: vi.fn() }));
 
+const { Reservation } = await import('../../../src/models/Reservation.js');
 const service = await import('../../../src/services/reservationService.js');
 const { paginate } = await import('../../../src/utils/pagination.js');
 const reader = await import('../../../src/controllers/reservationsController.js');
@@ -114,7 +115,10 @@ describe('myStoreReservationsController (librería)', () => {
   });
 
   it('lista las de su tienda con el nombre del lector, después de vencer las caducadas', async () => {
-    paginate.mockResolvedValue(page([reservation({ user_id: { _id: 'u1', name: 'Ana' } })]));
+    paginate.mockResolvedValue(page([reservation()]));
+    const populate = vi.spyOn(Reservation, 'populate').mockImplementation(async ([item]) => {
+      item.user_id = { _id: 'u1', name: 'Ana' };
+    });
     const res = mockRes();
     await store.listStoreReservations(
       { store: { _id: 's1' }, validated: { query: { page: 1, limit: 20 } } },
@@ -123,6 +127,8 @@ describe('myStoreReservationsController (librería)', () => {
     expect(service.expireAllOverdue).toHaveBeenCalledWith({ store_id: 's1' });
     expect(paginate.mock.calls[0][1]).toEqual({ store_id: 's1' });
     expect(res.json.mock.calls[0][0].items[0].reader).toEqual({ name: 'Ana' });
+    // Solo el nombre: la librería no ve el correo
+    expect(populate.mock.calls[0][1]).toEqual({ path: 'user_id', select: 'name' });
   });
 
   it('cada acción usa la tienda de la sesión; la recogida no exige tienda activa', async () => {

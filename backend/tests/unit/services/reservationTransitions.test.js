@@ -123,6 +123,7 @@ describe('avisos (FR-034)', () => {
     expect(targets('user_cancelled')).toEqual(['store:reservation_cancelled']);
     expect(targets('book_removed')).toEqual(['reader:reservation_cancelled']);
     expect(targets('store_removed')).toEqual(['reader:reservation_cancelled']);
+    expect(targets('account_deactivated')).toEqual(['store:reservation_cancelled']);
     expect(targets('pending_expired')).toEqual([
       'reader:reservation_expired',
       'store:reservation_expired',

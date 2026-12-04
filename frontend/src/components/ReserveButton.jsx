@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { createReservation } from '../services/reservationsService.js';
 import { formatPrice } from '../utils/formatPrice.js';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
+import { EmailVerificationNotice, needsVerification } from './EmailVerificationNotice.jsx';
 
 const ACTION = 'btn btn-primary';
 
@@ -27,6 +28,7 @@ export function ReserveButton({ book, offer, currency }) {
     );
   }
   if (user.role !== 'user') return null;
+  if (needsVerification(user)) return <EmailVerificationNotice action="reservar" />;
   if (sent) {
     return (
       <p role="status" className="flex items-center gap-1.5 text-[15px] font-semibold text-ok-fg">

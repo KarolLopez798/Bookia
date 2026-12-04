@@ -1,5 +1,6 @@
 // Disponibilidad de un libro en un establecimiento: stock y precio propio (FR-019, FR-020)
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { MAX_PRICE_CENTS, MAX_STOCK } from './limits.js';
 import { TIMESTAMPS, isInteger } from './schemaOptions.js';
 
@@ -72,6 +73,8 @@ storeBookSchema.pre('validate', function checkReservedCount() {
 
 storeBookSchema.index({ store_id: 1, book_id: 1 }, { unique: true });
 storeBookSchema.index({ book_id: 1 });
+
+storeBookSchema.plugin(ownerPolicy, { owners: { store_id: 'storeId' }, publicRead: true });
 
 export const StoreBook = mongoose.model('StoreBook', storeBookSchema, 'store_books');
 

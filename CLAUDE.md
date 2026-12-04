@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Estado del proyecto
 
 - **Bookia V2** (`specs/002-bookia-v2/`) está completa: las ocho historias (M1 a M6), la fase 7b de ajustes y el cierre de M7. El estado tarea a tarea está en `specs/002-bookia-v2/tasks.md` y la validación, con las propuestas de accesibilidad pendientes de decisión, en `checklists/validation.md`. La feature `001-book-catalog-stores` (MVP de V1) queda como histórico.
+- **Bookia V3** (`specs/003-bookia-v3/`) está implementada: N1 a N3 y N5 a N10 (N4, el inicio de sesión con Google, se retiró). Lo que depende del usuario está en `specs/003-bookia-v3/checklists/validation.md`. Sus contratos y su modelo de datos describen solo los cambios sobre V2.
 - Repositorio git en este directorio, subido a GitHub (`KarolLopez798/Bookia`, privado). Desde el 2026-10-26 `main` contiene la V2 (avance rápido desde `002-bookia-v2`, que se conserva). El CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta lint, pruebas, licencias y build en cada push y pull request. `backend/.env` contiene credenciales: nunca se versiona.
 - La base real de Atlas (`bookia`) está migrada a V2 desde el 2026-10-26; el respaldo previo está en `bookia_v1_backup` (ver `checklists/validation.md` § 6). Ninguna escritura en Atlas sin autorización expresa del usuario.
 - Las pruebas del backend se lanzan desde `bookia/` (`npm test -w backend -- <archivos>`): `mongodb-memory-server` busca su binario según `INIT_CWD`, y lanzarlas desde `backend/` descarga otro. Una ejecución parcial sale con código 1 por los umbrales de cobertura globales: mira el número de pruebas.
@@ -23,6 +24,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Lee estos archivos en lugar de fiarte de resúmenes, incluido este.
 
+## Seguridad de los datos (V3)
+
+- `backend/src/security/ownerPolicy.js` limita cada operación de Mongoose a los datos de quien hace la petición. Todo modelo nuevo con dueño declara su regla con `schema.plugin(ownerPolicy, …)`; una prueba falla si falta.
+- Una operación que necesite datos de varios dueños se envuelve en `runAsSystem('motivo', fn)` y se añade a la lista aprobada de `tests/unit/security/requestContext.test.js`. Úsalo solo en lo imprescindible.
+- No uses `Model.collection` fuera de `scripts/` (ESLint lo prohíbe) ni `$lookup` sobre colecciones con dueño: las dos cosas se saltan la regla.
+
 ## Flujo Spec Kit
 
 - Integración `claude` con scripts PowerShell (`.specify/scripts/powershell/*.ps1`). Las skills están en `.claude/skills/speckit-*`; las plantillas, en `.specify/templates/`.
@@ -35,6 +42,6 @@ Lee estos archivos en lugar de fiarte de resúmenes, incluido este.
 Definidos en `specs/002-bookia-v2/plan.md` (y, para la base, en `specs/001-book-catalog-stores/plan.md`). Detalles de uso en `README.md`.
 
 - Monorepo con workspaces de npm: `backend/` (Express 5 + Mongoose 8, ESM) y `frontend/` (React 19 + Vite 8 + React Router 7 en modo *data* + Tailwind 4 + iconos Phosphor *duotone*).
-- Comandos desde `bookia/`: `npm install`, `npm run db:check`, `npm run seed`, `npm run seed:demo`, `npm run dev` (API en :3000 y SPA en :5173), `npm run dev:api`, `npm run dev:web`, `npm run dev:memory` (base en memoria con datos de demostración, sin Atlas), `npm run migrate:v2` (simula; `-- --apply` escribe), `npm run covers:fill` (portadas de Open Library; simula, `-- --apply` escribe), `npm run build`, `npm run lint`, `npm test` y `npm run licenses`.
+- Comandos desde `bookia/`: `npm install`, `npm run db:check`, `npm run seed`, `npm run seed:demo`, `npm run dev` (API en :3000 y SPA en :5173), `npm run dev:api`, `npm run dev:web`, `npm run dev:memory` (base en memoria con datos de demostración, sin Atlas), `npm run migrate:v2` y `npm run migrate:v3` (simulan; `-- --apply` escribe), `npm run demo:purge` y `npm run stores:rename` (datos de demostración; simulan), `npm run covers:fill` (portadas de Open Library; simula, `-- --apply` escribe), `npm run build`, `npm run lint`, `npm test` y `npm run licenses`.
 - MongoDB tiene que ser un *replica set* (las reservas y la auditoría usan transacciones); las pruebas usan `MongoMemoryReplSet`.
-- La API usa campos JSON en `snake_case` y rutas en `camelCase`. El contrato está en `specs/002-bookia-v2/contracts/`.
+- La API usa campos JSON en `snake_case` y rutas en `camelCase`. El contrato está en `specs/002-bookia-v2/contracts/`, con los cambios de V3 en `specs/003-bookia-v3/contracts/`.

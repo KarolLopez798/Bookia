@@ -19,6 +19,9 @@ export const updateReview = (id, changes) =>
 
 export const deleteReview = (id) => apiRequest(reviewPath(id), { method: 'DELETE' });
 
+/** Recupera una reseña propia borrada hace menos de 30 días (V3). */
+export const recoverReview = (id) => apiRequest(`${reviewPath(id)}/recover`, { method: 'POST' });
+
 /** Reporte de una reseña ajena: {reason, description?} (FR-047). */
 export const reportReview = (id, { reason, description }) =>
   apiRequest(`${reviewPath(id)}/reports`, { method: 'POST', body: { reason, description } });

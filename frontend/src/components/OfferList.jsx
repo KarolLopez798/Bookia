@@ -3,6 +3,7 @@
 import { ClockIcon, MapPinIcon, PhoneIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { formatPrice } from '../utils/formatPrice.js';
 import { AvailabilityBadge } from './AvailabilityBadge.jsx';
+import { MapLinks } from './MapLinks.jsx';
 import { ReserveButton } from './ReserveButton.jsx';
 
 const CONDITION_LABELS = { new: 'Nuevo', used: 'Usado' };
@@ -41,6 +42,7 @@ export function OfferList({ offers, currency, book }) {
               <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
                 <h3 className="text-[17px] font-bold">{offer.store_name}</h3>
                 <InfoLine icon={MapPinIcon}>{offer.address}</InfoLine>
+                <MapLinks address={offer.address} storeName={offer.store_name} />
                 <InfoLine icon={ClockIcon}>{offer.opening_hours}</InfoLine>
                 {offer.phone && <InfoLine icon={PhoneIcon}>{offer.phone}</InfoLine>}
                 <span className="text-sm">

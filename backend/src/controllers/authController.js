@@ -3,6 +3,9 @@ import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { ENV } from '../config/env.js';
 import { User, toUserMe } from '../models/User.js';
+import { requestAccountMail } from '../services/accountTokenService.js';
+import { runInTransaction } from '../services/transaction.js';
+import { asSystem } from '../security/requestContext.js';
 import { loadUserMe } from '../utils/userMe.js';
 import { HttpError } from '../utils/httpError.js';
 import { clearSessionCookie, setSessionCookie } from '../utils/sessionCookie.js';
@@ -36,16 +39,24 @@ async function registerFailedLogin(userId) {
   }
 }
 
-export async function register(req, res) {
+// Registrarse e iniciar sesión buscan o crean una cuenta cuando todavía no hay identidad
+export const register = asSystem('registro', async (req, res) => {
   const { name, email, password } = req.validated.body;
   const password_hash = await bcrypt.hash(password, ENV.BCRYPT_ROUNDS);
   // El rol siempre es lector, sea cual sea el contenido de la petición (FR-001)
-  const user = await User.create({ name, email, password_hash, role: 'user' });
+  const user = await runInTransaction(async (session) => {
+    const [created] = await User.create([{ name, email, password_hash, role: 'user' }], {
+      session,
+    });
+    // V3: el correo con el enlace para confirmar la dirección (FR-012)
+    await requestAccountMail(created._id, 'email_verification', session);
+    return created;
+  });
   setSessionCookie(res, user);
   res.status(201).json(toUserMe(user));
-}
+});
 
-export async function login(req, res) {
+export const login = asSystem('inicio de sesión', async (req, res) => {
   const { email, password } = req.validated.body;
   const user = await User.findOne({ email }).select('+password_hash');
   const locked = Boolean(user?.locked_until && user.locked_until > new Date());
@@ -66,7 +77,7 @@ export async function login(req, res) {
   }
   setSessionCookie(res, user);
   res.json(await loadUserMe(user));
-}
+});
 
 export function logout(_req, res) {
   clearSessionCookie(res);

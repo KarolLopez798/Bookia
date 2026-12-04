@@ -29,6 +29,20 @@ export default [
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // El controlador nativo se salta las reglas de propiedad (V3, research V3-R11)
+  {
+    files: ['backend/src/**/*.js'],
+    ignores: ['backend/src/scripts/**', 'backend/src/services/coverStorage.js'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          property: 'collection',
+          message: 'Usa el modelo: Model.collection no pasa por ownerPolicy.',
+        },
+      ],
+    },
+  },
   // SPA de React: JSX, globales del navegador y reglas de los hooks
   {
     files: ['frontend/src/**/*.{js,jsx}', 'frontend/tests/**/*.{js,jsx}'],
@@ -45,6 +59,11 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
     },
+  },
+  // Service worker de los avisos push: se sirve tal cual, sin pasar por Vite
+  {
+    files: ['frontend/public/sw.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } },
   },
   prettier,
 ];

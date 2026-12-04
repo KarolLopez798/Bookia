@@ -10,7 +10,11 @@
     "seed:demo": "node src/scripts/seedDemo.js",
     "db:check": "node src/scripts/checkDb.js",
     "migrate:v2": "node src/scripts/migrateV2.js",
+    "migrate:v3": "node src/scripts/migrateV3.js",
+    "demo:purge": "node src/scripts/demoPurge.js",
+    "stores:rename": "node src/scripts/renameDemoStores.js",
     "covers:fill": "node src/scripts/fillCovers.js",
+    "vapid:keys": "node src/scripts/vapidKeys.js",
     "test": "vitest run --coverage",
     "test:watch": "vitest"
   },

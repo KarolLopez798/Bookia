@@ -10,6 +10,7 @@ const reviews = vi.hoisted(() => ({
   listMyReviews: vi.fn(),
   updateReview: vi.fn(),
   deleteReview: vi.fn(),
+  recoverReview: vi.fn(),
 }));
 vi.mock('../../src/services/reviewsService.js', () => reviews);
 
@@ -114,12 +115,34 @@ describe('MyReviewsPage', () => {
     await user.click(within(itemOf('Me gustó mucho')).getByRole('button', { name: 'Borrar' }));
 
     const dialog = screen.getByRole('dialog', { name: '¿Borrar esta reseña?' });
-    expect(within(dialog).getByText(/no se podrá recuperar/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/recuperarla desde esta página/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Borrar reseña' }));
 
     expect(reviews.deleteReview).toHaveBeenCalledWith('r1');
     expect(await screen.findByText('Reseña borrada')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('una borrada solo se puede recuperar, hasta su fecha límite (V3)', async () => {
+    reviews.listMyReviews.mockResolvedValue(
+      page([myReview({ status: 'deleted', recoverable_until: '2026-12-30T10:00:00.000Z' })]),
+    );
+    reviews.recoverReview.mockRejectedValueOnce(
+      new ApiError({ status: 409, code: 'RECOVERY_EXPIRED', message: 'Ya pasaron los 30 días' }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    expect(await screen.findByText('Borrada')).toBeInTheDocument();
+    expect(screen.getByText(/Puedes recuperarla hasta el .*30/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+
+    const recover = { name: 'Recuperar tu reseña de «Aura»' };
+    await user.click(screen.getByRole('button', recover));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ya pasaron los 30 días');
+    reviews.listMyReviews.mockResolvedValue(page([myReview()]));
+    await user.click(screen.getByRole('button', recover));
+    expect(await screen.findByText('Reseña recuperada')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 
   it('si el borrado falla, lo dice dentro del diálogo', async () => {

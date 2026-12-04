@@ -147,6 +147,8 @@ describe('updateBook y getBookDeletionImpact', () => {
       reviews: 4,
     });
     // Las reseñas borradas por su autor no cuentan (FR-044)
-    expect(Review.countDocuments.mock.calls[0][0].status).toMatchObject({ $ne: 'deleted' });
+    expect(Review.countDocuments.mock.calls[0][0].status).toMatchObject({
+      $in: ['visible', 'hidden'],
+    });
   });
 });

@@ -11,7 +11,13 @@ vi.mock('../../../src/utils/sessionCookie.js', () => ({
   clearSessionCookie: vi.fn(),
 }));
 
+vi.mock('../../../src/services/transaction.js', () => ({
+  runInTransaction: (fn) => fn('session'),
+}));
+vi.mock('../../../src/services/accountTokenService.js', () => ({ requestAccountMail: vi.fn() }));
+
 const bcrypt = (await import('bcrypt')).default;
+const { requestAccountMail } = await import('../../../src/services/accountTokenService.js');
 const { User } = await import('../../../src/models/User.js');
 const { setSessionCookie } = await import('../../../src/utils/sessionCookie.js');
 const { login, register, MAX_FAILED_LOGINS } =
@@ -30,14 +36,16 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('register', () => {
   it('crea siempre un lector aunque el cuerpo traiga otro rol', async () => {
-    User.create.mockResolvedValue({ _id: 'u1', role: 'user' });
+    User.create.mockResolvedValue([{ _id: 'u1', role: 'user' }]);
     const res = mockRes();
     await register(
       { validated: { body: { name: 'A', email: 'a@b.dev', password: 'x', role: 'admin' } } },
       res,
     );
-    expect(User.create).toHaveBeenCalledWith(expect.objectContaining({ role: 'user' }));
-    expect(User.create.mock.calls[0][0]).not.toHaveProperty('password');
+    const [[fields]] = User.create.mock.calls[0];
+    expect(fields).toMatchObject({ role: 'user' });
+    expect(fields).not.toHaveProperty('password');
+    expect(requestAccountMail).toHaveBeenCalledWith('u1', 'email_verification', 'session');
     expect(res.status).toHaveBeenCalledWith(201);
     expect(setSessionCookie).toHaveBeenCalledOnce();
   });

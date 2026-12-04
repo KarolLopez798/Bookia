@@ -18,6 +18,9 @@ vi.mock('../../../src/services/storeLifecycleService.js', () => ({
   suspendStore: vi.fn(),
   activateStore: vi.fn(),
 }));
+vi.mock('../../../src/services/userAdminService.js', () => ({
+  assertStoreOwnerEnabled: vi.fn(),
+}));
 
 const { Store } = await import('../../../src/models/Store.js');
 const { StoreBook } = await import('../../../src/models/StoreBook.js');

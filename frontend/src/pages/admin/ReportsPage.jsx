@@ -2,7 +2,7 @@
 // pendientes, de la más antigua a la más reciente, y las decisiones con confirmación y una nota
 // opcional. Ocultar, volver a mostrar o eliminar resuelven todos los reportes de la reseña
 import { useCallback, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
@@ -38,10 +38,18 @@ const DECISIONS = {
     done: 'Reseña visible de nuevo',
   },
   delete: {
+    title: '¿Eliminar esta reseña?',
+    confirm: 'Eliminar reseña',
+    tone: 'danger',
+    text: 'Dejará de mostrarse y de contar, también para su autor. Si te equivocas, podrás restaurarla en «Reseñas eliminadas».',
+    done: 'Reseña eliminada',
+  },
+  // La que ya borró su autor (V3): nadie puede restaurarla por él
+  deleteForever: {
     title: '¿Eliminar esta reseña definitivamente?',
     confirm: 'Eliminar definitivamente',
     tone: 'danger',
-    text: 'La reseña y todos sus reportes desaparecerán y no se podrán recuperar. El registro guardará la decisión sin el texto de la reseña.',
+    text: 'Su autor ya la borró. La reseña y todos sus reportes desaparecerán y no se podrán recuperar.',
     done: 'Reseña eliminada',
   },
   dismiss: {
@@ -52,6 +60,9 @@ const DECISIONS = {
     done: 'Reporte descartado',
   },
 };
+
+const ruleOf = ({ action, report }) =>
+  DECISIONS[action === 'delete' && report.review.status === 'deleted' ? 'deleteForever' : action];
 
 export function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,7 +83,7 @@ export function ReportsPage() {
       if (action === 'dismiss') await dismissReport(report.id, note.trim());
       else await moderateReview(report.review.id, action, note.trim());
       setDecision(null);
-      toast.show(DECISIONS[action].done);
+      toast.show(ruleOf(decision).done);
       if (data.items.length === 1 && page > 1) setPage(page - 1);
       else reload();
     } catch (decisionError) {
@@ -80,10 +91,15 @@ export function ReportsPage() {
     }
   }
 
-  const rule = decision && DECISIONS[decision.action];
+  const rule = decision && ruleOf(decision);
   return (
     <div className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-9 pb-16 sm:px-6">
-      <h1 className="font-display text-[40px] leading-tight font-medium">Reportes de reseñas</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[40px] leading-tight font-medium">Reportes de reseñas</h1>
+        <Link to="/admin/reviews/removed" className="btn btn-secondary">
+          Reseñas eliminadas
+        </Link>
+      </div>
       <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
           <button

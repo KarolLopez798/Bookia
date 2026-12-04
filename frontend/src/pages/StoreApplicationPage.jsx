@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeftIcon, CheckCircleIcon, HourglassIcon, XCircleIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import {
+  EmailVerificationNotice,
+  needsVerification,
+} from '../components/EmailVerificationNotice.jsx';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { CheckAddressLink } from '../components/MapLinks.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { createApplication, listMyApplications } from '../services/storeApplicationsService.js';
 import { apiFieldErrors } from '../utils/accountForms.js';
 import { formatDateTime } from '../utils/formatDate.js';
@@ -96,6 +102,7 @@ function ApplicationForm({ onSent }) {
         onChange={setField('address')}
         error={errors.address}
       />
+      <CheckAddressLink address={values.address} />
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           label="Horario *"
@@ -133,6 +140,7 @@ function ApplicationForm({ onSent }) {
 }
 
 export function StoreApplicationPage() {
+  const { user } = useAuth();
   const [applications, setApplications] = useState(null);
   const [error, setError] = useState(null);
 
@@ -186,6 +194,8 @@ export function StoreApplicationPage() {
             <p className="text-[15px] text-muted">
               Tienes una solicitud pendiente. Podrás enviar otra si se rechaza.
             </p>
+          ) : needsVerification(user) ? (
+            <EmailVerificationNotice action="solicitar una cuenta de librería" />
           ) : (
             <ApplicationForm onSent={load} />
           )}

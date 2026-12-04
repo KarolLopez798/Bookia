@@ -61,6 +61,13 @@ const navLabels = () =>
 describe('NavBar', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('el pie avisa de que las existencias y los precios son de ejemplo', async () => {
+    renderNav(null);
+    expect(await screen.findByRole('contentinfo')).toHaveTextContent(
+      /existencias y los precios.*de ejemplo/,
+    );
+  });
+
   it('el visitante ve Inicio, Categorías, Catálogo, los rankings, Iniciar sesión y Crear cuenta', async () => {
     renderNav(null);
     expect(await screen.findByRole('link', { name: 'Crear cuenta' })).toBeInTheDocument();

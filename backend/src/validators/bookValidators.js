@@ -89,20 +89,26 @@ const bookFields = {
   isbn: isbnSchema.nullable().optional(),
   price_cents: priceCentsSchema.nullable().optional(),
   cover_url: coverUrlSchema.nullable().optional(),
+  // V3: id que devolvió POST /covers
+  cover_file_id: objectIdSchema.nullable().optional(),
   description: z.string().trim().max(5000).optional(),
   publisher_id: objectIdSchema.nullable().optional(),
   publication_year: publicationYearSchema.optional(),
 };
 
+const oneCover = [
+  ({ cover_url, cover_file_id }) => !(cover_url && cover_file_id),
+  { message: 'Elige una imagen subida o una dirección, no las dos', path: ['cover_url'] },
+];
+
 // confirm_distinct: la persona confirma que no es ninguno de los posibles duplicados (FR-016)
-export const createBookSchema = z.strictObject({
-  ...bookFields,
-  confirm_distinct: z.boolean().optional(),
-});
+export const createBookSchema = z
+  .strictObject({ ...bookFields, confirm_distinct: z.boolean().optional() })
+  .refine(...oneCover);
 
 // En PATCH, null quita los opcionales (ISBN, precio de referencia, portada, editorial y año)
 export const updateBookSchema = atLeastOneField(
   z
     .strictObject({ ...bookFields, publication_year: publicationYearSchema.nullable().optional() })
     .partial(),
-);
+).refine(...oneCover);

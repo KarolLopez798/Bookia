@@ -53,6 +53,12 @@ function renderButton({ user = userWith('user'), targets = [offer()] } = {}) {
   return router;
 }
 
+it('con el correo sin confirmar explica por qué no se puede reservar (V3)', async () => {
+  renderButton({ user: { ...userWith('user'), email_verified: false } });
+  expect(await screen.findByText('Confirma tu correo para reservar.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Reservar/ })).not.toBeInTheDocument();
+});
+
 describe('ReserveButton', () => {
   beforeEach(() => {
     vi.clearAllMocks();

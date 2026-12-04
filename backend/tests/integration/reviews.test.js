@@ -145,7 +145,7 @@ describe('historial y promedio con la última reseña de cada lector', () => {
     ]);
   });
 
-  it('borrar la vigente vuelve a contar la anterior; el borrado es definitivo', async () => {
+  it('borrar la vigente vuelve a contar la anterior', async () => {
     const book = await createBook();
     const cookie = await loginAs(app, await createReader());
     const old = await publish(book, cookie, { rating: 2, comment: 'Antigua' });
@@ -158,7 +158,7 @@ describe('historial y promedio con la última reseña de cada lector', () => {
     expect(list.body.items.map(({ id, is_current }) => [id, is_current])).toEqual([
       [old.body.id, true],
     ]);
-    // No se puede restaurar, editar ni volver a borrar
+    // No se puede editar ni volver a borrar (recuperarla: reviewRestore.test.js)
     expect((await erase(current.body.id, cookie)).status).toBe(404);
     expect((await edit(current.body.id, cookie, { rating: 4 })).status).toBe(404);
 
@@ -215,7 +215,7 @@ describe('GET /api/books/:id/reviews', () => {
 });
 
 describe('GET /api/reviews/mine', () => {
-  it('lista las propias visibles y ocultas con el libro y su estado, sin las borradas', async () => {
+  it('lista las propias visibles, ocultas y recuperables con el libro y su estado', async () => {
     const [aura, zorba] = [await createBook({ title: 'Aura' }), await createBook()];
     const cookie = await loginAs(app, await createReader());
     const other = await loginAs(app, await createReader());
@@ -228,7 +228,7 @@ describe('GET /api/reviews/mine', () => {
 
     const res = await request(app).get('/api/reviews/mine').set('Cookie', cookie);
     expect(res.status).toBe(200);
-    expect(res.body.total).toBe(2);
+    expect(res.body.total).toBe(3);
     expect(res.body.items).toEqual([
       expect.objectContaining({
         id: visible.body.id,
@@ -237,6 +237,7 @@ describe('GET /api/reviews/mine', () => {
         book: { id: String(aura._id), title: 'Aura' },
         book_id: String(aura._id),
       }),
+      expect.objectContaining({ id: removed.body.id, status: 'deleted', is_current: false }),
       expect.objectContaining({ id: hidden.body.id, status: 'hidden', is_current: false }),
     ]);
   });

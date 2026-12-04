@@ -1,6 +1,5 @@
 // Dominios de portadas permitidos y Content Security Policy (T108; decisión del usuario del
-// 2026-10-24). Sin dependencias: lo usan la API (config/env.js, validadores y helmet) y también
-// frontend/vite.config.js, que inyecta la misma CSP en el index.html de la SPA al compilar.
+// 2026-10-24). Desde V3 la envía Express como cabecera con la página y con la API.
 
 /** Por defecto, solo las portadas de Open Library (las que usa el catálogo de demostración). */
 export const DEFAULT_COVER_HOSTS = 'covers.openlibrary.org';
@@ -73,12 +72,8 @@ export function cspDirectives(hosts) {
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
+    // Nadie puede mostrar Bookia dentro de un marco, y el service worker es solo el propio (V3)
+    'frame-ancestors': ["'none'"],
+    'worker-src': ["'self'"],
   };
-}
-
-/** La CSP como texto, para la etiqueta <meta http-equiv="Content-Security-Policy"> de la SPA. */
-export function cspString(hosts) {
-  return Object.entries(cspDirectives(hosts))
-    .map(([name, values]) => `${name} ${values.join(' ')}`)
-    .join('; ');
 }

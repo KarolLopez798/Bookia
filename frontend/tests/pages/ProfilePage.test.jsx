@@ -14,6 +14,10 @@ const auth = vi.hoisted(() => ({
   changePassword: vi.fn(),
 }));
 vi.mock('../../src/services/authService.js', () => auth);
+// La sección «Avisos» tiene sus propias pruebas (NotificationSettings.test.jsx)
+vi.mock('../../src/components/NotificationSettings.jsx', () => ({
+  NotificationSettings: () => null,
+}));
 
 const READER = { id: '1', name: 'Ana', email: 'ana@ejemplo.com', role: 'user', store: null };
 

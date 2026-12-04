@@ -33,16 +33,20 @@ async function readJson(response) {
   }
 }
 
-/** Hace una petición a la API y devuelve el JSON, o null si la respuesta es 204. */
-export async function apiRequest(path, { method = 'GET', body, query } = {}) {
+/**
+ * Hace una petición a la API y devuelve el JSON, o null si la respuesta es 204. `file` envía un
+ * archivo (Blob) tal cual, con su tipo, en lugar de un cuerpo JSON.
+ */
+export async function apiRequest(path, { method = 'GET', body, file, query } = {}) {
   const hasBody = body !== undefined;
+  const jsonHeaders = hasBody ? { 'Content-Type': 'application/json' } : undefined;
   let response;
   try {
     response = await fetch(buildUrl(path, query), {
       method,
       credentials: 'include',
-      headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
-      body: hasBody ? JSON.stringify(body) : undefined,
+      headers: file ? { 'Content-Type': file.type } : jsonHeaders,
+      body: file ?? (hasBody ? JSON.stringify(body) : undefined),
     });
   } catch {
     throw new ApiError({

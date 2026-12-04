@@ -22,11 +22,9 @@ const AUDIT_ENTRIES = 20_000;
 const REQUESTS_PER_ENDPOINT = 10;
 const MEDIAN_LIMIT_MS = 200;
 
-const { ObjectId } = mongoose.Types;
-const oid = () => new ObjectId();
+const oid = () => new mongoose.Types.ObjectId();
 const DAY_MS = 24 * 60 * 60 * 1000;
-const cookies = {};
-const ids = {};
+const [cookies, ids] = [{}, {}];
 
 /** Inserta en lotes con el driver nativo: miles de documentos sin el coste de validar cada uno. */
 async function bulkInsert(collection, docs, batch = 5_000) {
@@ -35,6 +33,14 @@ async function bulkInsert(collection, docs, batch = 5_000) {
       .collection(collection)
       .insertMany(docs.slice(start, start + batch));
   }
+}
+
+// Casi todas visibles; algunas ocultas, eliminadas o borradas
+function reviewStatus(i, now) {
+  if (i % 13 === 0) return { status: 'hidden' };
+  if (i % 17 === 0) return { status: 'removed', removed_at: new Date(now - i * 1_000) };
+  if (i % 19 === 0) return { status: 'deleted', deleted_at: new Date(now - i * 1_000) };
+  return { status: 'visible' };
 }
 
 async function seedVolume() {
@@ -150,7 +156,7 @@ async function seedVolume() {
     author_name: 'Lector',
     rating: 1 + (i % 5),
     comment: `Reseña ${i}`,
-    status: i % 13 === 0 ? 'hidden' : 'visible',
+    ...reviewStatus(i, now),
     edited_at: null,
     created_at: new Date(now - i * 10_000),
     updated_at: new Date(now - i * 10_000),
@@ -220,6 +226,13 @@ beforeAll(async () => {
     ['/api/auditLogs', {}, 'admin'],
     ['/api/auditLogs', { entity_type: 'reservation' }, 'admin'],
     ['/api/admin/reviewStats', { sort: 'rating' }, 'admin'],
+    ['/api/favorites', {}, 'reader'],
+    ['/api/notifications', {}, 'reader'],
+    ['/api/reviews/mine', {}, 'reader'],
+    ['/api/me/notificationSettings', {}, 'reader'],
+    ['/api/admin/users', {}, 'admin'],
+    ['/api/admin/users', { role: 'user', status: 'active' }, 'admin'],
+    ['/api/admin/reviews/removed', {}, 'admin'],
   ];
 }, 600_000);
 afterAll(stopDb);

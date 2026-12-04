@@ -63,6 +63,9 @@ export function LoginPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errorsByField.password}
         />
+        <Link to="/forgotPassword" className="self-start text-[15px] font-semibold">
+          ¿Olvidaste tu contraseña?
+        </Link>
 
         <button type="submit" disabled={submitting} className="btn btn-primary">
           {submitting ? 'Entrando…' : 'Entrar'}

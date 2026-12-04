@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { formatDateTime } from '../utils/formatDate.js';
 import { formatPrice } from '../utils/formatPrice.js';
 import { closeReasonLabel } from '../utils/reservationStatusLabel.js';
+import { MapLinks } from './MapLinks.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
 function datesOf(reservation) {
@@ -55,6 +56,10 @@ export function ReservationCard({ reservation, currency, showReader = false, chi
         <MapPinIcon weight="duotone" size={18} className="mt-0.5 flex-none" aria-hidden="true" />
         <span>{reservation.store.address}</span>
       </p>
+      {/* La librería no necesita llegar a su propio local */}
+      {!showReader && (
+        <MapLinks address={reservation.store.address} storeName={reservation.store.name} />
+      )}
       <p className="text-lg font-bold">{formatPrice(reservation.price_cents, currency)}</p>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[15px]">
         {datesOf(reservation).map(([term, value]) => (

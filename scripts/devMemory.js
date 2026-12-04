@@ -19,6 +19,7 @@ process.env.MONGOMS_DOWNLOAD_DIR ??= path.join(
   'mongodb-memory-server',
 );
 const { MongoMemoryReplSet } = await import('mongodb-memory-server');
+const { generateVapidKeys } = await import('../backend/src/services/push/vapid.js');
 
 /** Contraseña de prueba con letras y números (la política del registro). */
 const testPassword = () => `Demo${randomBytes(6).toString('hex')}9`;
@@ -46,6 +47,7 @@ async function main() {
     replSet: { count: 1, storageEngine: 'wiredTiger' },
   });
   const password = process.env.DEV_MEMORY_PASSWORD || testPassword();
+  const vapid = generateVapidKeys();
   const env = {
     ...process.env,
     NODE_ENV: 'development',
@@ -57,6 +59,13 @@ async function main() {
     // La validación manual cambia de cuenta muchas veces: el límite por IP de /api/auth (429) no
     // debe cortarla. El bloqueo de una cuenta tras 5 fallos (FR-004) es otra regla y no cambia
     AUTH_RATE_LIMIT_MAX: '200',
+    // V3: los correos se escriben en esta consola y push usa claves de usar y tirar
+    APP_BASE_URL: 'http://localhost:5173',
+    MAIL_TRANSPORT: 'console',
+    VAPID_PUBLIC_KEY: vapid.publicKey,
+    VAPID_PRIVATE_KEY: vapid.privateKey,
+    VAPID_SUBJECT: 'mailto:demo@bookia.test',
+    OUTBOUND_INTERVAL_MS: '3000',
     ADMIN_NAME: 'Administración Demo',
     ADMIN_EMAIL: 'admin.demo@bookia.test',
     ADMIN_PASSWORD: password,

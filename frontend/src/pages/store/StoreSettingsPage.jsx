@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { FormField } from '../../components/FormField.jsx';
+import { MapLinks } from '../../components/MapLinks.jsx';
 import { StoreSuspendedNotice } from '../../components/StoreSuspendedNotice.jsx';
 import { Toast } from '../../components/Toast.jsx';
 import { useMyStore } from '../../hooks/useMyStore.js';
@@ -53,7 +54,10 @@ function SettingsForm({ store, disabled, onSaved }) {
         <dt className="font-bold">Nombre</dt>
         <dd>{store.name}</dd>
         <dt className="font-bold">Dirección</dt>
-        <dd>{store.address}</dd>
+        <dd className="flex flex-col gap-1">
+          {store.address}
+          <MapLinks address={store.address} storeName={store.name} />
+        </dd>
       </dl>
       <fieldset disabled={disabled} className="flex flex-col gap-5">
         <FormField

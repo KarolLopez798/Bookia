@@ -43,7 +43,8 @@ describe('AdminDashboardPage', () => {
       await within(card('Precios')).findByText('Pendientes: no disponible'),
     ).toBeInTheDocument();
     for (const [name, href] of [
-      ['Reseñas', '/admin/reviews'],
+      ['Reseñas ?Promedio', '/admin/reviews'],
+      ['Reseñas eliminadas', '/admin/reviews/removed'],
       ['Populares', '/admin/popular'],
       ['Registro de acciones', '/admin/audit'],
       ['Libros', '/admin/books'],

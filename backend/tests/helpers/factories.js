@@ -35,6 +35,8 @@ export async function createUser(overrides = {}) {
     name: `Usuario ${n}`,
     email: `usuario${n}@prueba.dev`,
     password_hash: await bcrypt.hash(PASSWORD, 10),
+    // Confirmada por defecto: la mayoría de las pruebas no tratan de la verificación (V3)
+    email_verified_at: new Date(),
     ...overrides,
   });
 }

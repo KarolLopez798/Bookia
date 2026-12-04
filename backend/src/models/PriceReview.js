@@ -2,6 +2,7 @@
 // de alta o al subirlo, y el precio de referencia de un libro que propone. Solo hay una revisión
 // pendiente por oferta o por libro; la decisión del administrador es final
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { MAX_PRICE_CENTS } from './limits.js';
 import { TIMESTAMPS, isInteger } from './schemaOptions.js';
 
@@ -51,5 +52,7 @@ priceReviewSchema.index(
 priceReviewSchema.index({ status: 1, created_at: -1 });
 priceReviewSchema.index({ book_id: 1 });
 priceReviewSchema.index({ store_id: 1 });
+
+priceReviewSchema.plugin(ownerPolicy, { owners: { store_id: 'storeId' } });
 
 export const PriceReview = mongoose.model('PriceReview', priceReviewSchema, 'price_reviews');

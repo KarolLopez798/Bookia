@@ -4,7 +4,7 @@
 import { useId, useState } from 'react';
 import { ArrowLeftIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
-import { useCoverHosts } from '../hooks/useCoverHosts.js';
+
 import { useGenres } from '../hooks/useGenres.js';
 import { createAuthor, listAuthors } from '../services/authorsService.js';
 import { createBook, updateBook } from '../services/booksService.js';
@@ -15,8 +15,8 @@ import {
   bookFormToInput,
   validateBookForm,
 } from '../utils/bookForm.js';
-import { BookCover } from './BookCover.jsx';
 import { BookDuplicatesNotice } from './BookDuplicatesNotice.jsx';
+import { CoverInput } from './CoverInput.jsx';
 import { EntityPicker } from './EntityPicker.jsx';
 import { ErrorMessage } from './ErrorMessage.jsx';
 import { FormField } from './FormField.jsx';
@@ -34,7 +34,7 @@ import { FormField } from './FormField.jsx';
 export function BookForm({ bookId, initialValues, heading, back, onSaved, useLabel, onUse }) {
   const isEdit = Boolean(bookId);
   const genreId = useId();
-  const coverHosts = useCoverHosts();
+
   const { genres, error: genresError } = useGenres();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -42,6 +42,7 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
   const [duplicates, setDuplicates] = useState(null);
   const [existingId, setExistingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const setField = (field) => (event) => setValues({ ...values, [field]: event.target.value });
 
@@ -203,27 +204,14 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
           />
         </div>
 
-        <div className="flex flex-wrap items-start gap-4">
-          <FormField
-            label="Portada (dirección https)"
-            hint={
-              coverHosts.length
-                ? `Opcional. Dominios permitidos: ${coverHosts.join(', ')}.`
-                : 'Opcional.'
-            }
-            type="url"
-            className="min-w-0 flex-[1_1_320px]"
-            maxLength={500}
-            value={values.cover_url}
-            onChange={setField('cover_url')}
-            error={errors.cover_url}
-          />
-          <BookCover
-            book={{ title: values.title || 'el libro', cover_url: values.cover_url.trim() }}
-            key={values.cover_url}
-            className="w-20 flex-none"
-          />
-        </div>
+        <CoverInput
+          title={values.title}
+          fileId={values.cover_file_id}
+          url={values.cover_url}
+          error={errors.cover_url ?? errors.cover_file_id}
+          onChange={(cover) => setValues((current) => ({ ...current, ...cover }))}
+          onBusy={setUploading}
+        />
 
         <FormField
           label="Descripción"
@@ -239,7 +227,7 @@ export function BookForm({ bookId, initialValues, heading, back, onSaved, useLab
           <Link to={back.to} className="btn btn-secondary">
             Cancelar
           </Link>
-          <button type="submit" disabled={submitting} className="btn btn-primary">
+          <button type="submit" disabled={submitting || uploading} className="btn btn-primary">
             {submitting ? 'Guardando…' : 'Guardar libro'}
           </button>
         </div>

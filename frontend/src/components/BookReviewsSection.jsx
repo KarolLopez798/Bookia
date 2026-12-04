@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { useBookReviews } from '../hooks/useReviews.js';
 import { useToast } from '../hooks/useToast.js';
 import { createReview } from '../services/reviewsService.js';
+import { EmailVerificationNotice, needsVerification } from './EmailVerificationNotice.jsx';
 import { EmptyState } from './EmptyState.jsx';
 import { ErrorMessage } from './ErrorMessage.jsx';
 import { Pagination } from './Pagination.jsx';
@@ -30,6 +31,7 @@ function WriteReview({ book, onPublished }) {
       </p>
     );
   }
+  if (needsVerification(user)) return <EmailVerificationNotice action="escribir una reseña" />;
   return (
     <ReviewForm
       title="Escribe una reseña"
@@ -67,6 +69,8 @@ export function BookReviewsSection({ book, onChanged }) {
         </Link>
       );
     }
+    // Reportar exige el correo confirmado: lo explica el aviso de «escribir una reseña»
+    if (needsVerification(user)) return null;
     return (
       <button
         type="button"

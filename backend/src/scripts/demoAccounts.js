@@ -15,7 +15,7 @@ export const DEMO_ACCOUNTS = {
   store: { name: 'Librería Demo (cuenta)', email: 'libreria.demo@bookia.test', role: 'store' },
   applicant: { name: 'Solicitante Demo', email: 'solicitante.demo@bookia.test', role: 'user' },
 };
-export const DEMO_OWNED_STORE = 'Librería Demo Centro';
+export const DEMO_OWNED_STORE = 'Librería Diamante';
 
 const DEMO_APPLICATION = {
   store_name: 'Librería Demo Nueva',
@@ -47,7 +47,13 @@ async function findOrCreateUser(account, passwordHash, counter, notes) {
   }
   counter.created += 1;
   const { name, email, role } = account;
-  return User.create({ name, email, role, password_hash: passwordHash });
+  return User.create({
+    name,
+    email,
+    role,
+    password_hash: passwordHash,
+    email_verified_at: new Date(),
+  });
 }
 
 /** Asigna la tienda demo a la cuenta de librería si aún no tiene ninguna. */

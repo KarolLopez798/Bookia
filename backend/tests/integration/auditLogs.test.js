@@ -110,7 +110,7 @@ describe('GET /api/auditLogs', () => {
     for (const forbidden of ['password_hash', 'token_version', SECRET_COMMENT, 'OtraClave456']) {
       expect(stored).not.toContain(forbidden);
     }
-    expect(await Review.countDocuments()).toBe(0);
+    expect(await Review.countDocuments({ status: 'removed' })).toBe(1);
   });
 
   it('filtra por tipo de objeto y valida el filtro', async () => {

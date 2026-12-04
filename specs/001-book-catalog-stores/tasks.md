@@ -13,6 +13,8 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 **Organization**: las tareas se agrupan por historia de usuario para poder implementar y probar cada una por separado.
 
+**Estado (2026-12-04)**: cerrada. Las tareas que quedaron pendientes al terminar V1 se marcan con la versión que las resolvió (`→ V2 T0xx`, `→ V3 …`) o con la decisión que las descartó.
+
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: se puede hacer en paralelo (archivos distintos y sin dependencias pendientes).
@@ -35,7 +37,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 **Purpose**: inicializar el monorepo y las herramientas.
 
-- [ ] T001 Crea `package.json` en la raíz con: _(Hecho salvo el script `licenses` (depende de T006) y `eslint-plugin-react`, que no se instaló en el MVP.)_
+- [x] T001 Crea `package.json` en la raíz con: _(→ V2 T099 (script `licenses`); `eslint-plugin-react`, descartado (decisión aprobada en V1).)_
   - `"private": true` y `"workspaces": ["backend", "frontend"]`.
   - Los scripts `dev` (`concurrently` lanza `npm run dev -w backend` y `npm run dev -w frontend`), `lint` (`eslint . && prettier --check .`), `format` (`prettier --write .`), `test` (`npm run test --workspaces`), `seed` (`npm run seed -w backend`), `seed:demo` (`npm run seed:demo -w backend`) y `licenses` (`node scripts/checkLicenses.js`).
   - Como devDependencies: `concurrently`, `eslint`, `@eslint/js`, `globals`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `prettier` y `eslint-config-prettier`.
@@ -53,7 +55,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `vite.config.js` con los plugins `react()` y `tailwindcss()`, el proxy `server.proxy['/api'] = 'http://localhost:3000'` y un bloque `test` (`environment: 'jsdom'`, `setupFiles: 'tests/setup.js'`, cobertura con umbral del 70 % sobre `src/{hooks,services,utils}`).
   - `src/index.css` con `@import "tailwindcss";`.
   - Las carpetas `src/{components,context,hooks,pages/admin,services,utils}` y `tests/`.
-- [ ] T004 [P] Crea `eslint.config.js` (flat config) en la raíz con: _(Hecho salvo `eslint-plugin-react` y la regla `react/forbid-dom-props`: el MVP usa solo `eslint-plugin-react-hooks` (decisión aprobada).)_
+- [x] T004 [P] Crea `eslint.config.js` (flat config) en la raíz con: _(→ descartada la parte pendiente: se usa solo `eslint-plugin-react-hooks` (decisión aprobada en V1).)_
   - `@eslint/js` recommended.
   - Para `frontend/**/*.jsx`: `eslint-plugin-react` y `react-hooks`.
   - `globals.node` para `backend/` y `globals.browser` para `frontend/`.
@@ -62,7 +64,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
   Crea también `.prettierrc` (`{"singleQuote": true, "semi": true, "printWidth": 100}`) y `.prettierignore` (`coverage`, `dist`, `node_modules`, `specs`).
 - [x] T005 [P] Crea `backend/.env.example` con todas las variables de `quickstart.md` § Configuración (`MONGODB_URI`, `JWT_SECRET`, `BCRYPT_ROUNDS`, `PORT`, `CORS_ORIGIN`, `CURRENCY`, `MAX_ACTIVE_RESERVATIONS`, `PENDING_TTL_DAYS`, `PICKUP_TTL_DAYS`, `EXPIRATION_INTERVAL_MS`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), con valores de ejemplo y un comentario en español sobre cada una.
-- [ ] T006 [P] Crea `scripts/checkLicenses.js`. Debe leer las `dependencies` y `devDependencies` de `backend/package.json` y `frontend/package.json`, consultar el campo `license` de cada una en `node_modules/<pkg>/package.json` y fallar (exit 1) si alguna no es `MIT` ni `Apache-2.0`. La única excepción permitida es `dotenv` (BSD-2-Clause), recogida en la constitución 1.0.1. Además, recorre las dependencias transitivas (`npm ls --all --json`) y falla si alguna no tiene una licencia permisiva (`MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause` o `0BSD`). Al terminar, imprime una tabla con cada dependencia directa y su licencia, y la lista de transitivas que no cumplen. _(Pendiente: fuera del MVP.)_
+- [x] T006 [P] Crea `scripts/checkLicenses.js`. Debe leer las `dependencies` y `devDependencies` de `backend/package.json` y `frontend/package.json`, consultar el campo `license` de cada una en `node_modules/<pkg>/package.json` y fallar (exit 1) si alguna no es `MIT` ni `Apache-2.0`. La única excepción permitida es `dotenv` (BSD-2-Clause), recogida en la constitución 1.0.1. Además, recorre las dependencias transitivas (`npm ls --all --json`) y falla si alguna no tiene una licencia permisiva (`MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause` o `0BSD`). Al terminar, imprime una tabla con cada dependencia directa y su licencia, y la lista de transitivas que no cumplen. _(→ V2 T099.)_
 - [x] T007 [P] Crea `.github/workflows/ci.yml`: Node 24, `npm ci`, `npm run lint`, `npm test` y `npm run licenses` en cada push y pull request. _(Hecha el 2026-10-26 en la rama de V2, junto con el build de la SPA.)_
 
 ---
@@ -209,10 +211,10 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Carga `me()` al montar y guarda `status` (`loading`, `authenticated` o `anonymous`) y `user`.
   - Expone `login`, `logout` y `setUser`.
   - Escucha `auth:unauthorized`: pone `user = null` y navega a `/login?next=<ruta actual>`.
-- [ ] T034 [P] Crea las utilidades de formato: _(`formatDate.js` no se creó: el MVP no muestra fechas. `formatPrice` usa `es-MX`.)_
+- [x] T034 [P] Crea las utilidades de formato: _(→ V2 T069 (`formatDate.js`); `formatPrice` usa `es-MX`.)_
   - `frontend/src/utils/formatPrice.js`: `formatPrice(cents, currency)` con `Intl.NumberFormat('es-MX', {style: 'currency', currency})`.
   - `frontend/src/utils/formatDate.js`: `formatDateTime` con `Intl.DateTimeFormat('es', {dateStyle: 'medium', timeStyle: 'short'})`.
-- [ ] T035 [P] Crea los componentes comunes en `frontend/src/components/`: _(MVP: sin `RequireAuth` (no hay rutas de usuario) ni `Spinner` (se usan esqueletos de carga, decisión aprobada).)_
+- [x] T035 [P] Crea los componentes comunes en `frontend/src/components/`: _(→ V2 T009 (`RequireAuth`); `Spinner`, descartado a favor de los esqueletos de carga.)_
   - `Layout.jsx` (cabecera, `NavBar` y `<Outlet/>`).
   - `NavBar.jsx` (enlaces según el rol, de momento Catálogo e Iniciar sesión o Cerrar sesión).
   - `RequireAuth.jsx` (redirige a `/login?next=`).
@@ -251,7 +253,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `GET /api/books/:id` devuelve `stores` con `price_cents` efectivo (el precio de la tienda o, si no tiene, el de referencia), `available = stock − reserved_count` e `is_sold_out`.
   - Un libro sin tiendas devuelve `stores: []`.
   - Un id inexistente → `404`; un id mal formado → `400`.
-- [ ] T040 [P] [US1] Escribe `backend/tests/unit/controllers/booksController.test.js` con `vi.mock` de `Book`, `Genre`, `StoreBook` y `Store`: `listBooks` construye el filtro con `title_search` y `author_search` escapados, y `getBook` calcula `available` y `effective price`, y lanza `404`. _(Parcial: `controllers.test.js` prueba `buildCatalogFilter`; falta la prueba unitaria de `getBook`.)_
+- [x] T040 [P] [US1] Escribe `backend/tests/unit/controllers/booksController.test.js` con `vi.mock` de `Book`, `Genre`, `StoreBook` y `Store`: `listBooks` construye el filtro con `title_search` y `author_search` escapados, y `getBook` calcula `available` y `effective price`, y lanza `404`. _(→ V2 T024.)_
 
 ### Implementation for User Story 1
 
@@ -331,7 +333,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `GET /:id/deletionImpact` devuelve `{stores, active_reservations: 0, favorites: 0}`.
   - `DELETE` → `204`, borra sus `store_books` y deja 3 entradas en `audit_logs` (`create`, `update` y `delete`, con `before` y `after`).
   - Un usuario `user` → `403` y un anónimo → `401` en `POST`, `PATCH` y `DELETE`.
-- [ ] T055 [P] [US2] Escribe `backend/tests/unit/controllers/adminBooksController.test.js` (con modelos y `auditService` mockeados: rama de `genre_id` inexistente, `404` en `update` y `delete`, y llamada a `record` con los datos correctos). _(Pendiente: no hay pruebas unitarias de `adminBooksController` (sí de integración en T054).)_
+- [x] T055 [P] [US2] Escribe `backend/tests/unit/controllers/adminBooksController.test.js` (con modelos y `auditService` mockeados: rama de `genre_id` inexistente, `404` en `update` y `delete`, y llamada a `record` con los datos correctos). _(→ V2 T024.)_
 
 ### Implementation for User Story 2
 
@@ -391,7 +393,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `PATCH` con `store_price_cents: null` quita el precio propio.
   - Con un `StoreBook` con `reserved_count: 2` creado en el *fixture*: `PATCH stock: 1` → `409 STOCK_BELOW_RESERVED` y `DELETE` → `409 HAS_ACTIVE_RESERVATIONS`.
   - Se audita cada operación como `store_book`.
-- [ ] T068 [P] [US3] Escribe `backend/tests/unit/controllers/storesController.test.js` y `backend/tests/unit/controllers/storeBooksController.test.js` con modelos mockeados. _(Parcial: `controllers.test.js` prueba `storeBooksController`; falta `storesController`.)_
+- [x] T068 [P] [US3] Escribe `backend/tests/unit/controllers/storesController.test.js` y `backend/tests/unit/controllers/storeBooksController.test.js` con modelos mockeados. _(→ V2 T042 (las rutas de tiendas pasaron a `adminStoresController` y `myStoreBooksController`).)_
 
 ### Implementation for User Story 3
 
@@ -436,22 +438,22 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T079 [P] [US4] Escribe `backend/tests/integration/auth.register.test.js`:
+- [x] T079 [P] [US4] Escribe `backend/tests/integration/auth.register.test.js`: _(→ V2 T010.)_
   - Un registro válido → `201`, cookie, `role: 'user'` y sin `password_hash`. En la base de datos, el hash empieza por `$2` y tiene un coste ≥ 10.
   - Repetir el correo con otras mayúsculas → `409 EMAIL_TAKEN`.
   - Contraseñas `abcdefgh` (sin números), `1234567` (corta) y `12345678` (sin letras) → `400` en el campo `password`.
   - Un `role: 'admin'` en el cuerpo se ignora.
-- [ ] T080 [P] [US4] Escribe `backend/tests/integration/auth.lockout.test.js`:
+- [x] T080 [P] [US4] Escribe `backend/tests/integration/auth.lockout.test.js`: _(→ V2 T011.)_
   - 5 fallos seguidos fijan `locked_until`.
   - El 6.º intento, aunque la contraseña sea correcta, devuelve `401 INVALID_CREDENTIALS` con el mismo mensaje.
   - Tras poner `locked_until` en el pasado, el inicio de sesión funciona y `failed_login_count` vuelve a 0.
   - Un correo inexistente responde igual.
-- [ ] T081 [P] [US4] Escribe `backend/tests/unit/controllers/authController.test.js` (`User` y `bcrypt` mockeados: se compara contra el hash ficticio cuando no existe el usuario, se incrementa el contador y se bloquea en el 5.º fallo).
+- [x] T081 [P] [US4] Escribe `backend/tests/unit/controllers/authController.test.js` (`User` y `bcrypt` mockeados: se compara contra el hash ficticio cuando no existe el usuario, se incrementa el contador y se bloquea en el 5.º fallo). _(→ V2 T013.)_
 
 ### Implementation for User Story 4
 
-- [ ] T082 [US4] Añade a `backend/src/validators/authValidators.js` el `registerSchema`: `name` de 1 a 100 caracteres recortado, `email` como correo recortado y en minúsculas, y `password` con al menos 8 caracteres y `/[A-Za-z]/` y `/[0-9]/` (mensaje "La contraseña debe tener al menos 8 caracteres, con letras y números"). Usa `.strict()` o descarta cualquier campo extra, como `role`.
-- [ ] T083 [US4] Añade a `backend/src/controllers/authController.js`:
+- [x] T082 [US4] Añade a `backend/src/validators/authValidators.js` el `registerSchema`: `name` de 1 a 100 caracteres recortado, `email` como correo recortado y en minúsculas, y `password` con al menos 8 caracteres y `/[A-Za-z]/` y `/[0-9]/` (mensaje "La contraseña debe tener al menos 8 caracteres, con letras y números"). Usa `.strict()` o descarta cualquier campo extra, como `role`. _(→ V2 T015.)_
+- [x] T083 [US4] Añade a `backend/src/controllers/authController.js`: _(→ V2 T016.)_
   - `register`: hash con `ENV.BCRYPT_ROUNDS`, crea con `role: 'user'`, llama a `setSessionCookie` y responde `201 UserMe`.
   - Cambios en `login`:
     - Si el usuario no existe, compara con `DUMMY_HASH`, una constante calculada al cargar el módulo.
@@ -459,12 +461,12 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
     - Si falla, incrementa `failed_login_count` con `$inc`; al llegar a 5, fija `locked_until = now + 15 min` y pone el contador a 0.
     - Si acierta, pone `failed_login_count` a 0 y `locked_until` a null.
     - Una cuenta `disabled` también recibe `401` genérico.
-- [ ] T084 [US4] Añade `POST /register` (con `authRateLimit` y `validate(registerSchema)`) a `backend/src/routes/authRoutes.js`.
-- [ ] T085 [P] [US4] Añade `register` a `frontend/src/services/authService.js` y a `AuthContext`.
-- [ ] T086 [US4] Crea `frontend/src/pages/RegisterPage.jsx`: nombre, correo, contraseña y confirmación de contraseña; validación de la política en el cliente con el mismo mensaje que la API, y errores por campo desde `details`. Tras registrarse, navega a `next` o a `/`.
+- [x] T084 [US4] Añade `POST /register` (con `authRateLimit` y `validate(registerSchema)`) a `backend/src/routes/authRoutes.js`. _(→ V2 T016.)_
+- [x] T085 [P] [US4] Añade `register` a `frontend/src/services/authService.js` y a `AuthContext`. _(→ V2 T018.)_
+- [x] T086 [US4] Crea `frontend/src/pages/RegisterPage.jsx`: nombre, correo, contraseña y confirmación de contraseña; validación de la política en el cliente con el mismo mensaje que la API, y errores por campo desde `details`. Tras registrarse, navega a `next` o a `/`. _(→ V2 T019.)_
 
   Registra `/register` en `frontend/src/routes.jsx`. En `NavBar.jsx`, el visitante ve "Iniciar sesión" y "Crear cuenta", y el usuario con sesión ve su nombre y "Cerrar sesión".
-- [ ] T087 [P] [US4] Escribe `frontend/tests/pages/RegisterPage.test.jsx` (validación de la política, `409` en el campo de correo y redirección).
+- [x] T087 [P] [US4] Escribe `frontend/tests/pages/RegisterPage.test.jsx` (validación de la política, `409` en el campo de correo y redirección). _(→ V2 T014.)_
 
 **Checkpoint**: cualquiera puede crear su cuenta; las historias anteriores siguen funcionando.
 
@@ -480,7 +482,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T088 [P] [US5] Escribe `backend/tests/integration/reservations.user.test.js`:
+- [x] T088 [P] [US5] Escribe `backend/tests/integration/reservations.user.test.js`: _(→ V2 T055.)_
   - `POST /api/reservations` → `201` en estado `pending` con `expires_at` a 7 días, y el detalle del libro muestra `available` reducido en 1.
   - Una tienda agotada → `409 OUT_OF_STOCK`.
   - El mismo libro en la misma tienda con una reserva activa → `409 DUPLICATE_RESERVATION`.
@@ -491,8 +493,8 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Cancelar la de otro usuario → `403`.
   - Cancelar dos veces → `409 INVALID_TRANSITION`.
   - Un anónimo → `401`.
-- [ ] T089 [P] [US5] Escribe `backend/tests/integration/reservations.concurrency.test.js`: con `stock: 1`, lanza 20 usuarios distintos haciendo `POST /api/reservations` con `Promise.all`. Debe haber exactamente 1 `201` y 19 `409 OUT_OF_STOCK`, y al final `reserved_count === 1` (SC-009).
-- [ ] T090 [P] [US5] Escribe `backend/tests/integration/reservations.admin.test.js`:
+- [x] T089 [P] [US5] Escribe `backend/tests/integration/reservations.concurrency.test.js`: con `stock: 1`, lanza 20 usuarios distintos haciendo `POST /api/reservations` con `Promise.all`. Debe haber exactamente 1 `201` y 19 `409 OUT_OF_STOCK`, y al final `reserved_count === 1` (SC-009). _(→ V2 T057.)_
+- [x] T090 [P] [US5] Escribe `backend/tests/integration/reservations.admin.test.js`: _(→ V2 T056: las reservas las gestiona la librería, no el administrador.)_
   - `ready` → `expires_at` a 3 días y `ready_at`.
   - `pickup` → `stock −1`, `reserved_count −1`, `active_reservations −1` y estado `picked_up`.
   - `pickup` sobre una reserva `pending` → `409 INVALID_TRANSITION`.
@@ -500,16 +502,16 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Una cancelación por el administrador → `cancel_reason: 'admin'`.
   - Cada transición del administrador crea un `AuditLog` (`reservation`, `status_change`).
   - Un `user` → `403` en las rutas de administración.
-- [ ] T091 [P] [US5] Escribe `backend/tests/integration/reservations.cascade.test.js`:
+- [x] T091 [P] [US5] Escribe `backend/tests/integration/reservations.cascade.test.js`: _(→ V2 T060.)_
   - Borrar un libro con reservas activas: pasan a `cancelled` (`book_deleted`), se liberan los `active_reservations` de los usuarios, se audita, y `deletionImpact.active_reservations` coincide.
   - Lo mismo al borrar una tienda (`store_deleted`).
   - Las reservas conservan `book_title`, `store_name` y `price_cents` aunque cambie después el precio de la tienda.
-- [ ] T092 [P] [US5] Escribe `backend/tests/unit/services/reservationService.test.js` (tabla de transiciones válidas e inválidas; `expireOverdue` caduca solo las vencidas que cumplen el filtro; reservar una unidad ocupada por una reserva vencida devuelve `201`; cancelar una reserva vencida devuelve `409 INVALID_TRANSITION` y la deja en `expired`) y `backend/tests/unit/jobs/expireReservations.test.js` (contra la base de datos en memoria: ejecutado dos veces, produce una sola transición y un solo `AuditLog`, y libera los contadores).
-- [ ] T093 [P] [US5] Escribe `backend/tests/unit/controllers/reservationsController.test.js` con el servicio mockeado.
+- [x] T092 [P] [US5] Escribe `backend/tests/unit/services/reservationService.test.js` (tabla de transiciones válidas e inválidas; `expireOverdue` caduca solo las vencidas que cumplen el filtro; reservar una unidad ocupada por una reserva vencida devuelve `201`; cancelar una reserva vencida devuelve `409 INVALID_TRANSITION` y la deja en `expired`) y `backend/tests/unit/jobs/expireReservations.test.js` (contra la base de datos en memoria: ejecutado dos veces, produce una sola transición y un solo `AuditLog`, y libera los contadores). _(→ V2 T058.)_
+- [x] T093 [P] [US5] Escribe `backend/tests/unit/controllers/reservationsController.test.js` con el servicio mockeado. _(→ V2 T061.)_
 
 ### Implementation for User Story 5
 
-- [ ] T094 [P] [US5] Crea `backend/src/models/Reservation.js` según data-model:
+- [x] T094 [P] [US5] Crea `backend/src/models/Reservation.js` según data-model: _(→ V2 T062.)_
   - Campos `user_id`, `book_id` y `store_id`, obligatorios.
   - Copias `book_title`, `store_name` y `store_address`.
   - `price_cents`: entero ≥ 0.
@@ -524,7 +526,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
     - `{is_active: 1, expires_at: 1}`.
     - `{book_id: 1, is_active: 1}`.
     - `{store_id: 1, is_active: 1}`.
-- [ ] T095 [US5] Crea `backend/src/services/reservationService.js` con:
+- [x] T095 [US5] Crea `backend/src/services/reservationService.js` con: _(→ V2 T064.)_
   - `createReservation({user, bookId, storeId})`, dentro de `runInTransaction`:
     1. Carga el `StoreBook` y el libro (si falta alguno, `404`).
     2. `StoreBook.findOneAndUpdate({_id, $expr: {$lt: ['$reserved_count', '$stock']}}, {$inc: {reserved_count: 1}})`; si no hay resultado, `409 OUT_OF_STOCK`.
@@ -539,39 +541,39 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - `toPublic(reservation)`: da la forma del contrato; no cambia el estado. Ver research R9.
 
   Si el archivo supera 300 líneas, separa `reservationTransitions.js`.
-- [ ] T096 [US5] Crea `backend/src/jobs/expireReservations.js`:
+- [x] T096 [US5] Crea `backend/src/jobs/expireReservations.js`: _(→ V2 T065.)_
   - `runExpiration(now)` busca `{is_active: true, expires_at: {$lte: now}}` en lotes de 100 y llama a `transition(id, 'expired', {actor: null})`, ignorando `INVALID_TRANSITION`.
   - `startExpirationJob()` usa `setInterval(runExpiration, ENV.EXPIRATION_INTERVAL_MS)` y devuelve `stop()`.
 
   En `backend/src/server.js`, arranca el job tras conectar y páralo en el cierre.
-- [ ] T097 [US5] Extiende `backend/src/services/cascadeService.js`: `deleteBookCascade` y `deleteStoreCascade` llaman a `cancelActiveFor({book_id})` y `cancelActiveFor({store_id})` con `book_deleted` y `store_deleted` antes de borrar los `StoreBook`. Actualiza `getDeletionImpact` en `adminBooksController.js` y `storesController.js` para que cuente `Reservation.countDocuments({..., is_active: true})`.
-- [ ] T098 [US5] Crea `backend/src/validators/reservationValidators.js` (`createReservationSchema {book_id, store_id}` y `listReservationsQuerySchema {status?, store_id?, page, limit}`) y `backend/src/controllers/reservationsController.js` con:
+- [x] T097 [US5] Extiende `backend/src/services/cascadeService.js`: `deleteBookCascade` y `deleteStoreCascade` llaman a `cancelActiveFor({book_id})` y `cancelActiveFor({store_id})` con `book_deleted` y `store_deleted` antes de borrar los `StoreBook`. Actualiza `getDeletionImpact` en `adminBooksController.js` y `storesController.js` para que cuente `Reservation.countDocuments({..., is_active: true})`. _(→ V2 T068.)_
+- [x] T098 [US5] Crea `backend/src/validators/reservationValidators.js` (`createReservationSchema {book_id, store_id}` y `listReservationsQuerySchema {status?, store_id?, page, limit}`) y `backend/src/controllers/reservationsController.js` con: _(→ V2 T066.)_
   - `create` y `listMine`.
   - `cancel`: permitido al titular o a un administrador; si no, `403`; `reason` es `user` o `admin`.
   - `listAll`, solo para administradores, con `populate` de `{id, name, email}` del usuario.
   - `markReady` y `markPickedUp`.
 
   Todas las respuestas pasan por `toPublic`.
-- [ ] T099 [US5] Crea `backend/src/routes/reservationsRoutes.js`:
+- [x] T099 [US5] Crea `backend/src/routes/reservationsRoutes.js`: _(→ V2 T066.)_
   - `POST /`, `GET /mine` y `POST /:id/cancel` con `authenticate` y `requireRole('user', 'admin')`.
   - `GET /`, `POST /:id/ready` y `POST /:id/pickup` con `authenticate` y `requireRole('admin')`.
 
   Móntalo en `/reservations`.
-- [ ] T100 [P] [US5] Crea `frontend/src/services/reservationsService.js` (`createReservation`, `listMyReservations`, `cancelReservation`, `listReservations`, `markReady` y `markPickedUp`) y `frontend/src/utils/reservationStatusLabel.js`:
+- [x] T100 [P] [US5] Crea `frontend/src/services/reservationsService.js` (`createReservation`, `listMyReservations`, `cancelReservation`, `listReservations`, `markReady` y `markPickedUp`) y `frontend/src/utils/reservationStatusLabel.js`: _(→ V2 T069.)_
   - Estados: `pending` → "Pendiente", `ready` → "Lista para recoger", `picked_up` → "Recogida", `cancelled` → "Cancelada" y `expired` → "Caducada".
   - Motivos de cancelación: "por ti", "por la administración", "libro retirado", "establecimiento cerrado" y "cuenta desactivada".
-- [ ] T101 [P] [US5] Crea `frontend/src/hooks/useReservations.js` (`{items, loading, error, cancel, reload}`) y `frontend/src/components/StatusBadge.jsx` (una etiqueta de color por estado, con texto y no solo color).
-- [ ] T102 [US5] Crea `frontend/src/components/ReserveButton.jsx`:
+- [x] T101 [P] [US5] Crea `frontend/src/hooks/useReservations.js` (`{items, loading, error, cancel, reload}`) y `frontend/src/components/StatusBadge.jsx` (una etiqueta de color por estado, con texto y no solo color). _(→ V2 T069 y T071.)_
+- [x] T102 [US5] Crea `frontend/src/components/ReserveButton.jsx`: _(→ V2 T071.)_
   - Un anónimo va a `/login?next=/books/:id`.
   - Si la tienda está agotada, no se muestra.
   - Pulsarlo abre `ConfirmDialog` con el precio y el plazo de 7 días.
   - Si va bien, recarga el libro y muestra un enlace a "Mis reservas"; si hay `409`, muestra `error.message`.
 
   Intégralo en `StoreAvailabilityList.jsx`.
-- [ ] T103 [US5] Crea `frontend/src/pages/MyReservationsPage.jsx`: lista con libro, tienda y dirección, precio, `StatusBadge`, fecha de creación y fecha límite si está en `ready`, motivo si está `cancelled`, botón Cancelar con confirmación en las activas, filtro por estado y paginación.
-- [ ] T104 [US5] Crea `frontend/src/pages/admin/AdminReservationsPage.jsx`: tabla filtrable por estado y tienda (`select` cargado con `listStores`) con usuario, libro, tienda, estado y fechas, y las acciones "Marcar lista", "Marcar recogida" y "Cancelar" según el estado, con confirmación.
-- [ ] T105 [US5] Registra `/me/reservations` (con `RequireAuth`) y `/admin/reservations` (con `RequireAdmin`) en `frontend/src/routes.jsx`, y añade los enlaces "Mis reservas" y "Reservas" en `NavBar.jsx`.
-- [ ] T106 [P] [US5] Escribe `frontend/tests/components/ReserveButton.test.jsx` (redirección del anónimo, oculto si está agotado y error `409`) y `frontend/tests/pages/MyReservationsPage.test.jsx` (cancelar y mostrar los motivos).
+- [x] T103 [US5] Crea `frontend/src/pages/MyReservationsPage.jsx`: lista con libro, tienda y dirección, precio, `StatusBadge`, fecha de creación y fecha límite si está en `ready`, motivo si está `cancelled`, botón Cancelar con confirmación en las activas, filtro por estado y paginación. _(→ V2 T071 y T072.)_
+- [x] T104 [US5] Crea `frontend/src/pages/admin/AdminReservationsPage.jsx`: tabla filtrable por estado y tienda (`select` cargado con `listStores`) con usuario, libro, tienda, estado y fechas, y las acciones "Marcar lista", "Marcar recogida" y "Cancelar" según el estado, con confirmación. _(→ sustituida por V2 T071 (`StoreReservationsPage`): las reservas las gestiona la librería.)_
+- [x] T105 [US5] Registra `/me/reservations` (con `RequireAuth`) y `/admin/reservations` (con `RequireAdmin`) en `frontend/src/routes.jsx`, y añade los enlaces "Mis reservas" y "Reservas" en `NavBar.jsx`. _(→ V2 T072.)_
+- [x] T106 [P] [US5] Escribe `frontend/tests/components/ReserveButton.test.jsx` (redirección del anónimo, oculto si está agotado y error `409`) y `frontend/tests/pages/MyReservationsPage.test.jsx` (cancelar y mostrar los motivos). _(→ V2 T061.)_
 
 **Checkpoint**: las reservas funcionan de principio a fin, sin sobrerreservas y con caducidad automática.
 
@@ -585,7 +587,7 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T107 [P] [US6] Escribe `backend/tests/integration/favorites.test.js`:
+- [x] T107 [P] [US6] Escribe `backend/tests/integration/favorites.test.js`: _(→ V2 T073.)_
   - `PUT /api/favorites/:bookId` dos veces → `204` y un solo documento.
   - `GET` devuelve `BookSummary` con `stores_available`.
   - `DELETE` es idempotente.
@@ -594,23 +596,23 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Un anónimo → `401`.
   - Al borrar el libro desaparece de los favoritos, y `deletionImpact.favorites` lo contaba.
   - `GET /api/books` con sesión incluye `is_favorite`; sin sesión, no.
-- [ ] T108 [P] [US6] Escribe `backend/tests/unit/controllers/favoritesController.test.js`.
+- [x] T108 [P] [US6] Escribe `backend/tests/unit/controllers/favoritesController.test.js`. _(→ V2 T077.)_
 
 ### Implementation for User Story 6
 
-- [ ] T109 [P] [US6] Crea `backend/src/models/Favorite.js` (`user_id` y `book_id` obligatorios; índices `{user_id: 1, book_id: 1}` único y `{book_id: 1}`; *timestamps*).
-- [ ] T110 [US6] Crea `backend/src/controllers/favoritesController.js`:
+- [x] T109 [P] [US6] Crea `backend/src/models/Favorite.js` (`user_id` y `book_id` obligatorios; índices `{user_id: 1, book_id: 1}` único y `{book_id: 1}`; *timestamps*). _(→ V2 T078.)_
+- [x] T110 [US6] Crea `backend/src/controllers/favoritesController.js`: _(→ V2 T079.)_
   - `listFavorites`: página de `BookSummary`, donde `stores_available` es el número de `StoreBook` del libro con `stock > reserved_count`.
   - `addFavorite`: `updateOne` con `upsert` y `204`.
   - `removeFavorite`: `deleteOne` y `204`.
 
   Crea `backend/src/routes/favoritesRoutes.js` (todo con `authenticate` y `requireRole('user', 'admin')`) y móntalo en `/favorites`.
-- [ ] T111 [US6] Extiende `deleteBookCascade` en `backend/src/services/cascadeService.js` para que borre los `Favorite` del libro. Actualiza `getDeletionImpact` en `adminBooksController.js` para que cuente los favoritos.
-- [ ] T112 [US6] En `backend/src/routes/booksRoutes.js`, aplica `optionalAuthenticate` a `GET /` y `GET /:id`. En `booksController.js`, si hay `req.user`, añade `is_favorite` consultando `Favorite.find({user_id, book_id: {$in: ids}})` una sola vez por página.
-- [ ] T113 [P] [US6] Crea `frontend/src/services/favoritesService.js` y `frontend/src/hooks/useFavorites.js` (con *toggle* optimista que se revierte si falla).
-- [ ] T114 [US6] Crea `frontend/src/components/FavoriteButton.jsx` (icono de corazón accesible con `aria-pressed` y `aria-label` "Añadir a favoritos" o "Quitar de favoritos"; un anónimo va a `/login?next=`) e intégralo en `BookCard.jsx` y `BookDetailPage.jsx`.
-- [ ] T115 [US6] Crea `frontend/src/pages/MyFavoritesPage.jsx`: rejilla de `BookCard` con "Disponible en N establecimientos" o "Sin existencias", estado vacío y paginación. Registra `/me/favorites` con `RequireAuth` en `frontend/src/routes.jsx` y añade el enlace "Mis favoritos" en `NavBar.jsx`.
-- [ ] T116 [P] [US6] Escribe `frontend/tests/hooks/useFavorites.test.jsx` (*toggle* optimista y reversión si falla).
+- [x] T111 [US6] Extiende `deleteBookCascade` en `backend/src/services/cascadeService.js` para que borre los `Favorite` del libro. Actualiza `getDeletionImpact` en `adminBooksController.js` para que cuente los favoritos. _(→ V2 T082.)_
+- [x] T112 [US6] En `backend/src/routes/booksRoutes.js`, aplica `optionalAuthenticate` a `GET /` y `GET /:id`. En `booksController.js`, si hay `req.user`, añade `is_favorite` consultando `Favorite.find({user_id, book_id: {$in: ids}})` una sola vez por página. _(→ V2 T079.)_
+- [x] T113 [P] [US6] Crea `frontend/src/services/favoritesService.js` y `frontend/src/hooks/useFavorites.js` (con *toggle* optimista que se revierte si falla). _(→ V2 T083.)_
+- [x] T114 [US6] Crea `frontend/src/components/FavoriteButton.jsx` (icono de corazón accesible con `aria-pressed` y `aria-label` "Añadir a favoritos" o "Quitar de favoritos"; un anónimo va a `/login?next=`) e intégralo en `BookCard.jsx` y `BookDetailPage.jsx`. _(→ V2 T084.)_
+- [x] T115 [US6] Crea `frontend/src/pages/MyFavoritesPage.jsx`: rejilla de `BookCard` con "Disponible en N establecimientos" o "Sin existencias", estado vacío y paginación. Registra `/me/favorites` con `RequireAuth` en `frontend/src/routes.jsx` y añade el enlace "Mis favoritos" en `NavBar.jsx`. _(→ V2 T084 y T086.)_
+- [x] T116 [P] [US6] Escribe `frontend/tests/hooks/useFavorites.test.jsx` (*toggle* optimista y reversión si falla). _(→ V2 T077.)_
 
 **Checkpoint**: los favoritos funcionan sin afectar a las demás historias.
 
@@ -624,38 +626,38 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 ### Tests for User Story 7 ⚠️
 
-- [ ] T117 [P] [US7] Escribe `backend/tests/integration/users.test.js`:
+- [x] T117 [P] [US7] Escribe `backend/tests/integration/users.test.js`: _(→ V3 T001 y T042.)_
   - `GET /api/users?q=` busca por nombre o correo y nunca devuelve `password_hash`.
   - `PATCH role: 'admin'`: en la siguiente petición, el usuario promovido pasa `requireRole`.
   - `PATCH status: 'disabled'`: su siguiente petición da `401` y sus reservas activas pasan a `cancelled` (`account_deactivated`) con las unidades liberadas.
   - Degradar o desactivar al único administrador activo → `409 LAST_ADMIN`.
   - Se audita como `role_change` y `status_change`.
   - Un `user` → `403`.
-- [ ] T118 [P] [US7] Escribe `backend/tests/integration/auditLogs.test.js`:
+- [x] T118 [P] [US7] Escribe `backend/tests/integration/auditLogs.test.js`: _(→ V2 T089.)_
   - Orden de la más reciente a la más antigua y filtro `entity_type`.
   - `user` con `{id, name}` o `null` si la acción es del sistema.
   - `PUT`, `PATCH` y `DELETE /api/auditLogs/:id` → `404`.
   - `AuditLog.updateOne(...)` lanza un error (FR-028).
-- [ ] T119 [P] [US7] Escribe `backend/tests/unit/controllers/usersController.test.js` y `backend/tests/unit/controllers/auditLogsController.test.js`.
+- [x] T119 [P] [US7] Escribe `backend/tests/unit/controllers/usersController.test.js` y `backend/tests/unit/controllers/auditLogsController.test.js`. _(→ V2 T090 (auditoría); usuarios, con pruebas de integración en V3 T001.)_
 
 ### Implementation for User Story 7
 
-- [ ] T120 [P] [US7] Crea `backend/src/validators/userValidators.js`: `listUsersQuerySchema {q? (1–100), page, limit}` y `updateUserSchema {role?: 'user'|'admin', status?: 'active'|'disabled'}` con al menos un campo.
-- [ ] T121 [US7] Añade a `backend/src/services/cascadeService.js` la función `deactivateUserCascade(userId, actorId, session)`, que llama a `cancelActiveFor({user_id}, 'account_deactivated', ...)`. Si la US5 no está implementada, la llamada se omite.
-- [ ] T122 [US7] Crea `backend/src/controllers/usersController.js`:
+- [x] T120 [P] [US7] Crea `backend/src/validators/userValidators.js`: `listUsersQuerySchema {q? (1–100), page, limit}` y `updateUserSchema {role?: 'user'|'admin', status?: 'active'|'disabled'}` con al menos un campo. _(→ V3 N1 y N6.)_
+- [x] T121 [US7] Añade a `backend/src/services/cascadeService.js` la función `deactivateUserCascade(userId, actorId, session)`, que llama a `cancelActiveFor({user_id}, 'account_deactivated', ...)`. Si la US5 no está implementada, la llamada se omite. _(→ V3 N1 (`userAdminService.deactivateUser`).)_
+- [x] T122 [US7] Crea `backend/src/controllers/usersController.js`: _(→ V3 N1 y N6 (`adminUsersController`); estuvo descartada en V2 (D16).)_
   - `listUsers`: escapa `q`, busca con regex sin distinguir mayúsculas en `name` y `email`, y ordena por `created_at` descendente.
   - `updateUser`, en una transacción:
     1. Si el cambio quita el rol `admin` o desactiva a un administrador, cuenta `User.countDocuments({role: 'admin', status: 'active', _id: {$ne: id}})`; si es 0, `409 LAST_ADMIN` con el mensaje "Debe quedar al menos un administrador activo".
     2. Aplica el cambio.
     3. Si se desactiva la cuenta, ejecuta `deactivateUserCascade`.
     4. Audita como `role_change` o `status_change`, con `before` y `after` que solo contienen `{role, status}`.
-- [ ] T123 [US7] Crea `backend/src/controllers/auditLogsController.js` (`listAuditLogs` con filtro `entity_type` validado contra el enum, `populate('user_id', 'name')`, orden `created_at: -1` y paginación). Crea `backend/src/routes/usersRoutes.js` y `backend/src/routes/auditLogsRoutes.js`, ambos con `authenticate` y `requireRole('admin')`, y móntalos en `/users` y `/auditLogs`.
-- [ ] T124 [P] [US7] Crea `frontend/src/services/usersService.js` y `frontend/src/services/auditLogsService.js`.
-- [ ] T125 [US7] Crea `frontend/src/pages/admin/AdminUsersPage.jsx`: tabla con nombre, correo, rol, estado y fecha de alta, y un buscador. Las acciones son cambiar el rol y desactivar o reactivar, con confirmación; si se va a desactivar, la confirmación avisa de que se cancelarán sus reservas. El error `409 LAST_ADMIN` se muestra con su mensaje.
-- [ ] T126 [US7] Crea `frontend/src/pages/admin/AuditLogPage.jsx`: tabla con fecha y hora, usuario (o "Sistema"), acción, tipo y elemento, y filtro por tipo. Cada fila se puede desplegar para ver `before` y `after` como una lista de campos que cambian.
+- [x] T123 [US7] Crea `backend/src/controllers/auditLogsController.js` (`listAuditLogs` con filtro `entity_type` validado contra el enum, `populate('user_id', 'name')`, orden `created_at: -1` y paginación). Crea `backend/src/routes/usersRoutes.js` y `backend/src/routes/auditLogsRoutes.js`, ambos con `authenticate` y `requireRole('admin')`, y móntalos en `/users` y `/auditLogs`. _(→ V2 T093.)_
+- [x] T124 [P] [US7] Crea `frontend/src/services/usersService.js` y `frontend/src/services/auditLogsService.js`. _(→ V2 T094 y V3 N1.)_
+- [x] T125 [US7] Crea `frontend/src/pages/admin/AdminUsersPage.jsx`: tabla con nombre, correo, rol, estado y fecha de alta, y un buscador. Las acciones son cambiar el rol y desactivar o reactivar, con confirmación; si se va a desactivar, la confirmación avisa de que se cancelarán sus reservas. El error `409 LAST_ADMIN` se muestra con su mensaje. _(→ V3 N1 y N6.)_
+- [x] T126 [US7] Crea `frontend/src/pages/admin/AuditLogPage.jsx`: tabla con fecha y hora, usuario (o "Sistema"), acción, tipo y elemento, y filtro por tipo. Cada fila se puede desplegar para ver `before` y `after` como una lista de campos que cambian. _(→ V2 T096.)_
 
   Registra `/admin/users` y `/admin/audit` con `RequireAdmin` en `frontend/src/routes.jsx`, y añade los enlaces "Usuarios" y "Auditoría" en `NavBar.jsx`.
-- [ ] T127 [P] [US7] Escribe `frontend/tests/pages/AdminUsersPage.test.jsx` (confirmación al desactivar y mensaje de `LAST_ADMIN`).
+- [x] T127 [P] [US7] Escribe `frontend/tests/pages/AdminUsersPage.test.jsx` (confirmación al desactivar y mensaje de `LAST_ADMIN`). _(→ V3 T003 y T043.)_
 
 **Checkpoint**: las 7 historias funcionan.
 
@@ -665,8 +667,8 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
 
 **Purpose**: verificaciones transversales y puertas de calidad de la constitución.
 
-- [ ] T128 [P] Escribe `backend/tests/integration/authorization.test.js`: una tabla de todas las rutas de gestión de `contracts/rest-api.md` contra los roles anónimo, `user` y `admin`. Comprueba que los anónimos reciben `401` y los `user`, `403`, en todas (SC-006, FR-007). Además, recorre la pila de Express (`app.router.stack`) y comprueba que toda ruta que lleva `authenticate` lleva también `requireRole` (principio II).
-- [ ] T129 [P] Escribe `backend/tests/integration/performance.test.js`:
+- [x] T128 [P] Escribe `backend/tests/integration/authorization.test.js`: una tabla de todas las rutas de gestión de `contracts/rest-api.md` contra los roles anónimo, `user` y `admin`. Comprueba que los anónimos reciben `401` y los `user`, `403`, en todas (SC-006, FR-007). Además, recorre la pila de Express (`app.router.stack`) y comprueba que toda ruta que lleva `authenticate` lleva también `requireRole` (principio II). _(→ V2 T003 y T097.)_
+- [x] T129 [P] Escribe `backend/tests/integration/performance.test.js`: _(→ V2 T098.)_
   - Inserta 10 000 libros y 500 tiendas con `insertMany`.
   - Comprueba con `explain('executionStats')` que las consultas de `listBooks` (con `q`, con `genre` y con ambos) y del detalle no usan `COLLSCAN`.
   - Mide que `GET /api/books?q=` y `GET /api/books/:id` responden en menos de 200 ms (mediana de 10 peticiones).
@@ -674,10 +676,10 @@ description: "Lista de tareas de la feature 001-book-catalog-stores"
   - Mide el borrado de un libro con 50 reservas activas. Si supera 200 ms, anótalo en `plan.md` § Complexity Tracking como operación de administración poco frecuente, fuera de las «condiciones normales» del principio IV.
 - [x] T130 Ejecuta `npm run lint`, corrige todas las advertencias y comprueba que ningún archivo supera 300 líneas.
 - [x] T131 Ejecuta `npm test` y sube la cobertura hasta el umbral del 70 % en el backend (`controllers`, `services`, `middlewares`, `utils` y `jobs`) y en el frontend (`hooks`, `services` y `utils`).
-- [ ] T132 [P] Ejecuta `npm run licenses` y confirma que la única excepción directa es `dotenv` y que todas las transitivas tienen licencia permisiva.
-- [ ] T133 [P] Revisa la accesibilidad y el diseño *responsive* de todas las páginas a 360 px y en escritorio: `label` en todos los campos, foco visible, `ConfirmDialog` con foco atrapado y cierre con Esc, y estados que no dependen solo del color. Corrige lo que falle en `frontend/src/components/` y `frontend/src/pages/`. _(Parcial: revisión estática y de contraste hecha en el incremento 5; la revisión visual a 360 px y en escritorio queda para el usuario (ver `checklists/validation.md`).)_
+- [x] T132 [P] Ejecuta `npm run licenses` y confirma que la única excepción directa es `dotenv` y que todas las transitivas tienen licencia permisiva. _(→ V2 T099.)_
+- [x] T133 [P] Revisa la accesibilidad y el diseño *responsive* de todas las páginas a 360 px y en escritorio: `label` en todos los campos, foco visible, `ConfirmDialog` con foco atrapado y cierre con Esc, y estados que no dependen solo del color. Corrige lo que falle en `frontend/src/components/` y `frontend/src/pages/`. _(→ V2 T101.)_
 - [x] T134 [P] Crea `README.md` en `bookia/`, en español: qué es Bookia, requisitos, cómo arrancar (remitiendo a `specs/001-book-catalog-stores/quickstart.md`), scripts y estructura de carpetas.
-- [ ] T135 Recorre a mano los 8 escenarios de `specs/001-book-catalog-stores/quickstart.md` § Escenarios de validación manual y anota cualquier diferencia en `specs/001-book-catalog-stores/checklists/validation.md`. _(Pendiente: la verificación manual en el navegador la hace el usuario (ver `checklists/validation.md`).)_
+- [x] T135 Recorre a mano los 8 escenarios de `specs/001-book-catalog-stores/quickstart.md` § Escenarios de validación manual y anota cualquier diferencia en `specs/001-book-catalog-stores/checklists/validation.md`. _(→ sustituida por V2 T102: los escenarios de V2 cubren los de V1.)_
 
 ---
 

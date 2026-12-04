@@ -32,6 +32,7 @@ async function deleteStoreBooks(filter, actorId, labelOf, session) {
   return storeBooks.length;
 }
 
+/** Devuelve el libro borrado: quien llama borra su portada subida al confirmar la transacción. */
 export async function deleteBookCascade(bookId, actorId, session) {
   const book = await Book.findById(bookId).session(session);
   if (!book) throw notFound('Libro no encontrado');
@@ -55,6 +56,7 @@ export async function deleteBookCascade(bookId, actorId, session) {
     },
     session,
   );
+  return book;
 }
 
 export async function deleteStoreCascade(storeId, actorId, session) {

@@ -8,6 +8,7 @@ import { Reservation } from '../models/Reservation.js';
 import { Store } from '../models/Store.js';
 import { StoreBook, availableOf, listedOfferFilter } from '../models/StoreBook.js';
 import { User } from '../models/User.js';
+import { asSystem } from '../security/requestContext.js';
 import { HttpError, notFound } from '../utils/httpError.js';
 import { record } from './auditService.js';
 import { notify } from './notificationService.js';
@@ -139,8 +140,9 @@ async function applyStockEffects(from, to, reservation, session) {
 /**
  * Aplica una acción a la reserva leída en la transacción. Devuelve la reserva actualizada, o null
  * si la acción no admite su estado o si otra operación la cambió antes (actualización condicional).
+ * Cambia a la vez datos del lector y de la librería; el llamante ya leyó la reserva con su permiso.
  */
-async function applyTransition(current, action, context, session) {
+async function changeStatus(current, action, context, session) {
   const name = resolveAction(action, current.status);
   if (!ACTIONS[name]?.from.includes(current.status)) return null;
   const store = await Store.findById(current.store_id, {
@@ -190,6 +192,7 @@ async function applyTransition(current, action, context, session) {
   }
   return updated;
 }
+const applyTransition = asSystem('transición de reserva', changeStatus);
 
 /**
  * Transición pedida por el lector o la librería. `storeId` o `userId` limitan la búsqueda a sus
@@ -270,30 +273,4 @@ export async function closeActiveFor(filter, reason, actorId, session) {
     if (done) closed += 1;
   }
   return closed;
-}
-
-const idOf = (value) => String(value?._id ?? value);
-
-/** Reservation del contrato; con withReader añade el nombre del lector (sin correo). */
-export function toPublic(reservation, { withReader = false } = {}) {
-  const json = {
-    id: String(reservation._id),
-    book: { id: idOf(reservation.book_id), title: reservation.book_title },
-    store: {
-      id: idOf(reservation.store_id),
-      name: reservation.store_name,
-      address: reservation.store_address,
-    },
-    price_cents: reservation.price_cents,
-    status: reservation.status,
-    created_at: reservation.created_at,
-    accepted_at: reservation.accepted_at ?? null,
-    pickup_deadline: reservation.pickup_deadline ?? null,
-    expires_at: reservation.expires_at ?? null,
-    closed_at: reservation.closed_at ?? null,
-    close_reason: reservation.close_reason ?? null,
-    close_note: reservation.close_note ?? null,
-  };
-  if (withReader) json.reader = { name: reservation.user_id?.name ?? null };
-  return json;
 }

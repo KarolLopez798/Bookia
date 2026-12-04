@@ -45,6 +45,18 @@ export const ACTIONS = {
     to: 'cancelled',
     notify: { reader: 'reservation_cancelled' },
   },
+  // V3: se desactivó la cuenta del lector, que ya no puede entrar a ver el aviso
+  account_deactivated: {
+    from: ['pending', 'accepted'],
+    to: 'cancelled',
+    notify: { store: 'reservation_cancelled' },
+  },
+  // V3: el lector pasó a administrador, un rol que no reserva ni gestiona reservas
+  account_role_changed: {
+    from: ['pending', 'accepted'],
+    to: 'cancelled',
+    notify: { store: 'reservation_cancelled' },
+  },
   pending_expired: {
     from: ['pending'],
     to: 'expired',
@@ -116,6 +128,12 @@ const MESSAGES = {
   }),
   store_removed: (r) => ({
     reader: `Tu reserva de «${r.book_title}» se canceló porque ${r.store_name} ya no está en Bookia.`,
+  }),
+  account_deactivated: (r) => ({
+    store: `La reserva de «${r.book_title}» se canceló porque se desactivó la cuenta del lector.`,
+  }),
+  account_role_changed: (r) => ({
+    store: `La reserva de «${r.book_title}» se canceló porque la cuenta del lector ya no puede reservar.`,
   }),
   pending_expired: (r) => ({
     reader: `Tu reserva de «${r.book_title}» en ${r.store_name} venció sin respuesta.`,

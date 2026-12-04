@@ -84,6 +84,25 @@ const ROUTES = [
   ['post', `/api/reviews/${ID}/moderation`, 'admin'],
   ['get', '/api/admin/reviewStats', 'admin'],
   ['get', '/api/auditLogs', 'admin'],
+  ['post', '/api/me/emailVerification', 'cuenta'],
+  // V3: canales de aviso
+  ['get', '/api/me/notificationSettings', 'cuenta'],
+  ['patch', '/api/me/notificationSettings', 'cuenta'],
+  ['post', '/api/me/pushSubscriptions', 'cuenta'],
+  ['post', '/api/me/pushSubscriptions/unsubscribe', 'cuenta'],
+  ['delete', `/api/me/pushSubscriptions/${ID}`, 'cuenta'],
+  ['post', '/api/covers', 'libreriaAdmin'],
+  // V3: gestión de usuarios
+  ['get', '/api/admin/users', 'admin'],
+  ['get', `/api/admin/users/${ID}/deactivationImpact`, 'admin'],
+  ['post', `/api/admin/users/${ID}/deactivate`, 'admin'],
+  ['post', `/api/admin/users/${ID}/reactivate`, 'admin'],
+  ['post', `/api/admin/users/${ID}/grantAdmin`, 'admin'],
+  ['post', `/api/admin/users/${ID}/revokeAdmin`, 'admin'],
+  // V3: reseñas eliminadas
+  ['get', '/api/admin/reviews/removed', 'admin'],
+  ['post', `/api/admin/reviews/${ID}/restore`, 'admin'],
+  ['post', `/api/reviews/${ID}/recover`, 'lector'],
 ];
 
 // Rutas públicas: sin sesión nunca responden 401 ni 403 (un id inexistente da 404)
@@ -97,9 +116,14 @@ const PUBLIC_ROUTES = [
   ['get', `/api/authors/${ID}`],
   ['get', '/api/publishers'],
   ['get', `/api/publishers/${ID}`],
+  ['get', `/api/covers/${ID}`],
   ['get', '/api/rankings/popular'],
   ['get', '/api/rankings/topRated'],
   ['post', '/api/auth/logout'],
+  ['post', '/api/auth/passwordReset'],
+  ['get', '/api/auth/passwordReset/x'],
+  ['post', '/api/auth/passwordReset/x'],
+  ['post', '/api/auth/emailVerification/x'],
 ];
 
 const cookies = {};

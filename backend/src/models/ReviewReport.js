@@ -1,6 +1,7 @@
 // Reporte de una reseña por un lector (FR-047, data-model.md § ReviewReport) y la decisión del
 // administrador (resolution, M6)
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { TIMESTAMPS, jsonOptions } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -81,5 +82,7 @@ const reviewReportSchema = new mongoose.Schema(
 // Un lector no puede reportar dos veces la misma reseña (FR-047)
 reviewReportSchema.index({ review_id: 1, reporter_id: 1 }, { unique: true });
 reviewReportSchema.index({ status: 1, created_at: -1 });
+
+reviewReportSchema.plugin(ownerPolicy, { owners: { reporter_id: 'userId' } });
 
 export const ReviewReport = mongoose.model('ReviewReport', reviewReportSchema, 'review_reports');

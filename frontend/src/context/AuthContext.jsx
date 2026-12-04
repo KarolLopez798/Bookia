@@ -2,6 +2,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import * as authService from '../services/authService.js';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient.js';
+import { removeBrowserSubscription } from '../services/notificationSettingsService.js';
 
 export const AuthContext = createContext(null);
 
@@ -53,6 +54,8 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
+      // Antes de perder la sesión, este navegador deja de recibir los avisos de la cuenta (V3)
+      await removeBrowserSubscription().catch(() => {});
       await authService.logout();
     } finally {
       applyUser(null);

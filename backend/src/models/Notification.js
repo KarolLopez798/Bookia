@@ -1,6 +1,7 @@
 // Notificación interna de una cuenta (FR-034 y FR-035, research V2-R9). No se envía por correo,
 // SMS ni ningún otro canal; en V2 no caducan
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { TIMESTAMPS, jsonOptions } from './schemaOptions.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -43,5 +44,7 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ user_id: 1, created_at: -1 });
 notificationSchema.index({ user_id: 1, read_at: 1 });
+
+notificationSchema.plugin(ownerPolicy, { owners: { user_id: 'userId' } });
 
 export const Notification = mongoose.model('Notification', notificationSchema, 'notifications');

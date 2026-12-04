@@ -1,6 +1,7 @@
 // Lista de reseñas (FR-041 a FR-043): autor o libro, fecha, estrellas y comentario. Las que ya no
-// cuentan para el promedio llevan la marca «Historial» y las ocultas por moderación, «En revisión»
-import { ClockCounterClockwiseIcon, EyeSlashIcon } from '@phosphor-icons/react';
+// cuentan para el promedio llevan la marca «Historial», las ocultas por moderación, «En revisión», y
+// las que su autor borró y aún puede recuperar, «Borrada» (V3)
+import { ClockCounterClockwiseIcon, EyeSlashIcon, TrashIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { formatDateTime } from '../utils/formatDate.js';
 import { RatingStars } from './RatingStars.jsx';
@@ -13,6 +14,14 @@ function ReviewBadges({ review }) {
       <span className={`${BADGE} bg-out-bg text-out-fg`}>
         <EyeSlashIcon weight="duotone" size={16} aria-hidden="true" />
         En revisión
+      </span>
+    );
+  }
+  if (review.status === 'deleted') {
+    return (
+      <span className={`${BADGE} bg-danger-bg text-danger-fg`}>
+        <TrashIcon weight="duotone" size={16} aria-hidden="true" />
+        Borrada
       </span>
     );
   }

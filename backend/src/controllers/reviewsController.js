@@ -3,14 +3,14 @@
 // transacción (research V2-R10). Una reseña ajena o borrada responde 404, nunca 403.
 import mongoose from 'mongoose';
 import { Book } from '../models/Book.js';
-import { Review } from '../models/Review.js';
+import { RECOVERY_MS, Review } from '../models/Review.js';
 import { currentReviewIds, recomputeBookRating } from '../services/ratingService.js';
 import { runInTransaction } from '../services/transaction.js';
-import { notFound } from '../utils/httpError.js';
+import { HttpError, notFound } from '../utils/httpError.js';
 import { paginate } from '../utils/pagination.js';
-import { toReview } from '../utils/reviewSerializers.js';
+import { recoverableUntil, toReview } from '../utils/reviewSerializers.js';
 
-// Estados que su autor todavía ve, edita y borra; `deleted` es final (FR-044)
+// Estados que su autor ve, edita y borra (FR-044); una borrada solo se puede recuperar (V3)
 const OWN_STATUSES = ['visible', 'hidden'];
 const LATEST_FIRST = { created_at: -1, _id: -1 };
 
@@ -74,12 +74,22 @@ export async function createReview(req, res) {
   res.status(201).json(toReview(review, { isCurrent: true }));
 }
 
-/** GET /reviews/mine: las propias visibles y ocultas («en revisión»), con su libro y estado. */
+/**
+ * GET /reviews/mine: las propias visibles, ocultas («en revisión») y borradas que todavía se pueden
+ * recuperar, con su libro y estado.
+ */
 export async function listMyReviews(req, res) {
   const { page, limit } = req.validated.query;
+  const recoverableSince = new Date(Date.now() - RECOVERY_MS);
   const result = await paginate(
     Review,
-    { user_id: req.user._id, status: mongoose.trusted({ $in: OWN_STATUSES }) },
+    {
+      user_id: req.user._id,
+      $or: [
+        { status: mongoose.trusted({ $in: OWN_STATUSES }) },
+        { status: 'deleted', deleted_at: mongoose.trusted({ $gt: recoverableSince }) },
+      ],
+    },
     { sort: LATEST_FIRST, populate: [{ path: 'book_id', select: 'title' }], page, limit },
   );
   const current = await currentReviewIds({
@@ -110,13 +120,38 @@ export async function updateReview(req, res) {
   res.json(toReview(review, { isCurrent: current.has(String(review._id)) }));
 }
 
-/** DELETE /reviews/:id: borrado lógico y definitivo por su autor (FR-044). */
+/** DELETE /reviews/:id: la borra su autor, que puede recuperarla durante 30 días (FR-044, V3). */
 export async function deleteReview(req, res) {
   await runInTransaction(async (session) => {
     const own = await findOwnReview(req, session);
     own.status = 'deleted';
+    own.deleted_at = new Date();
     await own.save({ session });
     await recomputeBookRating(own.book_id, session);
   });
   res.status(204).end();
+}
+
+/** POST /reviews/:id/recover (V3, FR-028). Si estaba oculta por moderación, vuelve oculta. */
+export async function recoverReview(req, res) {
+  const review = await runInTransaction(async (session) => {
+    const own = await Review.findOne({
+      _id: req.validated.params.id,
+      user_id: req.user._id,
+    }).session(session);
+    if (!own) throw notFound('Reseña no encontrada');
+    if (own.status !== 'deleted') {
+      throw new HttpError(409, 'NOT_DELETED', 'Solo se puede recuperar una reseña que borraste');
+    }
+    if (!recoverableUntil(own)) {
+      throw new HttpError(409, 'RECOVERY_EXPIRED', 'Ya pasaron los 30 días para recuperarla');
+    }
+    own.set({ status: own.hidden_at ? 'hidden' : 'visible', deleted_at: null });
+    await own.save({ session });
+    await recomputeBookRating(own.book_id, session);
+    return own;
+  });
+  const current = await currentReviewIds({ bookIds: [review.book_id], userIds: [review.user_id] });
+  await review.populate('book_id', 'title');
+  res.json(toReview(review, { isCurrent: current.has(String(review._id)), withBook: true }));
 }

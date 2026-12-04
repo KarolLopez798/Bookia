@@ -2,7 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../src/models/Book.js', () => ({ Book: { exists: vi.fn() } }));
-vi.mock('../../../src/models/Review.js', () => ({ Review: { create: vi.fn(), findOne: vi.fn() } }));
+vi.mock('../../../src/models/Review.js', () => ({
+  RECOVERY_MS: 1000,
+  Review: { create: vi.fn(), findOne: vi.fn() },
+}));
 vi.mock('../../../src/utils/pagination.js', () => ({ paginate: vi.fn() }));
 vi.mock('../../../src/services/ratingService.js', () => ({
   recomputeBookRating: vi.fn(),
@@ -150,7 +153,8 @@ describe('listados', () => {
     await listMyReviews({ user: reader, validated: { query: { page: 1 } } }, res);
     const [, filter, options] = paginate.mock.calls[0];
     expect(filter.user_id).toBe('u1');
-    expect(filter.status).toMatchObject({ $in: ['visible', 'hidden'] });
+    expect(filter.$or[0].status).toMatchObject({ $in: ['visible', 'hidden'] });
+    expect(filter.$or[1].status).toBe('deleted');
     expect(options.populate).toEqual([{ path: 'book_id', select: 'title' }]);
     expect(res.json.mock.calls[0][0].items[0]).toMatchObject({
       book_id: 'b1',

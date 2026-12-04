@@ -5,11 +5,13 @@ import {
   BooksIcon,
   ChartBarIcon,
   ClipboardTextIcon,
+  ClockCounterClockwiseIcon,
   CurrencyDollarIcon,
   FlagIcon,
   HeartIcon,
   ListMagnifyingGlassIcon,
   StorefrontIcon,
+  UsersIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -58,10 +60,22 @@ const SECTIONS = [
     icon: StorefrontIcon,
   },
   {
+    to: '/admin/users',
+    label: 'Usuarios',
+    text: 'Desactivar o reactivar cuentas y nombrar administradores.',
+    icon: UsersIcon,
+  },
+  {
     to: '/admin/reviews',
     label: 'Reseñas',
     text: 'Promedio, lectores contados y comentarios de cada libro.',
     icon: ChartBarIcon,
+  },
+  {
+    to: '/admin/reviews/removed',
+    label: 'Reseñas eliminadas',
+    text: 'Restaurar las que se eliminaron por error al moderar.',
+    icon: ClockCounterClockwiseIcon,
   },
   {
     to: '/admin/popular',

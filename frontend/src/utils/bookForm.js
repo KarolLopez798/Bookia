@@ -1,5 +1,6 @@
 // Estado, validación en el cliente y cuerpo de la petición del formulario de libro.
 // La validación definitiva (ISBN con dígito de control, referencias, duplicados…) la hace la API.
+import { coverFileId } from '../services/coversService.js';
 import { centsToInput, parseCappedPrice } from './priceInput.js';
 
 export const MAX_AUTHORS = 10;
@@ -14,6 +15,7 @@ export const emptyBookForm = () => ({
   publisher: null,
   isbn: '',
   price: '',
+  cover_file_id: null,
   cover_url: '',
   publication_year: '',
   description: '',
@@ -27,7 +29,9 @@ export const bookToForm = (book) => ({
   publisher: book.publisher,
   isbn: book.isbn ?? '',
   price: centsToInput(book.price_cents),
-  cover_url: book.cover_url ?? '',
+  // Una portada subida (V3) se conserva por su id; una externa, por su dirección
+  cover_file_id: coverFileId(book.cover_url),
+  cover_url: coverFileId(book.cover_url) ? '' : (book.cover_url ?? ''),
   publication_year: book.publication_year == null ? '' : String(book.publication_year),
   description: book.description ?? '',
 });
@@ -73,6 +77,7 @@ export function bookFormToInput(values, { isEdit = false, confirmDistinct = fals
     isbn: values.isbn.trim() || null,
     price_cents: parseCappedPrice(values.price).cents ?? null,
     cover_url: values.cover_url.trim() || null,
+    cover_file_id: values.cover_file_id ?? null,
     publisher_id: values.publisher?.id ?? null,
     publication_year: values.publication_year.trim() ? Number(values.publication_year) : null,
   };

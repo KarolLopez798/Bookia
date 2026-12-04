@@ -26,4 +26,7 @@ export const rejectReservationSchema = z.strictObject({
 // Cancelar una aceptada exige el motivo (FR-031)
 export const cancelReservationSchema = z.strictObject({ note: requiredText(500) });
 
-export const listNotificationsQuerySchema = paginationQuerySchema;
+// unread=1: solo las no leídas (V3; la usa el service worker de los avisos push)
+export const listNotificationsQuerySchema = paginationQuerySchema.extend({
+  unread: z.literal('1').optional(),
+});

@@ -114,17 +114,20 @@ describe('POST /api/reviews/:id/moderation', () => {
     expect(await AuditLog.countDocuments({ action: 'unhide' })).toBe(1);
   });
 
-  it('delete borra la reseña y sus reportes, recalcula y no guarda el comentario', async () => {
+  it('delete retira la reseña, resuelve sus reportes, recalcula y no audita el comentario', async () => {
     const res = await moderate('delete');
     expect(res.status).toBe(204);
-    expect(await Review.exists({ _id: review._id })).toBeNull();
-    expect(await ReviewReport.countDocuments()).toBe(0);
+    expect((await Review.findById(review._id)).status).toBe('removed');
+    expect(await pendingReports()).toBe(0);
+    expect(await ReviewReport.countDocuments({ resolution: 'deleted' })).toBe(2);
+    expect(await publicReviews()).not.toContain(String(review._id));
     expect(await ratingOf()).toMatchObject({ rating_avg: 3, rating_users: 1, reviews_count: 1 });
     const entry = await AuditLog.findOne({ action: 'delete_permanent' }).lean();
     expect(entry.entity_id).toEqual(review._id);
     expect(entry.before).not.toHaveProperty('comment');
     expect(JSON.stringify(entry)).not.toContain('Texto ofensivo');
-    expect((await moderate('unhide')).status).toBe(404);
+    expect((await moderate('unhide')).status).toBe(409);
+    expect((await moderate('delete')).status).toBe(409);
   });
 
   it('rechaza las transiciones que no aplican', async () => {

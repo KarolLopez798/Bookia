@@ -7,12 +7,14 @@ import { RatingStars } from './RatingStars.jsx';
 export const RESOLUTION_LABELS = {
   hidden: 'Reseña ocultada',
   unhidden: 'Reseña vuelta a mostrar',
+  deleted: 'Reseña eliminada',
   dismissed: 'Reporte descartado',
 };
 
 const REVIEW_STATUS_LABELS = {
   visible: 'Visible',
   hidden: 'Oculta',
+  removed: 'Eliminada',
   deleted: 'Borrada por su autor',
 };
 
@@ -43,7 +45,11 @@ export function actionsFor(report) {
   return [
     pending && status === 'visible' && { action: 'hide', label: 'Ocultar reseña' },
     status === 'hidden' && { action: 'unhide', label: 'Volver a mostrar' },
-    { action: 'delete', label: 'Eliminar definitivamente' },
+    {
+      action: 'delete',
+      // Solo la que ya borró su autor desaparece: las demás se pueden restaurar (V3)
+      label: status === 'deleted' ? 'Eliminar definitivamente' : 'Eliminar reseña',
+    },
     pending && { action: 'dismiss', label: 'Descartar reporte' },
   ].filter(Boolean);
 }

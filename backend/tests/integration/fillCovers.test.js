@@ -163,6 +163,13 @@ describe('fillCovers', () => {
     expect(again).toMatchObject({ revisados: 1, guardadas: 0 });
   });
 
+  it('no toca un libro con la portada subida (V3)', async () => {
+    const { paramo, client } = await seed();
+    await Book.updateOne({ _id: paramo._id }, { cover_file_id: paramo._id });
+    await fillCovers({ apply: true, client, log: () => {} });
+    expect((await Book.findById(paramo._id).lean()).cover_url ?? null).toBeNull();
+  });
+
   it('--limit revisa solo los primeros y un error de red no detiene el resto', async () => {
     const { client } = await seed();
     client.search.mockRejectedValueOnce(new Error('sin conexión'));

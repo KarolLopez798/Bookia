@@ -1,6 +1,15 @@
 // Formas de respuesta de las reseñas y sus reportes (contracts/rest-api.md § Reseñas y reportes)
 
+import { RECOVERY_MS } from '../models/Review.js';
+
 const idOf = (value) => String(value?._id ?? value);
+
+/** Hasta cuándo puede su autor recuperar una reseña borrada, o null si no puede (V3, FR-028). */
+export function recoverableUntil({ status, deleted_at: deletedAt, comment }) {
+  if (status !== 'deleted' || !deletedAt || !comment) return null;
+  const until = new Date(deletedAt.getTime() + RECOVERY_MS);
+  return until > new Date() ? until : null;
+}
 
 /**
  * Review del contrato. `isCurrent` indica si cuenta para el promedio. Con `withBook` (las
@@ -19,6 +28,7 @@ export function toReview(review, { isCurrent = false, withBook = false } = {}) {
   };
   if (withBook) {
     json.status = review.status;
+    if (review.status === 'deleted') json.recoverable_until = recoverableUntil(review);
     json.book = { id: idOf(review.book_id), title: review.book_id?.title ?? null };
   }
   return json;

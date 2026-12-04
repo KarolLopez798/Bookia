@@ -3,6 +3,7 @@
 // Usa la misma transición condicional que el vencimiento al leer, así que es idempotente
 import { ENV } from '../config/env.js';
 import { expireAllOverdue } from '../services/reservationService.js';
+import { startIntervalJob } from './intervalJob.js';
 
 /** Vence todas las reservas con expires_at ≤ now. Devuelve cuántas pasaron a vencidas. */
 export function runExpiration(now = new Date()) {
@@ -11,22 +12,12 @@ export function runExpiration(now = new Date()) {
 
 /** Arranca el job; devuelve {stop} para pararlo en el cierre controlado del servidor. */
 export function startExpirationJob({ intervalMs = ENV.EXPIRATION_INTERVAL_MS } = {}) {
-  let running = false;
-  const tick = async () => {
-    // Si una pasada tarda más que el intervalo, la siguiente espera a que termine
-    if (running) return;
-    running = true;
-    try {
+  return startIntervalJob({
+    intervalMs,
+    errorMessage: 'No se pudieron vencer las reservas:',
+    run: async () => {
       const expired = await runExpiration();
       if (expired > 0) console.info(`Reservas vencidas: ${expired}`);
-    } catch (error) {
-      console.error('No se pudieron vencer las reservas:', error);
-    } finally {
-      running = false;
-    }
-  };
-  const timer = setInterval(tick, intervalMs);
-  // El temporizador no mantiene vivo el proceso por sí solo
-  timer.unref?.();
-  return { stop: () => clearInterval(timer) };
+    },
+  });
 }

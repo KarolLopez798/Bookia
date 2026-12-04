@@ -59,7 +59,14 @@ export async function seedAdmin({ name, email, password } = {}) {
     return `El administrador ${normalizedEmail} ya existe: no se modifica`;
   }
   const password_hash = await bcrypt.hash(password, ENV.BCRYPT_ROUNDS);
-  await models.User.create({ name, email: normalizedEmail, password_hash, role: 'admin' });
+  await models.User.create({
+    name,
+    email: normalizedEmail,
+    password_hash,
+    role: 'admin',
+    // Quien instala Bookia elige este correo: no hace falta confirmarlo (V3)
+    email_verified_at: new Date(),
+  });
   return `Administrador ${normalizedEmail} creado`;
 }
 

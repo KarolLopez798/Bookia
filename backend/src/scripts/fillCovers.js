@@ -26,7 +26,8 @@ const COVERS = 'https://covers.openlibrary.org/b';
 const USER_AGENT = 'Bookia/2 (proyecto escolar del TecNM Huauchinango)';
 const DEFAULT_DELAY_MS = 350;
 // Sin portada: el campo no existe, es null o está vacío (sanitizeFilter exige marcar el operador)
-const noCover = () => mongoose.trusted({ $in: [null, ''] });
+// ni una imagen subida (V3)
+const noCover = () => ({ cover_url: mongoose.trusted({ $in: [null, ''] }), cover_file_id: null });
 
 /** Texto comparable: sin tildes, en minúsculas y solo con letras, números y espacios. */
 export const normalizeText = (text = '') =>
@@ -119,7 +120,7 @@ export async function fillCovers({
   client = openLibraryClient(),
   log = console.info,
 } = {}) {
-  const query = Book.find({ cover_url: noCover() }, { title: 1, isbn: 1, author_ids: 1 }).sort({
+  const query = Book.find(noCover(), { title: 1, isbn: 1, author_ids: 1 }).sort({
     title_search: 1,
   });
   if (limit) query.limit(limit);
@@ -151,7 +152,7 @@ export async function fillCovers({
     log(`✓ ${book.title} → «${cover.match}» (${cover.via})`);
     if (!apply) continue;
     const result = await Book.updateOne(
-      { _id: book._id, cover_url: noCover() },
+      { _id: book._id, ...noCover() },
       { $set: { cover_url: cover.url } },
     );
     if (result.modifiedCount === 0) continue;

@@ -135,7 +135,7 @@ describe('seeds', () => {
     const report = (message) => messages.push(message);
     const storeUser = await models.User.findOne({ email: DEMO_ACCOUNTS.store.email });
     const owned = await models.Store.findOne({ owner_user_id: storeUser._id });
-    // El administrador retira «Librería Demo Centro»: su cuenta vuelve a ser de lector
+    // El administrador retira «Librería Diamante»: su cuenta vuelve a ser de lector
     await runInTransaction((session) => deleteStoreCascade(owned._id, null, session));
     expect((await models.User.findById(storeUser._id)).role).toBe('user');
 

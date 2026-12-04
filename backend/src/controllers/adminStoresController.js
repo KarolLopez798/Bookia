@@ -10,6 +10,7 @@ import {
   suspendStore as suspendLifecycle,
 } from '../services/storeLifecycleService.js';
 import { runInTransaction } from '../services/transaction.js';
+import { assertStoreOwnerEnabled } from '../services/userAdminService.js';
 import { notFound } from '../utils/httpError.js';
 import { paginate } from '../utils/pagination.js';
 import { toAdminStore } from '../utils/serializers.js';
@@ -76,7 +77,10 @@ export async function suspendStore(req, res) {
 
 export async function activateStore(req, res) {
   const { id } = req.validated.params;
-  await runInTransaction((session) => activateLifecycle(id, req.user._id, session));
+  await runInTransaction(async (session) => {
+    await assertStoreOwnerEnabled(id, session);
+    await activateLifecycle(id, req.user._id, session);
+  });
   res.json(await loadAdminStore(id));
 }
 

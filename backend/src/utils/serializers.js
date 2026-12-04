@@ -10,6 +10,10 @@ export const BOOK_POPULATE = [
 
 const toNamedRef = (doc) => (doc?._id ? { id: String(doc._id), name: doc.name } : null);
 
+/** Dirección de la portada: la subida (V3), que sirve la propia API, o la externa. */
+const coverUrlOf = (book) =>
+  book.cover_file_id ? `/api/covers/${book.cover_file_id}` : (book.cover_url ?? null);
+
 export function toBookSummary(book) {
   const genre = book.genre_id?._id
     ? { id: String(book.genre_id._id), name: book.genre_id.name, slug: book.genre_id.slug }
@@ -21,7 +25,7 @@ export function toBookSummary(book) {
     authors: (book.author_ids ?? []).map(toNamedRef).filter(Boolean),
     isbn: book.isbn ?? null,
     genre,
-    cover_url: book.cover_url ?? null,
+    cover_url: coverUrlOf(book),
     // Precio de referencia (opcional, FR-018): no es precio de venta
     price_cents: book.price_cents ?? null,
     min_price_cents: book.min_price_cents ?? null,

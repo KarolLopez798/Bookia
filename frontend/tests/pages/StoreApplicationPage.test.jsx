@@ -8,6 +8,8 @@ import { ApiError } from '../../src/services/apiClient.js';
 
 const service = vi.hoisted(() => ({ createApplication: vi.fn(), listMyApplications: vi.fn() }));
 vi.mock('../../src/services/storeApplicationsService.js', () => service);
+const session = vi.hoisted(() => ({ user: null }));
+vi.mock('../../src/hooks/useAuth.js', () => ({ useAuth: () => session }));
 
 const application = (overrides = {}) => ({
   id: 'a1',
@@ -33,8 +35,17 @@ async function fillForm(user) {
   await user.type(screen.getByLabelText('Teléfono *'), '776 000 0000');
 }
 
+it('con el correo sin confirmar no muestra el formulario (V3)', async () => {
+  session.user = { id: 'u1', role: 'user', email_verified: false };
+  service.listMyApplications.mockResolvedValue([]);
+  renderPage();
+  expect(await screen.findByText(/Confirma tu correo para solicitar/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Enviar solicitud' })).not.toBeInTheDocument();
+});
+
 describe('StoreApplicationPage', () => {
   beforeEach(() => {
+    session.user = { id: 'u1', role: 'user', email_verified: true };
     service.listMyApplications.mockReset().mockResolvedValue([]);
     service.createApplication.mockReset().mockResolvedValue(application());
   });

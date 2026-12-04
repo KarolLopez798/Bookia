@@ -5,10 +5,10 @@ import {
   createReservation,
   expireAllOverdue,
   runTransition,
-  toPublic,
 } from '../services/reservationService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { paginate } from '../utils/pagination.js';
+import { toPublic } from '../utils/reservationSerializer.js';
 
 export async function reserve(req, res) {
   const { book_id, store_id } = req.validated.body;

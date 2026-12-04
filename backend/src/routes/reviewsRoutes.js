@@ -10,10 +10,12 @@ import {
   deleteReview,
   listBookReviews,
   listMyReviews,
+  recoverReview,
   updateReview,
 } from '../controllers/reviewsController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireRole } from '../middlewares/requireRole.js';
+import { requireVerifiedEmail } from '../middlewares/requireVerifiedEmail.js';
 import { validate } from '../middlewares/validate.js';
 import { idParamSchema } from '../validators/common.js';
 import {
@@ -37,6 +39,7 @@ bookReviewsRoutes.get(
 bookReviewsRoutes.post(
   '/',
   ...readerOnly,
+  requireVerifiedEmail,
   validate({ params: idParamSchema, body: createReviewSchema }),
   createReview,
 );
@@ -57,8 +60,15 @@ reviewsRoutes.patch(
 );
 reviewsRoutes.delete('/:id', ...readerOnly, validate({ params: idParamSchema }), deleteReview);
 reviewsRoutes.post(
+  '/:id/recover',
+  ...readerOnly,
+  validate({ params: idParamSchema }),
+  recoverReview,
+);
+reviewsRoutes.post(
   '/:id/reports',
   ...readerOnly,
+  requireVerifiedEmail,
   validate({ params: idParamSchema, body: createReportSchema }),
   createReport,
 );

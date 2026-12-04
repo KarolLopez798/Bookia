@@ -25,7 +25,11 @@
     "seed:demo": "npm run seed:demo -w backend",
     "db:check": "npm run db:check -w backend",
     "migrate:v2": "npm run migrate:v2 -w backend --",
-    "covers:fill": "npm run covers:fill -w backend --"
+    "migrate:v3": "npm run migrate:v3 -w backend --",
+    "demo:purge": "npm run demo:purge -w backend --",
+    "stores:rename": "npm run stores:rename -w backend --",
+    "covers:fill": "npm run covers:fill -w backend --",
+    "vapid:keys": "npm run vapid:keys -w backend --silent"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

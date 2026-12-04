@@ -142,28 +142,32 @@ export const DEMO_BOOKS = [
   },
 ];
 
-const CITY = 'Centro, 73160 Huauchinango, Pue.';
-
+// Librerías REALES, con sus datos públicos confirmados por el equipo el 2026-12-04. Su inventario y
+// sus precios (DEMO_INVENTORY y demoCatalog.js) son de ejemplo: el pie de la aplicación lo avisa.
 export const DEMO_STORES = [
   {
-    name: 'Librería Demo Centro',
-    address: `Dirección de ejemplo 1, ${CITY}`,
-    opening_hours: 'L–V 9:00–19:00; S 10:00–14:00',
+    name: 'Librería Diamante',
+    address: 'Miguel Hidalgo 6, Centro, 73160 Huauchinango, Pue.',
+    opening_hours: 'L–S 9:00–18:00',
+    phone: '776 762 4792',
   },
   {
-    name: 'Librería Demo Mercado',
-    address: `Dirección de ejemplo 2, ${CITY}`,
-    opening_hours: 'L–S 8:00–18:00',
+    name: 'Librería Cristiana El Shaddai',
+    address: 'Nigromante 12, Centro, 73170 Huauchinango, Pue.',
+    opening_hours: 'L–D 9:00–20:30',
+    phone: '776 745 6647',
   },
   {
-    name: 'Papelería y Libros Demo',
-    address: `Dirección de ejemplo 3, ${CITY}`,
-    opening_hours: 'L–V 10:00–20:00',
+    name: 'Librería Guadalupana',
+    address: 'Santos Degollado 51, Centro, 73170 Huauchinango, Pue.',
+    opening_hours: 'L–D 11:00–20:00',
+    phone: '776 762 2334',
   },
   {
-    name: 'Kiosco Cultural Demo',
-    address: `Dirección de ejemplo 4, ${CITY}`,
-    opening_hours: 'S–D 10:00–16:00',
+    name: 'Librería Silfer',
+    address: 'Profesora Ofelia Galindo 110, Centro, 73080 Xicotepec de Juárez, Pue.',
+    opening_hours: 'L–D 9:00–20:30',
+    phone: '764 764 4855',
   },
 ];
 
@@ -197,18 +201,18 @@ export const DEMO_COVERS = {
 // seedDemo usa el precio de referencia del libro. "Ficciones" y "Buenos presagios" quedan sin
 // tienda a propósito, y hay un libro agotado (stock 0).
 export const DEMO_INVENTORY = [
-  ['Librería Demo Centro', '9780307474728', 5, null],
-  ['Librería Demo Centro', '9788437604183', 3, 19900],
-  ['Librería Demo Centro', '9789681603014', 2, null],
-  ['Librería Demo Centro', '9788420412146', 1, null],
-  ['Librería Demo Mercado', '9780307474728', 2, 37900],
-  ['Librería Demo Mercado', '9780385721233', 4, null],
-  ['Librería Demo Mercado', '9788498381498', 6, 17900],
-  ['Papelería y Libros Demo', '9780307475961', 3, null],
-  ['Papelería y Libros Demo', '9780525433477', 0, null],
-  ['Papelería y Libros Demo', '9789684113466', 2, null],
-  ['Kiosco Cultural Demo', '9788437604572', 1, 29900],
-  ['Kiosco Cultural Demo', '9788498381498', 2, null],
-  ['Librería Demo Mercado', 'Cuentos de la sierra (edición de demostración)', 3, null],
-  ['Kiosco Cultural Demo', 'Cuadernillo de poemas (edición de demostración)', 1, 5000],
+  ['Librería Diamante', '9780307474728', 5, null],
+  ['Librería Diamante', '9788437604183', 3, 19900],
+  ['Librería Diamante', '9789681603014', 2, null],
+  ['Librería Diamante', '9788420412146', 1, null],
+  ['Librería Cristiana El Shaddai', '9780307474728', 2, 37900],
+  ['Librería Cristiana El Shaddai', '9780385721233', 4, null],
+  ['Librería Cristiana El Shaddai', '9788498381498', 6, 17900],
+  ['Librería Guadalupana', '9780307475961', 3, null],
+  ['Librería Guadalupana', '9780525433477', 0, null],
+  ['Librería Guadalupana', '9789684113466', 2, null],
+  ['Librería Silfer', '9788437604572', 1, 29900],
+  ['Librería Silfer', '9788498381498', 2, null],
+  ['Librería Cristiana El Shaddai', 'Cuentos de la sierra (edición de demostración)', 3, null],
+  ['Librería Silfer', 'Cuadernillo de poemas (edición de demostración)', 1, 5000],
 ];

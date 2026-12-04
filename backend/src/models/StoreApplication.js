@@ -1,5 +1,6 @@
 // Solicitud de un lector para convertir su cuenta en cuenta de librería (FR-019, FR-020)
 import mongoose from 'mongoose';
+import { ownerPolicy } from '../security/ownerPolicy.js';
 import { PHONE_PATTERN } from './Store.js';
 import { TIMESTAMPS, jsonOptions } from './schemaOptions.js';
 
@@ -51,6 +52,8 @@ storeApplicationSchema.index(
   { unique: true, partialFilterExpression: { status: 'pending' } },
 );
 storeApplicationSchema.index({ status: 1, created_at: -1 });
+
+storeApplicationSchema.plugin(ownerPolicy, { owners: { user_id: 'userId' } });
 
 export const StoreApplication = mongoose.model(
   'StoreApplication',

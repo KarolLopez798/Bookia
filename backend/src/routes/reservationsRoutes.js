@@ -7,6 +7,7 @@ import {
 } from '../controllers/reservationsController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireRole } from '../middlewares/requireRole.js';
+import { requireVerifiedEmail } from '../middlewares/requireVerifiedEmail.js';
 import { validate } from '../middlewares/validate.js';
 import { idParamSchema } from '../validators/common.js';
 import {
@@ -18,7 +19,12 @@ export const reservationsRoutes = Router();
 
 reservationsRoutes.use(authenticate, requireRole('user'));
 
-reservationsRoutes.post('/', validate({ body: createReservationSchema }), reserve);
+reservationsRoutes.post(
+  '/',
+  requireVerifiedEmail,
+  validate({ body: createReservationSchema }),
+  reserve,
+);
 reservationsRoutes.get(
   '/mine',
   validate({ query: listReservationsQuerySchema }),

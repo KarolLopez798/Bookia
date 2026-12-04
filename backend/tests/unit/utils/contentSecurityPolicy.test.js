@@ -4,7 +4,6 @@ import {
   DEFAULT_COVER_HOSTS,
   coverImageSources,
   cspDirectives,
-  cspString,
   isAllowedCoverUrl,
   parseCoverHosts,
 } from '../../../src/utils/contentSecurityPolicy.js';
@@ -43,15 +42,19 @@ describe('isAllowedCoverUrl', () => {
   });
 });
 
-describe('cspString', () => {
+describe('cspDirectives', () => {
   it('limita las imágenes al propio sitio, data: y los dominios permitidos', () => {
-    const csp = cspString(['covers.openlibrary.org', 'books.google.com']);
-    expect(csp).toContain(
-      "img-src 'self' data: https://covers.openlibrary.org https://books.google.com",
-    );
-    expect(csp).toContain("script-src 'self'");
-    expect(csp).toContain("object-src 'none'");
-    expect(cspDirectives(['a.com'])['default-src']).toEqual(["'self'"]);
+    const csp = cspDirectives(['covers.openlibrary.org', 'books.google.com']);
+    expect(csp['img-src'].slice(0, 4)).toEqual([
+      "'self'",
+      'data:',
+      'https://covers.openlibrary.org',
+      'https://books.google.com',
+    ]);
+    expect(csp['script-src']).toEqual(["'self'"]);
+    expect(csp['object-src']).toEqual(["'none'"]);
+    expect(csp['frame-ancestors']).toEqual(["'none'"]);
+    expect(csp['default-src']).toEqual(["'self'"]);
   });
 
   it('admite los destinos de las redirecciones de Open Library, solo en la CSP', () => {
