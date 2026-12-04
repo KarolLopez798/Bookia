@@ -203,7 +203,7 @@ No hay tareas que bloqueen a todos los módulos. Las dependencias entre módulos
 - [x] T056 [US9] Crea `backend/src/scripts/demoPurge.js` (`npm run demo:purge`).
 - [x] T057 [US9] Marca en `specs/001-book-catalog-stores/tasks.md` cada tarea resuelta por V2, con su referencia, y las descartadas, con su decisión.
 - [x] T058 [US9] **Con autorización del usuario en el momento, también para la copia**: una sola copia de la base real, simulación de `migrate:v3` y de `stores:rename`, y después aplicarlas. No ejecutar `seed:demo` contra Atlas antes de `stores:rename`: crearía cuatro librerías duplicadas. El catálogo y el inventario de ejemplo se quedan (decidido el 2026-12-04), así que `demo:purge` no se aplica salvo que el usuario lo pida.
-- [ ] T059 [US9] **Con autorización del usuario**: portadas de los 10 libros reales que no la tienen.
+- [x] T059 [US9] **Con autorización del usuario**: portadas de los 10 libros reales que no la tienen.
 
 **Checkpoint**: quickstart.md, escenario 10.
 
