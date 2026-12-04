@@ -7,6 +7,7 @@ import { checkToken, consumeToken, requestAccountMail } from '../services/accoun
 import { record } from '../services/auditService.js';
 import { runInTransaction } from '../services/transaction.js';
 import { asSystem } from '../security/requestContext.js';
+import { runInBackground } from '../utils/background.js';
 import { HttpError } from '../utils/httpError.js';
 
 const PURPOSE = 'password_reset';
@@ -19,12 +20,10 @@ const REQUESTED_MESSAGE =
  */
 export const requestReset = asSystem('pedir recuperación', async (req, res) => {
   res.status(202).json({ message: REQUESTED_MESSAGE });
-  try {
+  await runInBackground('No se pudo preparar el correo de recuperación:', async () => {
     const user = await User.findOne({ email: req.validated.body.email, status: 'active' });
     if (user) await requestAccountMail(user._id, PURPOSE);
-  } catch (error) {
-    console.error('No se pudo preparar el correo de recuperación:', error);
-  }
+  });
 });
 
 export async function checkReset(req, res) {

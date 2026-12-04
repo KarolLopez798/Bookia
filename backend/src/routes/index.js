@@ -1,6 +1,7 @@
 // Monta todos los routers de la API bajo /api
 import { Router } from 'express';
 import { authorsController } from '../controllers/authorsController.js';
+import { runDailyTasks } from '../controllers/cronController.js';
 import { publishersController } from '../controllers/publishersController.js';
 import { adminRoutes } from './adminRoutes.js';
 import { adminUsersRoutes } from './adminUsersRoutes.js';
@@ -24,6 +25,8 @@ import { storesRoutes } from './storesRoutes.js';
 
 export const apiRoutes = Router();
 
+// V3: repaso diario en Vercel; sin CRON_SECRET responde 404
+apiRoutes.get('/cron/daily', runDailyTasks);
 apiRoutes.use('/', configRoutes);
 apiRoutes.use('/auth', authRoutes);
 apiRoutes.use('/me', profileRoutes);

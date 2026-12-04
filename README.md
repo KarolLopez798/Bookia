@@ -67,6 +67,7 @@ Edita `backend/.env`. `.gitignore` excluye este archivo: **no lo subas nunca al 
 | `MAIL_TRANSPORT` | No | `brevo` envía los correos; `console` los escribe en la terminal (por defecto en desarrollo); `none` los desactiva (por defecto en producción), y entonces no se exige confirmar el correo. |
 | `BREVO_API_KEY`, `MAIL_FROM` | Con `brevo` | Clave de la API de Brevo y remitente verificado allí. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Para push | Las dos claves se generan con `npm run vapid:keys`; el sujeto es un contacto, como `mailto:tu-correo@ejemplo.com`. Sin ellas no hay avisos en el navegador. |
+| `CRON_SECRET` | En Vercel | Clave del repaso diario (§ 6). Vacía, esa ruta no existe. |
 | `OUTBOUND_INTERVAL_MS` | No | Cada cuánto se envían los avisos externos pendientes; 30 000 ms por defecto. |
 | `AUTH_RATE_LIMIT_MAX` | No | Peticiones a `/api/auth/*` por IP cada 15 minutos (20 por defecto). |
 | `MAX_ACTIVE_RESERVATIONS` | No | Reservas activas (pendientes o aceptadas) por lector; 5 por defecto. |
@@ -200,7 +201,41 @@ En V2, las librerías ya no se crean con `POST /api/stores`: nacen al aprobar un
 
 ## 6. Publicar Bookia
 
-En producción hay **un solo servicio**: Express entrega la API y la SPA compilada desde la misma dirección, con las mismas cabeceras de seguridad.
+La página y la API comparten siempre la misma dirección y las mismas cabeceras de seguridad. Haz antes el usuario de Atlas con permisos mínimos (más abajo).
+
+### En Vercel (elegido para la presentación)
+
+[`vercel.json`](vercel.json) ya lo configura todo: Vercel sirve la SPA compilada y [`api/index.js`](api/index.js) atiende toda la API como una función. El plan gratuito (Hobby) basta para un uso no comercial.
+
+1. En Atlas, *Security → Network Access → Add IP Address → Allow access from anywhere* (`0.0.0.0/0`): las funciones no tienen una dirección fija. La base queda protegida por el usuario y su contraseña, así que usa el de permisos mínimos con una contraseña larga.
+2. En <https://vercel.com>, entra con GitHub, *Add New → Project* e importa el repositorio. No cambies la configuración de compilación.
+3. Añade estas variables de entorno, solo para *Production*:
+
+   | Variable | Valor |
+   |---|---|
+   | `MONGODB_URI` | La del usuario `bookia-app`, con `/bookia` |
+   | `JWT_SECRET` | Uno **nuevo**, distinto del de tu equipo (§ 2) |
+   | `APP_BASE_URL` | La dirección del proyecto, `https://<nombre>.vercel.app`, sin barra final |
+   | `MAIL_TRANSPORT`, `BREVO_API_KEY`, `MAIL_FROM` | `brevo` y los mismos datos que en tu equipo |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Las mismas |
+   | `CRON_SECRET` | Al menos 16 caracteres al azar: protege el repaso diario |
+
+4. Pulsa *Deploy*. Si la dirección final no es la que pusiste en `APP_BASE_URL`, corrígela y vuelve a publicar: con otra, la API rechaza el inicio de sesión.
+5. En Brevo, si tienes activado el bloqueo por *Authorized IPs*, desactívalo: las funciones cambian de dirección.
+
+Cada push a `main` publica una versión nueva. Las versiones de prueba de otras ramas no pueden iniciar sesión, porque su dirección no está permitida.
+
+Diferencias con un servidor siempre encendido:
+
+- Los avisos por correo y push salen justo después de la petición que los provoca (`middlewares/deliverAfterResponse.js`). Los reintentos esperan a que alguien use Bookia.
+- Una vez al día, hacia las 3:00 de la madrugada, `GET /api/cron/daily` vence reservas y hace la limpieza. Además, las reservas se comprueban siempre al consultarlas.
+- Una petición no puede pasar de 4,5 MB. Las portadas se reducen en el navegador, así que no se nota.
+- Los límites de peticiones por IP se cuentan en cada copia de la función, así que son menos estrictos. El bloqueo de una cuenta tras 5 fallos no cambia: está en la base.
+- Si cambias `COVER_HOSTS`, cambia también la *Content Security Policy* de `vercel.json`. Una prueba compara sus cabeceras con las de la API.
+
+### En un servidor propio (DigitalOcean, Render…)
+
+Express entrega la API y la SPA compilada:
 
 ```powershell
 npm ci
@@ -208,11 +243,12 @@ npm run build
 npm start            # con NODE_ENV=production y las variables de § 2
 ```
 
-- En el alojamiento (por ejemplo, un *Web Service* de DigitalOcean App Platform), usa `npm ci && npm run build` como orden de compilación y `npm start` como orden de arranque. La compilación necesita las dependencias de desarrollo.
-- `NODE_ENV=production` y `APP_BASE_URL=https://…` son obligatorias. Guarda `MONGODB_URI`, `JWT_SECRET`, `BREVO_API_KEY` y `VAPID_PRIVATE_KEY` como secretos cifrados del servicio, nunca en el repositorio.
-- El servidor confía en un proxy delante (`trust proxy` = 1), que es lo que hay en App Platform: de ahí saca la IP de cada visitante para los límites de peticiones.
+- En un *Web Service* de DigitalOcean App Platform, usa `npm ci && npm run build` como orden de compilación y `npm start` como orden de arranque. La compilación necesita las dependencias de desarrollo.
+- `NODE_ENV=production` y `APP_BASE_URL=https://…` son obligatorias. Guarda las claves como secretos cifrados del servicio, nunca en el repositorio.
+- El servidor confía en un proxy delante (`trust proxy` = 1): de ahí saca la IP de cada visitante para los límites de peticiones.
 - Ejecuta **una sola instancia**: los límites de peticiones se cuentan en la memoria del proceso.
-- Después de publicar, comprueba la dirección en un analizador de cabeceras, como <https://securityheaders.com>.
+
+Después de publicar, comprueba la dirección en un analizador de cabeceras, como <https://securityheaders.com>.
 
 ### Usuario de Atlas con permisos mínimos
 
@@ -228,7 +264,7 @@ MongoDB no tiene seguridad a nivel de fila. Bookia la aplica en el servidor (`ba
 
 2. **Crea el usuario** `bookia-app` en *Database Users*, con una contraseña larga generada por Atlas y solo el rol `bookiaApp`. Es el que va en `MONGODB_URI` del servidor publicado.
 3. **Conserva otro usuario** con `readWrite` y `dbAdmin` sobre `bookia` para `npm run seed`, las migraciones, `demo:purge` y las copias. Úsalo solo desde tu equipo y no lo guardes en el servidor.
-4. **Limita las direcciones** en *Security → Network Access*: la de tu equipo y la de salida del servidor. Quita `0.0.0.0/0` si está. En App Platform, la dirección de salida fija es una opción de pago (*Dedicated Egress IP*); sin ella, la única protección de red es la contraseña del usuario.
+4. **Limita las direcciones** en *Security → Network Access*: la de tu equipo y la de salida del servidor. Quita `0.0.0.0/0` si está, salvo que publiques en Vercel, que la necesita. En App Platform, la dirección de salida fija es una opción de pago (*Dedicated Egress IP*); sin ella, la única protección de red es la contraseña del usuario.
 
 Si tu plan de Atlas no ofrece *Custom Roles*, da al usuario de la aplicación `readWrite` solo sobre `bookia`. En ese caso, el registro de acciones lo protege la aplicación, pero no la base.
 
@@ -249,6 +285,7 @@ backend/src/
 ├── security/      # identidad de cada petición y reglas de propiedad de cada colección
 ├── utils/         # ISBN, búsqueda, paginación, serialización, CSP, cookie de sesión
 └── scripts/       # seed, seed:demo, demo:purge, stores:rename, db:check, covers:fill, vapid:keys y migraciones
+api/               # entrada de la API en Vercel (backend/src/serverless.js)
 scripts/           # checkLicenses.js (npm run licenses) y devMemory.js (npm run dev:memory)
 ```
 

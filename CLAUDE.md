@@ -30,6 +30,11 @@ Lee estos archivos en lugar de fiarte de resúmenes, incluido este.
 - Una operación que necesite datos de varios dueños se envuelve en `runAsSystem('motivo', fn)` y se añade a la lista aprobada de `tests/unit/security/requestContext.test.js`. Úsalo solo en lo imprescindible.
 - No uses `Model.collection` fuera de `scripts/` (ESLint lo prohíbe) ni `$lookup` sobre colecciones con dueño: las dos cosas se saltan la regla.
 
+## Publicación (V3-R14)
+
+- En Vercel: `vercel.json` y `api/index.js` (→ `backend/src/serverless.js`). No hay trabajos periódicos ni memoria compartida entre peticiones: lo que deba ocurrir tras responder va en `runInBackground`, y lo periódico, en `controllers/cronController.js` además de en `jobs/`.
+- Si cambian las cabeceras de seguridad, cambia también `vercel.json` (lo comprueba `serverless.test.js`).
+
 ## Flujo Spec Kit
 
 - Integración `claude` con scripts PowerShell (`.specify/scripts/powershell/*.ps1`). Las skills están en `.claude/skills/speckit-*`; las plantillas, en `.specify/templates/`.

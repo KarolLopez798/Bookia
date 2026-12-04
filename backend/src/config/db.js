@@ -25,7 +25,7 @@ function attachListeners() {
  */
 export async function connectDb(
   uri = ENV.MONGODB_URI,
-  { autoSync = ENV.NODE_ENV !== 'production' } = {},
+  { autoSync = ENV.NODE_ENV !== 'production', maxPoolSize = 100 } = {},
 ) {
   if (mongoose.connection.readyState === 1) return mongoose.connection;
   attachListeners();
@@ -34,6 +34,7 @@ export async function connectDb(
     // En producción los índices se crean con `npm run seed` (syncIndexes), no al arrancar
     autoIndex: autoSync,
     autoCreate: autoSync,
+    maxPoolSize,
   });
   return mongoose.connection;
 }

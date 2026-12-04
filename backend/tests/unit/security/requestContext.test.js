@@ -23,6 +23,7 @@ const request = (fn) =>
 const APPROVED = [
   'controllers/authController.js: inicio de sesión',
   'controllers/authController.js: registro',
+  'controllers/cronController.js: repaso diario',
   'controllers/emailVerificationController.js: confirmar correo con enlace',
   'controllers/myStoreReservationsController.js: nombre del lector de una reserva',
   'controllers/notificationSettingsController.js: cambiar de cuenta un navegador',

@@ -126,6 +126,15 @@ Era el inicio de sesión con Google. El usuario lo dejó fuera de V3 el 2026-12-
 - **Comprobación**: pruebas de integración de cada cabecera, un recorrido en el navegador sin errores de CSP y un analizador público cuando la app esté publicada.
 - **Alternativas**: mantener el sitio estático y poner Cloudflare delante (otro servicio que administrar), o Nginx en un contenedor (otro componente de pago).
 
+## V3-R14 · Publicación en Vercel (2026-12-04)
+
+- **Decisión del usuario**: publicar en Vercel (plan gratuito, uso no comercial) para la presentación, en lugar de DigitalOcean. El servidor propio de V3-R13 sigue funcionando sin cambios.
+- **Cómo**: `vercel.json` sirve `frontend/dist` y envía `/api/*` a una sola función, `api/index.js`, que reutiliza la misma aplicación de Express. Las cabeceras de la página están en `vercel.json`, y una prueba exige que coincidan con las de la API. La ruta viaja también en `__path`, porque la documentación no dice si la función recibe la dirección original.
+- **Sin proceso siempre encendido**: los avisos externos se envían con `waitUntil` después de cada petición que cambia algo; las lecturas los repasan como mucho cada 30 s. Un *cron* diario (el máximo del plan) hace el resto, protegido con `CRON_SECRET`. Las reservas ya se vencían al leerlas (V2-R8).
+- **`waitUntil` sin dependencia**: se toma del contexto global que usa por dentro `@vercel/functions`. No está documentado: si Vercel lo cambiara, los avisos podrían retrasarse hasta la siguiente visita, pero no perderse, porque la cola está en la base.
+- **Conexión**: se abre con la primera petición, se reutiliza y abre 10 conexiones como máximo por copia (Atlas M0 admite 500).
+- **Lo que se acepta**: Atlas abierto a cualquier IP (de ahí el usuario de permisos mínimos), límites por IP en la memoria de cada copia y 4,5 MB por petición.
+
 ## Costes mensuales de V3
 
 | Servicio | Plan | Coste |

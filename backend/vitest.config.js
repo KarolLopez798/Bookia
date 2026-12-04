@@ -24,6 +24,7 @@ export default defineConfig({
       VAPID_PUBLIC_KEY: vapid.publicKey,
       VAPID_PRIVATE_KEY: vapid.privateKey,
       VAPID_SUBJECT: 'mailto:pruebas@bookia.test',
+      CRON_SECRET: 'clave-del-repaso-diario-solo-para-pruebas',
     },
     coverage: {
       provider: 'v8',

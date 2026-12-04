@@ -70,6 +70,8 @@ const envSchema = z.object({
     .regex(/^(mailto:|https:\/\/)/, 'VAPID_SUBJECT debe empezar por mailto: o https://')
     .optional(),
   OUTBOUND_INTERVAL_MS: intWithDefault(30000, 1000),
+  // V3: clave del programador de Vercel para GET /cron/daily. Sin ella, la ruta no existe
+  CRON_SECRET: z.string().min(16, 'CRON_SECRET debe tener al menos 16 caracteres').optional(),
   // Dominios de portadas permitidos, separados por comas (T108): CSP y validación de cover_url
   COVER_HOSTS: z
     .string()
