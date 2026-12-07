@@ -14,3 +14,5 @@ coverage/
 Thumbs.db
 # Caché local de los hooks de la skill impeccable
 .impeccable/
+# Enlace local con el proyecto de Vercel (vercel link)
+.vercel
